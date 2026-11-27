@@ -264,7 +264,6 @@ Hinweis: Zwischen „Banded Seated Rows“ und „Banded Seated Shoulder Presses
 - Box Step Overs (ohne Gewicht) → `stepover`
 
 ## ➕ Neu
-- Box Jump Overs (Unterkörper, Beine): auf die Box springen und auf der anderen Seite runter
 - Burpee Box Jumps (Ganzer Körper)
 - Goblet Step Ups (Unterkörper): Box plus Kettlebell
 - Double Dumbbells Box Step Overs (Unterkörper): Box plus zwei Kurzhanteln
@@ -274,3 +273,6 @@ Hinweis: Zwischen „Banded Seated Rows“ und „Banded Seated Shoulder Presses
 - Weighted Box Jumps – NEU: Springen mit Gewicht, zu riskant für zu Hause
 - Weighted Decline Pushups, Weighted Incline Pushups – NEU: Gewicht auf dem Rücken braucht Hantelscheiben oder eine Gewichtsweste
 - Pushup Bars Decline Pushups – NEU: braucht zusätzlich Liegestützgriffe
+- Box Jump Overs: brauchen wir nicht
+
+Entscheidung vom 27.11.: Übungen mit Gewichtsweste oder Gewicht auf dem Rücken nehmen wir grundsätzlich nicht auf.
