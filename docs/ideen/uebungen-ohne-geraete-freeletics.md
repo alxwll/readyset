@@ -35,18 +35,14 @@ Beim Abschreiben fehlten vermutlich ein paar Einträge an den Bildrändern, etwa
 ## 💪 Neu: Kraft und Körpergewicht
 
 **Oberkörper und Liegestütz-Varianten**
-- Archer Pushups (Oberkörper)
-- Clapping Pushups (Oberkörper, Schultern)
+- Archer Pushups (Oberkörper), nur für Hart
 - Diving Pushups (Schultern, Oberkörper)
 - Inchworm Pushups (Oberkörper, Schultern, Bauch, Körpermitte)
 - Negative Pushups (Oberkörper, Schultern)
-- One-Handed Pushups (Oberkörper, Schultern)
 - Sphinx Pushups (Oberkörper)
 - Spiderman Pushups (Oberkörper)
 - Side Dips (L/R) (Oberkörper)
 - Reverse Table (Ganzer Körper)
-- Frogstand – NEU (Oberkörper, Schultern)
-- Handstand Walk (Oberkörper, Schultern)
 - Bodyweight Bent Over Cuban Press – NEU (Ganzer Körper)
 
 **Oberer Rücken und Schultern, liegend**
@@ -81,24 +77,19 @@ Beim Abschreiben fehlten vermutlich ein paar Einträge an den Bildrändern, etwa
 
 **Beine und Po**
 - Cossack Squats (Unterkörper, Beine)
-- Pistol Squats (Unterkörper, Beine)
-- Shrimp Squats (Unterkörper, Oberschenkel)
+- Pistol Squats (Unterkörper, Beine), nur für Hart
+- Shrimp Squats (Unterkörper, Oberschenkel), nur für Hart
 - Split Lunges (Oberschenkel, Gesäß, Unterkörper)
 - Squat Reverse Lunges (Unterkörper, Beine)
-- Lunge Walk (Unterkörper, Beine)
 - Lunge Rotate (Unterkörper, Beine)
 - Shoulder Bridge Leg Raises (L/R) (Gesäß, Unterer Rücken, Körpermitte)
 - Prone Hip Circles (L/R) – NEU (Gesäß)
 - Crab Walk (Ganzer Körper)
-- Knee Lifts (Unterkörper)
-- Knee Kick (L/R) (Unterkörper, Beine)
 - Toe Reaches (Unterkörper, Unterer Rücken, Beine)
 
-**Leichtere Einstiegsvarianten**
+**Leichtere Einstiegsvarianten** (an Türrahmen oder Stuhl festhalten)
 - Assisted Squats (Unterkörper, Beine)
 - Assisted Lunges (Oberschenkel, Gesäß, Unterkörper)
-- Assisted Standups (Bauch, Unterkörper, Körpermitte)
-- Assisted Leg Raises (Bauch, Körpermitte)
 
 ---
 
@@ -106,24 +97,15 @@ Beim Abschreiben fehlten vermutlich ein paar Einträge an den Bildrändern, etwa
 
 - A Skips – NEU (Unterkörper, Beine)
 - B Skips – NEU (Unterkörper, Beine)
-- Active March – NEU (Oberschenkel, Beine)
-- Skipping Jumps (Unterkörper)
 - Running Man – NEU (Ganzer Körper)
 - Broad Jumps (Unterkörper, Beine)
-- High Jumps (Unterkörper, Beine)
-- Jumps (Unterkörper, Beine)
-- Knee Jumps (Unterkörper, Gesäß)
 - Star Jumps – NEU (Beine, Schultern)
 - Pogo Jumps – NEU (Unterkörper, Beine)
 - One-Legged Jumps (L/R) (Unterkörper)
 - Single Leg Bounds (L/R) – NEU (Oberschenkel, Beine)
 - Skater Steps – NEU (Unterkörper, Beine, Unterer Rücken)
 - Lateral Shuffles (L/R) – NEU (Beine)
-- Step-Ins & Step-Outs – NEU (Ganzer Körper)
-- Burpee Frogs (Ganzer Körper)
-- Burpee Squat Jumps (Ganzer Körper)
 - Sprawls (Ganzer Körper)
-- Sprawl Frogs (Ganzer Körper)
 
 ---
 
@@ -145,7 +127,6 @@ Passt zur Idee, Yoga-Haltungen eher als schwerere Optionen zu nutzen statt als e
 - Side Stretch (L/R) (Unterkörper, Unterer Rücken)
 - Standing Side Stretch (L/R) (Ganzer Körper)
 - Figure 4 Windshield Wipers (L/R) – NEU (Körpermitte)
-- Warmup Roll (Unterer Rücken, Oberschenkel)
 - Cow Face Arms (L/R) (Oberkörper, Schultern)
 - Triceps Stretch (L/R) (Oberkörper, Schultern)
 - Forearms Stretch (Oberkörper)
@@ -162,7 +143,6 @@ Passt zur Idee, Yoga-Haltungen eher als schwerere Optionen zu nutzen statt als e
 - Warrior 1 (L/R) – NEU (Oberschenkel, Gesäß, Schultern)
 - Warrior 2 (L/R) – NEU (Schultern, Oberschenkel, Körpermitte)
 - Warrior 3 (L/R) – NEU (Körpermitte, Oberschenkel, Gesäß)
-- Relaxation Pose – NEU (Ganzer Körper)
 
 ---
 
@@ -301,7 +281,6 @@ Entscheidung vom 27.11.: Übungen mit Gewichtsweste oder Gewicht auf dem Rücken
 - Suspension Power Pulls ≈ `trxonearmrow` (einarmig, mit Drehung)
 
 ## ➕ Neu
-- Suspension Calf Raises – NEU (Beine): an den Griffen festhalten, Wadenheben
 - Suspension Clock Pulls – NEU (Oberkörper): Arme wie Uhrzeiger in verschiedene Richtungen öffnen
 - Suspension Glute Bridges – NEU (Gesäß, Unterkörper, Körpermitte): Fersen in den Schlaufen
 - Suspension Leg Raises – NEU (Körpermitte, Bauch): auf dem Rücken liegend, Hände an den Griffen
@@ -325,8 +304,6 @@ Entscheidung vom 27.11.: Übungen mit Gewichtsweste oder Gewicht auf dem Rücken
 - Glute Band Hip Abductions (L/R) – NEU (Oberschenkel, Gesäß): in Seitenlage das Bein heben, unser `standabduction` ist die Variante im Stand
 - Glute Band Hip Flexions (L/R) – NEU (Körpermitte, Gesäß): im Stand das Knie gegen das Band nach vorn ziehen, passt zur Leg-Drive-Idee ohne Anker
 - Glute Band Curtsy Lunges – NEU (Beine, Oberschenkel): `curtsylunge` mit Band über den Knien
-- Glute Band Bicycle Crunches – NEU (Bauch, Körpermitte)
-- Glute Band Scissor Kicks – NEU (Körpermitte, Gesäß)
 
 ---
 
@@ -348,8 +325,38 @@ Entscheidung vom 27.11.: Übungen mit Gewichtsweste oder Gewicht auf dem Rücken
 - Gym Ball Plank Hold – NEU (Körpermitte, Bauch): Unterarme auf dem Ball
 - Gym Ball Oblique Crunches – NEU (Körpermitte, Bauch)
 - Gym Ball Russian Twists – NEU (Bauch, Körpermitte): Schultern auf dem Ball, Oberkörper drehen
-- Gym Ball Twists – NEU (Körpermitte, Bauch): auf dem Ball sitzend
 - Gym Ball V-Passes – NEU (Bauch, Körpermitte, Schultern): Ball zwischen Händen und Füßen übergeben
-- Gym Ball Leg Raises – NEU (Beine)
-- Gym Ball Overhead Squats – NEU (Ganzer Körper): Ball über dem Kopf halten
-- Gym Ball Hugs – NEU (Oberkörper): Ball vor der Brust zusammendrücken, eher schwach als Übung
+
+---
+
+# ✖️ Aussortiert (27.11.)
+
+Wirkungsarm, doppelt, zu artistisch oder für zu Hause unpassend:
+
+- Clapping Pushups: Sturzrisiko, zu Hause unpassend
+- One-Handed Pushups: zu schwer für fast alle
+- Frogstand: Artistik, für Durchschnittsleute nicht machbar
+- Handstand Walk: Artistik, in der Wohnung riskant
+- Lunge Walk: doppelt zu Lunges, braucht viel Platz
+- Knee Lifts: doppelt zu High Knees
+- Knee Kick: wirkungsarm
+- Assisted Standups: unklarer Nutzen
+- Assisted Leg Raises: braucht eine zweite Person
+- Active March: wirkungsarm
+- Skipping Jumps: doppelt zu A Skips
+- High Jumps: doppelt zu Squat Jumps
+- Jumps: doppelt zu Squat Jumps
+- Knee Jumps: doppelt zu Tuck Jump
+- Step-Ins & Step-Outs: Box-Fußarbeit, Schattenboxen wollen wir nicht
+- Burpee Frogs: Burpee-Variante ohne Mehrwert
+- Burpee Squat Jumps: Burpee-Variante ohne Mehrwert
+- Sprawl Frogs: Sprawl-Variante ohne Mehrwert
+- Warmup Roll: unklar, wirkungsarm
+- Relaxation Pose: keine Übung
+- Suspension Calf Raises: Gurte bringen beim Wadenheben nichts
+- Glute Band Bicycle Crunches: Band bringt kaum etwas
+- Glute Band Scissor Kicks: Band bringt kaum etwas
+- Gym Ball Twists: wirkungsarm
+- Gym Ball Leg Raises: Ball bringt kaum etwas
+- Gym Ball Overhead Squats: Ball bringt kaum etwas
+- Gym Ball Hugs: praktisch wirkungslos
