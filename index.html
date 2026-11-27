@@ -767,6 +767,15 @@ Object.assign(EX,{
     cues:['Mit einem Sprung oder Hocker in die obere Position.','So langsam wie möglich ablassen, mindestens 3 Sekunden.','Unten kurz lösen und wieder hochspringen.'],
     easier:'Der perfekte Einstieg auf dem Weg zum ersten Klimmzug.',
     kf:[{...TOP_F,d:3.2,hold:.5},{...HANG_F,d:.55,hold:.4}]},
+  /* band-assisted pull-up: long band looped over the bar, one knee in the loop. A lighter band helps less, so it is harder (ex.assist) */
+  bandpullup:{name:'Klimmzug mit Band',muscles:'Rücken · Bizeps',region:'upper',types:['kraft','ausdauer'],equip:['band-long'],needs:['bar'],assist:true,base:{kraft:6,ausdauer:10},
+    /* side view so the knee in the loop is visible: knees slightly forward, shins back, the band runs from the bar to the front knee */
+    view:'side',arms:[1,1],legs:[-1,-1],secPerRep:3,
+    props:[...BAR,{t:'line',a:[115,0],b:'knee0',front:true},{t:'line',a:[129,0],b:'knee0',front:true}],
+    cues:['Langes Band um die Stange schlingen und durch sich selbst ziehen, sodass eine Schlaufe herunterhängt.','Ein Knie in die Schlaufe setzen, das andere Bein locker dahinter.','Hochziehen, bis das Kinn über der Stange ist, dann langsam ablassen.','Ein dickeres Band hilft mehr. Wird es leicht, nimm ein dünneres.'],
+    easier:'Leichter: ein dickeres Band nehmen, das mehr mitzieht.',
+    kf:[{hip:[110,96],t:180,h:[112,2],kn:[[129,126],[118,130]],f:[[108,148],[100,154]],d:1,hold:.25},
+        {hip:[110,70],t:180,h:[112,2],kn:[[129,100],[118,104]],f:[[108,122],[100,128]],d:1,hold:.3}]},
   deadhang:{name:'Toter Hang',muscles:'Griffkraft · Schultern',region:'upper',types:['kraft','hiit','ausdauer'],equip:['bar'],timed:true,base:{kraft:30},
     view:'front',arms:[-1,1],legs:[1,-1],secPerRep:1,props:BAR,
     cues:['Locker an der Stange hängen, Arme gestreckt.','Schultern leicht aktiv halten, nicht ganz durchhängen.','Ruhig atmen, Beine ruhig halten.'],
@@ -1345,10 +1354,6 @@ Object.assign(EX,{
     view:'front',arms:[-1,1],legs:[1,-1],secPerRep:2,props:BAR,
     cues:['Mit gestreckten Armen an der Stange hängen.','Nur die Schulterblätter nach unten ziehen, der Körper hebt sich ein kleines Stück.','Kurz halten und wieder ganz lang werden.'],easier:'Leichter: Füße auf einem Hocker.',
     kf:[{hip:[110,94],t:180,h:[[78,3],[142,3]],f:[[104,162],[116,162]],d:.6,hold:.3},{hip:[110,88],t:180,h:[[78,3],[142,3]],f:[[104,156],[116,156]],d:.6,hold:.5}]},
-  toestobar:{name:'Toes-to-Bar',muscles:'Bauchmuskeln · Hüftbeuger · Griff',region:'core',types:['kraft','ausdauer'],equip:['bar'],base:{kraft:5,ausdauer:8},
-    view:'side',arms:[1,1],legs:[-1,-1],secPerRep:3,props:BAR,
-    cues:['An der Stange hängen, Schultern aktiv.','Gestreckte Beine kontrolliert bis zur Stange heben.','Langsam ablassen, ohne zu schwingen.'],easier:'Leichter: als Hanging Leg Raise.',
-    kf:[{hip:[110,96],t:180,h:[112,2],f:[108,166],d:1,hold:.15},{hip:[98,92],t:165,h:[112,2],f:[122,10],d:1,hold:.2}]},
   lhang:{name:'L-Hang',muscles:'Bauchmuskeln · Hüftbeuger',region:'core',types:['kraft','ausdauer'],equip:['bar'],timed:true,base:{kraft:15},
     view:'side',arms:[1,1],legs:[-1,-1],secPerRep:1,props:BAR,
     cues:['An der Stange hängen.','Gestreckte Beine waagerecht nach vorn heben, der Körper bildet ein L.','Position halten, ruhig atmen.'],easier:'Leichter: Knie angewinkelt halten.',
@@ -1544,7 +1549,7 @@ Object.entries({pushup:'normal',diamondpushup:'eng',declinepushup:'normal',hindu
 Object.entries({armcircle:'Arm Circles',hipcircle:'Hip Circles',legswing:'Leg Swings',inchworm:'Inchworm',quadstretch:'Standing Quad Stretch',forwardfold:'Forward Fold',
   childpose:'Child’s Pose',hipflexor:'Hip Flexor Stretch',shoulderstretch:'Cross-Body Shoulder Stretch',hamstringlie:'Lying Hamstring Stretch',pigeon:'Pigeon',
   figure4:'Figure Four',seatedcalf:'Seated Calf Stretch',downdog:'Downward Dog',deadhang:'Dead Hang',kneeraise:'Hanging Knee Raise',legraise:'Hanging Leg Raise',
-  negpullup:'Negative Pull-up',trxrow:'TRX Row',trxpress:'TRX Chest Press',trxsquat:'TRX Squat',trxlunge:'TRX Lunge',trxtuck:'TRX Knee Tuck',trxplank:'TRX Plank',
+  negpullup:'Negative Pull-up',bandpullup:'Band-Assisted Pull-up',trxrow:'TRX Row',trxpress:'TRX Chest Press',trxsquat:'TRX Squat',trxlunge:'TRX Lunge',trxtuck:'TRX Knee Tuck',trxplank:'TRX Plank',
   bandcurl:'Band Biceps Curl',bandpress:'Band Shoulder Press',bandrow:'Band Bent-Over Row',bandsquat:'Band Squat',bandrdl:'Band Deadlift',bandcrunch:'Kneeling Band Crunch',
   minilateral:'Lateral Band Walk',minikick:'Donkey Kick',minisquat:'Mini Band Squat',minibridge:'Mini Band Glute Bridge',miniclimber:'Mini Band Mountain Climber',minijack:'Mini Band Jumping Jack',
   legraiselie:'Lying Leg Raise',bicycle:'Bicycle Crunch',sidelunge:'Side Lunge',skater:'Skater Jumps',highknees:'High Knees',squatjump:'Jump Squat',pike:'Pike Push-up',
@@ -2257,7 +2262,7 @@ const EQ_ORDER=['none','band-short','band-long','slider','kettlebell','trx','bar
 const EQ_SHORT={none:'Bodyweight',dumbbell:'Kurzhantel',kettlebell:'Kettlebell',barbell:'Langhantel',sandbag:'Sandbag',ball:'Ball','band-short':'Band kurz','band-long':'Band lang',trx:'TRX',bar:'Klimmzug',box:'Plyo-Box',step:'Step',bosu:'Balance',gymball:'Gym-Ball',roller:'Rolle',slider:'Slider'};
 /* An exercise may work with several devices (equipAny); a box also covers every step exercise */
 const usesOf=e=>e.equipAny||e.equip;
-const canDo=(e,sel)=>!e.equip.length?sel.includes('none'):usesOf(e).some(x=>sel.includes(x));
+const canDo=(e,sel)=>(!e.equip.length?sel.includes('none'):usesOf(e).some(x=>sel.includes(x)))&&(e.needs||[]).every(x=>sel.includes(x));
 const srcIn=(e,sel)=>!e.equip.length?'none':(usesOf(e).find(x=>sel.includes(x))||e.equip[0]);
 const EQ_LABEL=Object.fromEntries(EQUIP.map(e=>[e.id,e.label]));
 const sourceOf=e=>e.equip.length?e.equip[0]:'none';
@@ -2440,7 +2445,7 @@ function bestOf(w){const lv=w.fixed?w.level:DB.level;const xs=DB.sessions.filter
 const WEIGHTS={upper:{upper:4,core:1.5,full:1,lower:0},lower:{lower:4,core:1.5,full:1,upper:0},core:{core:5,full:.8,upper:.25,lower:.25},full:{full:2,upper:2,lower:2,core:2}};
 /* Difficulty families: easier to harder. The level shifts the odds, ratings move you up or down a step */
 const FAMILIES=[['squatthrust','burpee','fullburpee'],['kneepushup','pushup','declinepushup'],['bridge','singlebridge'],['squat','squatjump','tuckjump'],
-  ['lunge','bulgarian'],['reverselunge','jumplunge'],['highplank','plank'],['reversecrunch','legraiselie','vup'],['stepjacks','jack'],['wallsit','squathold']];
+  ['lunge','bulgarian'],['reverselunge','jumplunge'],['highplank','plank'],['reversecrunch','legraiselie','vup'],['stepjacks','jack'],['wallsit','squathold'],['bandpullup','negpullup','pullup']];
 const familyOf=k=>FAMILIES.find(f=>f.includes(k));
 const TIER_W={leicht:[1.5,1,.25],standard:[1,1,.7],hart:[.5,1,1.5]};
 const tierWeight=(k,level)=>{const f=familyOf(k);if(!f)return 1;const i=f.indexOf(k)+(f.length===2?1:0);return (TIER_W[level]||TIER_W.standard)[Math.min(2,i)];};
@@ -2507,7 +2512,7 @@ function spreadRegions(items){
     cand.sort((a,b)=>cnt[reg(b)]-cnt[reg(a)]); const pick=cand[0]; out.push(pick); left.splice(left.indexOf(pick),1);}
   return out;}
 /* Some moves are much harder to sustain: their HIIT interval is shortened */
-const TIME_F={wallball:.85,boxjump:.8,bbthruster:.8,bbhangclean:.8,sbclean:.85,sbshoulder:.85,gbstirpot:.7,boxpike:.8,gbrollout:.8,rollerrollout:.8,gbpike:.85,hollowhold:.6,lhang:.5,toestobar:.7,sideplank:.7,vup:.75,legraise:.8,kneeraise:.85,deadhang:.75,trxbodysaw:.7,trxpike:.8,tuckjump:.75,
+const TIME_F={wallball:.85,boxjump:.8,bbthruster:.8,bbhangclean:.8,sbclean:.85,sbshoulder:.85,gbstirpot:.7,boxpike:.8,gbrollout:.8,rollerrollout:.8,gbpike:.85,hollowhold:.6,lhang:.5,sideplank:.7,vup:.75,legraise:.8,kneeraise:.85,deadhang:.75,trxbodysaw:.7,trxpike:.8,tuckjump:.75,
   jumplunge:.8,fullburpee:.75,burpee:.85,trxsidetuck:.8,trxfallout:.8,plankupdown:.85,pike:.85,negpullup:.75,pullup:.7,chinup:.7,diamondpushup:.85};
 const BLOCK_WEIGHTS={full:[{lower:3,core:1.5,full:1.5,upper:1},{upper:3,core:1.5,full:1.5,lower:1}]};
 /* Stretching: every stretch once (one-sided ones left and right), held 30/45/60 s by intensity, ordered from standing to lying.
@@ -2920,7 +2925,7 @@ try{IMP.text=localStorage.getItem('flieder.importDraft')||'';}catch(e){}
 let impCtl=null;
 /* How much an exercise works the legs, also for core and upper-body moves (mountain climbers drive the legs hard) */
 const LEG_STRONG=['climber','miniclimber','trxclimber'];
-const LEG_LIGHT=['trxtuck','trxpike','toestobar','kneeraise','legraise','lhang','flutterkicks','plankleglift','minideadbug','superman','birddog','legraiselie','vup','bicycle','reversecrunch','trxbodysaw'];
+const LEG_LIGHT=['trxtuck','trxpike','kneeraise','legraise','lhang','flutterkicks','plankleglift','minideadbug','superman','birddog','legraiselie','vup','bicycle','reversecrunch','trxbodysaw'];
 const legLoad=(k,e)=>e.region==='lower'||e.region==='full'||LEG_STRONG.includes(k)?'stark':LEG_LIGHT.includes(k)?'leicht':'keine';
 function importPrompt(text){
   const cat=Object.entries(EX).map(([k,e])=>`${k} | ${e.name} | ${REGION_LABEL[e.region]} | ${EQ_LABEL[sourceOf(e)]} | ${e.muscles} | Beine: ${legLoad(k,e)}`).join('\n');
@@ -3070,7 +3075,7 @@ let libFilter='all', libEquip='all';
 const DE_ALIAS={bandsquat:'Banded Squats Banded Squat Kniebeuge mit Band',pallof:'Palloff Press Anti-Rotation Press Anti-Rotations-Drücken Pallof-Drücken',squat:'Kniebeuge',lunge:'Ausfallschritt',bridge:'Hüftheben Beckenheben',pushup:'Liegestütz',plank:'Unterarmstütz',jack:'Hampelmann',pullup:'Klimmzug',
   vup:'Klappmesser',sideplank:'Seitstütz',highknees:'Kniehebelauf',squatjump:'Strecksprung Sprungkniebeuge',skater:'Eisschnellläufer',dips:'Trizeps Dips Stuhl',
   wallsit:'Wandsitzen',calfraise:'Wadenheben',sidelunge:'Seitlicher Ausfallschritt',legraiselie:'Beinheben liegend',bicycle:'Fahrrad Crunch',deadhang:'Toter Hang',
-  kneeraise:'Knieheben hängend',legraise:'Beinheben hängend',negpullup:'Negativer Klimmzug',childpose:'Kindhaltung',downdog:'Herabschauender Hund',pigeon:'Taube',
+  kneeraise:'Knieheben hängend',legraise:'Beinheben hängend',negpullup:'Negativer Klimmzug',bandpullup:'Klimmzug mit Band',childpose:'Kindhaltung',downdog:'Herabschauender Hund',pigeon:'Taube',
   forwardfold:'Vorbeuge',armcircle:'Armkreisen',hipcircle:'Hüftkreisen',legswing:'Beinpendel',inchworm:'Raupe',quadstretch:'Oberschenkel dehnen',
   hipflexor:'Hüftbeuger dehnen',shoulderstretch:'Schulter dehnen',hamstringlie:'Oberschenkelrückseite dehnen',figure4:'Figur Vier Hüfte dehnen',
   seatedcalf:'Wade dehnen',butterfly:'Schmetterling',foldedbutterfly:'Schmetterling',reclinedbutterfly:'Schmetterling liegend',kneestochest:'Knie zur Brust',
@@ -3792,7 +3797,8 @@ function learnReps(sess){const done=P.done||{}; if(!Object.keys(done).length||P.
     else if(kind==='band'&&ld){const L=DB.lift[k]||{c:ld,off:1};
       if(L.c!==ld){const own=ownBands(sourceOf(EX[k])), i0=own.indexOf(L.c), i1=own.indexOf(ld);
         /* a heavier band of your own set counts as a cautious +10 % per step, a lighter one −10 %; unknown order stays neutral */
-        const step=i0>=0&&i1>=0&&i0!==i1?Math.pow(i1>i0?1.1:.9,Math.abs(i1-i0)):1;
+        const harder=EX[k].assist?i1<i0:i1>i0; /* assisted: a lighter band helps less */
+        const step=i0>=0&&i1>=0&&i0!==i1?Math.pow(harder?1.1:.9,Math.abs(i1-i0)):1;
         L.off=Math.round(before*(L.off||1)/progOf(k)*step*1000)/1000;L.c=ld;} DB.lift[k]=L;}
     if(kind==='band'){sess.rm=sess.rm||{};sess.rm[k]=Math.round(ac*10)/10;}});}
 /* score value of one exercise: dumbbells by estimated strength, bands continuous over colour changes, else the personal factor */
@@ -3832,6 +3838,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-bandset]')
   openBands(src,()=>{if(typeof renderBauen==='function'&&view.querySelector('[data-eq]'))renderBauen();});},true);
 /* suggestion in the feedback: with many reps on one band, offer the next heavier one of your own set */
 function bandTip(sess,k){const rm=sess.rm&&sess.rm[k], cur=DB.load[k], own=ownBands(sourceOf(EX[k])), i=own.indexOf(cur);
+  /* assisted exercises: progress means a lighter band, already from 8 clean reps */
+  if(EX[k].assist){if(!rm||rm<8||i<=0)return '';const lt=own[i-1];
+    return `<div class="band-tip">Du schaffst mit ${esc(cur)} schon ${Math.round(rm)} Klimmzüge. Zeit für weniger Hilfe mit <b>${esc(lt)}</b>? <button class="linkbtn" data-next="${k}" data-c="${lt}">${esc(lt)} nehmen</button></div>`;}
   if(!rm||rm<15||i<0||i>=own.length-1)return '';const nx=own[i+1];
   return `<div class="band-tip">Du schaffst mit ${esc(cur)} schon ${Math.round(rm)} Wiederholungen. Zeit für <b>${esc(nx)}</b>? <button class="linkbtn" data-next="${k}" data-c="${nx}">${esc(nx)} nehmen</button></div>`;}
 function tick(){
@@ -4050,5 +4059,5 @@ pairInit();
 route();
 syncInit();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202611181352').catch(()=>{}));</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202611271915').catch(()=>{}));</script>
 </html>

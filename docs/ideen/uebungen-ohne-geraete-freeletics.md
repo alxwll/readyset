@@ -175,7 +175,8 @@ Maßstab: Es muss mit einer einhängbaren Türrahmen-Stange in der Wohnung gehen
 - Negative Pullups → `negpullup`
 - Passive Hang → `deadhang`
 - Shoulder Pullups → `scappull`
-- Toes-to-Bar, Strict Toes-to-Bar → `toestobar` (eher für Fortgeschrittene, wie `lhang`)
+- ~~Toes-to-Bar~~: am 27.11. entfernt, an der Türstange zu riskant
+- Neu am 27.11.: Klimmzug mit Band → `bandpullup` (langes Band + Stange, leichteres Band = schwerer)
 
 ## ➕ Kandidat
 - Pullup Hold (Oberkörper, Schultern): oben halten, Kinn über der Stange. Gute Vorstufe zum Klimmzug, gut machbar.
