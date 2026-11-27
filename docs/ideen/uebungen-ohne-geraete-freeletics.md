@@ -1,0 +1,186 @@
+# Ideenliste: Übungen ohne Geräte (Freeletics-Katalog)
+
+Stand: 27.11.2026. Abgeschrieben aus dem Übungskatalog von Freeletics, Filter „ohne Equipment“, als **Ideensammlung** für spätere Erweiterungen. Nur die Übungsnamen, keine Inhalte. Animationen, Texte und Tipps machen wir wie immer selbst.
+
+Übungen mit Links/Rechts-Variante sind zu einem Eintrag zusammengefasst (L/R). „NEU“ heißt: bei Freeletics als neu markiert. In Klammern steht die Körperregion laut Freeletics.
+
+Beim Abschreiben fehlten vermutlich ein paar Einträge an den Bildrändern, etwa *Lunge Stretch Right* und *Shoulder Stretch Right*.
+
+---
+
+## ✅ Schon in Ready. Set. (gleich oder sehr ähnlich)
+
+- Squats → `squat` · Squat Jumps → `squatjump` · Deep Squat Hold → `squathold`
+- Lunges → `lunge` · Reverse Lunges → `reverselunge` · Side Lunges → `sidelunge` · Lunge and Reach (L/R) → `lungereach`
+- Pushups → `pushup` · Knee Pushups → `kneepushup` · Diamond Pushups → `diamondpushup` · Pikes → `pike`
+- Plank Hold, Low Plank Hold → `plank` · High Plank Hold → `highplank` · Plank Shoulder Taps → `shouldertaps` · Plank Switches ≈ `plankupdown`
+- Side Plank Hold (L/R) → `sideplank`
+- Situps → `situp` · Reverse Crunches → `reversecrunch` · Bicycle Crunches → `bicycle` · Leg Raises → `legraiselie` · Hollow Body Hold → `hollowhold` · Scissor Kicks ≈ `flutterkicks` · Twists, Ground Twists ≈ `russiantwist`
+- Dead Bugs → `deadbug` · Arm & Leg Lifts (L/R) ≈ `birddog`
+- Supermen, Ground Supermen → `superman`
+- Hip Raises → `bridge` · Single Leg Hip Raises (L/R) → `singlebridge` · Heel Raises (L/R) ≈ `glutekickback`
+- Mountain Climbers, Climbers → `climber` · Burpees → `fullburpee` · Jumping Jacks → `jack` · High Knees → `highknees` · Butt Kicks → `buttkicks` · Speed Skaters → `skater`
+- Calf Raises → `calfraise` · Standing Scales ≈ `sldl` · Good Mornings → `goodmorning`
+- Bear Walk → `bearcrawl` · Inchworms → `inchworm`
+- Hip Circles → `hipcircle` · Ankle Circles (L/R) → `anklecircle` · Shoulder Warmup, Windmill Forward/Backward ≈ `armcircle` · Neck Rolls ≈ `neckstretch`
+- Quad Stretch (L/R) → `quadstretch` · Kneeling Hip Flexor Stretch (L/R), Hip Stretch (L/R) ≈ `hipflexor` · Hamstring Stretch (L/R) ≈ `hurdler` · Glutes Stretch (L/R) ≈ `figure4` · Pigeon (L/R) → `pigeon`
+- Forward Fold → `forwardfold` · Child's Pose → `childpose` · Downward Facing Dog → `downdog` · Cat-Cow → `catcow` · Happy Baby Pose → `happybaby` · Butterfly Hold → `butterfly`
+- Thread the Needles → `threadneedle` · T-Spine Rotations (L/R) ≈ `openbook` · Pancake Stretch ≈ `straddlefold` · Shoulder Stretch (L/R) → `shoulderstretch`
+- World's Greatest Stretch (L/R) → `wgs`
+
+---
+
+## 💪 Neu: Kraft und Körpergewicht
+
+**Oberkörper und Liegestütz-Varianten**
+- Archer Pushups (Oberkörper)
+- Clapping Pushups (Oberkörper, Schultern)
+- Diving Pushups (Schultern, Oberkörper)
+- Inchworm Pushups (Oberkörper, Schultern, Bauch, Körpermitte)
+- Negative Pushups (Oberkörper, Schultern)
+- One-Handed Pushups (Oberkörper, Schultern)
+- Sphinx Pushups (Oberkörper)
+- Spiderman Pushups (Oberkörper)
+- Side Dips (L/R) (Oberkörper)
+- Reverse Table (Ganzer Körper)
+- Frogstand – NEU (Oberkörper, Schultern)
+- Handstand Walk (Oberkörper, Schultern)
+- Bodyweight Bent Over Cuban Press – NEU (Ganzer Körper)
+
+**Oberer Rücken und Schultern, liegend**
+- Prone T-Raises – NEU (Oberkörper)
+- Prone W-Raises – NEU (Oberkörper)
+- Prone Y-Raises – NEU (Oberkörper)
+- Floor Angels – NEU (Schultern)
+- Lying Reverse Flies (Oberkörper)
+- Back Extensions (Unterer Rücken, Körpermitte)
+- Superman Hold (Oberkörper, Unterer Rücken, Gesäß, Schultern)
+- Diagonal Leg & Arm Raises – NEU (Unterer Rücken, Schultern, Gesäß)
+
+**Bauch und Körpermitte**
+- Crunches (Bauch, Körpermitte)
+- Toe-Touch Crunches (Bauch, Körpermitte)
+- Corkscrew Reverse Crunches (Körpermitte, Bauch)
+- Jackknives (Bauch, Körpermitte)
+- Hollow Body Rocks (Bauch, Körpermitte)
+- Knee Wipers (Körpermitte, Bauch)
+- Leg Wipers (Körpermitte, Bauch)
+- Standups (Bauch, Unterkörper, Körpermitte)
+- Standing Bicycle Crunches – NEU (Körpermitte)
+- Scorpions (Körpermitte, Unterer Rücken)
+- Table Twists (Ganzer Körper)
+- Plank Knees-to-Chest (Körpermitte, Schultern, Oberkörper)
+- Plank Knees-to-Elbows (Körpermitte, Schultern, Oberkörper)
+- Plank Leg Lifts (Bauch, Körpermitte, Gesäß, Unterkörper)
+- Froggers (Bauch, Schultern, Körpermitte, Oberkörper)
+- Side Plank Crunches (L/R) (Körpermitte)
+- Side Plank Twists (L/R) (Körpermitte)
+- Varianten der Seitstütze: **High** Side Plank (Hold, Crunches, Twists; auf der Hand) und **Modified** Side Plank (Hold, Crunches, Twists; auf dem Knie)
+
+**Beine und Po**
+- Cossack Squats (Unterkörper, Beine)
+- Pistol Squats (Unterkörper, Beine)
+- Shrimp Squats (Unterkörper, Oberschenkel)
+- Split Lunges (Oberschenkel, Gesäß, Unterkörper)
+- Squat Reverse Lunges (Unterkörper, Beine)
+- Lunge Walk (Unterkörper, Beine)
+- Lunge Rotate (Unterkörper, Beine)
+- Shoulder Bridge Leg Raises (L/R) (Gesäß, Unterer Rücken, Körpermitte)
+- Prone Hip Circles (L/R) – NEU (Gesäß)
+- Crab Walk (Ganzer Körper)
+- Knee Lifts (Unterkörper)
+- Knee Kick (L/R) (Unterkörper, Beine)
+- Toe Reaches (Unterkörper, Unterer Rücken, Beine)
+
+**Leichtere Einstiegsvarianten**
+- Assisted Squats (Unterkörper, Beine)
+- Assisted Lunges (Oberschenkel, Gesäß, Unterkörper)
+- Assisted Standups (Bauch, Unterkörper, Körpermitte)
+- Assisted Leg Raises (Bauch, Körpermitte)
+
+---
+
+## 🏃 Neu: Sprünge, Lauf-ABC und Cardio
+
+- A Skips – NEU (Unterkörper, Beine)
+- B Skips – NEU (Unterkörper, Beine)
+- Active March – NEU (Oberschenkel, Beine)
+- Skipping Jumps (Unterkörper)
+- Running Man – NEU (Ganzer Körper)
+- Broad Jumps (Unterkörper, Beine)
+- High Jumps (Unterkörper, Beine)
+- Jumps (Unterkörper, Beine)
+- Knee Jumps (Unterkörper, Gesäß)
+- Star Jumps – NEU (Beine, Schultern)
+- Pogo Jumps – NEU (Unterkörper, Beine)
+- One-Legged Jumps (L/R) (Unterkörper)
+- Single Leg Bounds (L/R) – NEU (Oberschenkel, Beine)
+- Skater Steps – NEU (Unterkörper, Beine, Unterer Rücken)
+- Lateral Shuffles (L/R) – NEU (Beine)
+- Step-Ins & Step-Outs – NEU (Ganzer Körper)
+- Burpee Frogs (Ganzer Körper)
+- Burpee Squat Jumps (Ganzer Körper)
+- Sprawls (Ganzer Körper)
+- Sprawl Frogs (Ganzer Körper)
+
+---
+
+## 🥊 Neu: Schattenboxen
+
+Wäre ein eigener kleiner Block, alles „Ganzer Körper“ und fast alles bei Freeletics als NEU markiert:
+
+- Jabs
+- Lead Hooks
+- Lead Uppercuts
+- Overhands
+- Pulls & Rear Hooks
+- Rear Uppercuts & Rolls
+- Slips
+- Bob and Weave
+- Blocks
+- Feints to Punch
+- Lean and Counter
+- Body Shifts
+- Ducks
+- Pivots
+- Shuffles
+- Switch Stances
+
+---
+
+## 🧘 Neu: Mobility, Dehnen und Yoga-Haltungen
+
+Passt zur Idee, Yoga-Haltungen eher als schwerere Optionen zu nutzen statt als eigenen Block.
+
+**Dehnen und Mobility**
+- 90 to 90 (Unterkörper)
+- Advanced Quad Stretch (L/R) (Unterkörper, Oberschenkel)
+- Lunge Stretch (L/R) – NEU (Unterkörper)
+- Half Kneeling Adductor Rock (L/R) – NEU (Unterkörper, Beine)
+- Deep Squat Hold to Toe Reaches (Unterkörper, Unterer Rücken)
+- Deep Squat Rotations (Unterkörper, Unterer Rücken, Körpermitte)
+- Good Morning Stretch – NEU (Unterkörper, Unterer Rücken)
+- Seated Forward Bend – NEU (Beine)
+- Side-to-Side Straddle Reaches – NEU (Beine, Unterer Rücken)
+- Straddle Pancake Good Mornings – NEU (Beine, Unterer Rücken)
+- Side Stretch (L/R) (Unterkörper, Unterer Rücken)
+- Standing Side Stretch (L/R) (Ganzer Körper)
+- Figure 4 Windshield Wipers (L/R) – NEU (Körpermitte)
+- Warmup Roll (Unterer Rücken, Oberschenkel)
+- Cow Face Arms (L/R) (Oberkörper, Schultern)
+- Triceps Stretch (L/R) (Oberkörper, Schultern)
+- Forearms Stretch (Oberkörper)
+
+**Yoga-Haltungen**
+- Cobra (Unterkörper, Bauch)
+- Down Dog to Cobra (Oberkörper, Körpermitte)
+- Camel Hold (Ganzer Körper)
+- Chair Pose – NEU (Unterkörper, Oberschenkel, Beine)
+- Tree Pose (L/R) – NEU (Beine)
+- Triangle Pose (L/R) – NEU (Körpermitte, Beine, Schultern, Unterer Rücken)
+- Extended Side Angle Pose (L/R) – NEU (Schultern, Beine, Oberkörper)
+- Half Moon Pose (L/R) – NEU (Schultern, Körpermitte, Beine)
+- Warrior 1 (L/R) – NEU (Oberschenkel, Gesäß, Schultern)
+- Warrior 2 (L/R) – NEU (Schultern, Oberschenkel, Körpermitte)
+- Warrior 3 (L/R) – NEU (Körpermitte, Oberschenkel, Gesäß)
+- Relaxation Pose – NEU (Ganzer Körper)
