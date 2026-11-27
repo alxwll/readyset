@@ -248,3 +248,29 @@ Maßstab: Es muss mit einer einhängbaren Türrahmen-Stange in der Wohnung gehen
 - Assisted Muscleups: zu artistisch, an der Türstange nicht möglich
 
 Hinweis: Zwischen „Banded Seated Rows“ und „Banded Seated Shoulder Presses“ fehlen im Screenshot vermutlich ein paar Einträge.
+
+---
+
+# Box
+
+## ✅ Schon in Ready. Set.
+- Box Jumps → `boxjump`
+- Box Pikes → `boxpike`
+- Box Step Ups → `stepup`, `boxkneedrive`
+- Decline Pushups → `stepdecline`, `declinepushup`
+- Incline Pushups → `stepinclinepush`
+- Elevated Split Squats (L/R) → `bulgarian`
+- Dumbbell Box Step Ups → `dbstepup`
+- Box Step Overs (ohne Gewicht) → `stepover`
+
+## ➕ Neu
+- Box Jump Overs (Unterkörper, Beine): auf die Box springen und auf der anderen Seite runter
+- Burpee Box Jumps (Ganzer Körper)
+- Goblet Step Ups (Unterkörper): Box plus Kettlebell
+- Double Dumbbells Box Step Overs (Unterkörper): Box plus zwei Kurzhanteln
+- Lat Stretch on Box (Oberkörper, Schultern): kniend, Ellbogen auf der Box, Brust sinkt nach unten
+
+## ✖️ Eher nicht
+- Weighted Box Jumps – NEU: Springen mit Gewicht, zu riskant für zu Hause
+- Weighted Decline Pushups, Weighted Incline Pushups – NEU: Gewicht auf dem Rücken braucht Hantelscheiben oder eine Gewichtsweste
+- Pushup Bars Decline Pushups – NEU: braucht zusätzlich Liegestützgriffe
