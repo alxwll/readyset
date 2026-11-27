@@ -163,3 +163,27 @@ Passt zur Idee, Yoga-Haltungen eher als schwerere Optionen zu nutzen statt als e
 - Warrior 2 (L/R) – NEU (Schultern, Oberschenkel, Körpermitte)
 - Warrior 3 (L/R) – NEU (Körpermitte, Oberschenkel, Gesäß)
 - Relaxation Pose – NEU (Ganzer Körper)
+
+---
+
+# Klimmzugstange (Türrahmen)
+
+Maßstab: Es muss mit einer einhängbaren Türrahmen-Stange in der Wohnung gehen und für eine durchschnittliche Person machbar sein. Also kein Schwung, keine Artistik, kein Zusatzgewicht.
+
+## ✅ Schon in Ready. Set.
+- Pullups, Strict Pullups → `pullup` (dazu haben wir `chinup`)
+- Negative Pullups → `negpullup`
+- Passive Hang → `deadhang`
+- Shoulder Pullups → `scappull`
+- Toes-to-Bar, Strict Toes-to-Bar → `toestobar` (eher für Fortgeschrittene, wie `lhang`)
+
+## ➕ Kandidat
+- Pullup Hold (Oberkörper, Schultern): oben halten, Kinn über der Stange. Gute Vorstufe zum Klimmzug, gut machbar.
+
+## ✖️ Passt nicht zur Türrahmen-Stange
+- Kipping Swings: Schwung, zu viel Last auf der Türstange
+- Jumping Pullups: Sprung an eine Stange knapp unter dem Türsturz, Kopf und Halt sind kritisch
+- Muscleups, Strict Muscleups: an der Tür nicht möglich und zu artistisch
+- Typewriter Pullups: für die meisten zu schwer
+- Windshield Wipers: zu schwer, im Türrahmen zu eng
+- Weighted Pullups, Weighted Chin Ups, Weighted Vest Pullups: Zusatzgewicht, dafür sind Türstangen nicht gedacht
