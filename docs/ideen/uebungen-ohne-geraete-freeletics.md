@@ -206,3 +206,45 @@ Maßstab: Es muss mit einer einhängbaren Türrahmen-Stange in der Wohnung gehen
 - Gliding Burpees – NEU (Ganzer Körper)
 - Gliding Plank Jacks – NEU (Bauch, Schultern, Körpermitte, Unterkörper)
 - Gliding Pushup with Plank Jacks – NEU (Schultern, Oberkörper, Bauch, Körpermitte)
+
+---
+
+# Widerstandsband
+
+„Anker“ heißt: Das Band muss irgendwo befestigt werden, zum Beispiel mit einem Türanker.
+
+## ✅ Schon in Ready. Set.
+- Assisted Pullups → `bandpullup`
+- Banded Bent Rows → `bandrow`
+- Banded Curls → `bandcurl`
+- Banded Deadlifts → `bandrdl`
+- Banded Pulldowns → `bandlatpull`
+- Banded Reverse Flies → `bandpullapart`
+- Banded Shoulder Presses → `bandpress` · Banded Seated Shoulder Presses ≈ `bandpress` (im Sitzen)
+- Banded Squats → `bandsquat` · Banded Squat to Presses → `bandthruster`
+- Banded Triceps Extensions → `bandtriceps` · Banded Single Arm Tricep Extensions (L/R) ≈ `bandtriceps` (einarmig)
+- Face Pulls → `bandfacepull`
+- Reverse Chops (L/R) ≈ `woodchop` (von unten nach oben)
+- Banded Hip Abductions (L/R) ≈ `standabduction`
+- Banded Lunges ≈ `bandsplitsquat`
+
+## ➕ Neu, ohne Anker
+- Banded Chest Flies (Oberkörper): Band hinter dem Rücken
+- Banded Pushups (Oberkörper, Schultern): Band über dem Rücken
+- Banded Lateral Raises (L/R) (Oberkörper, Schultern)
+- Banded Seated Rows – NEU (Oberkörper): im Sitzen, Band um die Füße
+- Banded Leg Presses (L/R) (Unterkörper, Beine): auf dem Rücken, Band um den Fuß
+- Banded Plank Rows (L/R) – NEU (Körpermitte, Bauch, Oberkörper)
+- Banded Superman Presses – NEU (Oberkörper, Unterer Rücken, Körpermitte)
+
+## ➕ Neu, mit Anker
+- Banded Standing Rows (Oberkörper)
+- Banded Skis (Oberkörper, Körpermitte): Anker oben, Zug nach unten mit Hüftbeuge
+- Banded Leg Drives (L/R) – NEU (Unterkörper, Oberschenkel, Beine): Anker unten, Knie nach vorn
+- Banded Reverse Crunches – NEU (Bauch, Körpermitte, Unterer Rücken)
+- Banded Side Crunches (L/R) – NEU (Bauch, Körpermitte)
+
+## ✖️ Nicht geeignet
+- Assisted Muscleups: zu artistisch, an der Türstange nicht möglich
+
+Hinweis: Zwischen „Banded Seated Rows“ und „Banded Seated Shoulder Presses“ fehlen im Screenshot vermutlich ein paar Einträge.
