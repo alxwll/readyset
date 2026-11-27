@@ -211,7 +211,7 @@ Maßstab: Es muss mit einer einhängbaren Türrahmen-Stange in der Wohnung gehen
 
 # Widerstandsband
 
-„Anker“ heißt: Das Band muss irgendwo befestigt werden, zum Beispiel mit einem Türanker.
+„Anker“ heißt: Das Band muss irgendwo befestigt werden, zum Beispiel mit einem Türanker. Entscheidung vom 27.11.: Befestigung ist **kein** eigenes Equipment in der App. Wir gehen davon aus, dass man etwas findet oder sich für wenige Euro einen Türanker holt.
 
 ## ✅ Schon in Ready. Set.
 - Assisted Pullups → `bandpullup`
