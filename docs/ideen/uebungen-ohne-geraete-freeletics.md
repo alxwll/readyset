@@ -305,3 +305,25 @@ Entscheidung vom 27.11.: Übungen mit Gewichtsweste oder Gewicht auf dem Rücken
 - Suspension Clock Pulls – NEU (Oberkörper): Arme wie Uhrzeiger in verschiedene Richtungen öffnen
 - Suspension Glute Bridges – NEU (Gesäß, Unterkörper, Körpermitte): Fersen in den Schlaufen
 - Suspension Leg Raises – NEU (Körpermitte, Bauch): auf dem Rücken liegend, Hände an den Griffen
+
+---
+
+# Mini Band (Glute Band)
+
+## ✅ Schon in Ready. Set.
+- Glute Band Forward Monster Walk → `monsterwalk` · Backward Monster Walk ≈ `monsterwalk` (rückwärts)
+- Glute Band Bridges, Hip Raises → `minibridge`
+- Glute Band Bridge Leg Raises ≈ `bridgemarch`
+- Glute Band Clamshells (L/R) → `clamshell`
+- Glute Band Donkey Kicks (L/R) → `minikick`
+- Glute Band Knees to Chest ≈ `miniclimber`
+- Glute Band Lateral Shuffles ≈ `minilateral` (schneller, als Shuffle)
+- Glute Band Squat Jumps → `minijumpsquat`
+
+## ➕ Neu
+- Glute Band Fire Hydrants – NEU (Gesäß, Körpermitte): im Vierfüßlerstand das Knie seitlich anheben
+- Glute Band Hip Abductions (L/R) – NEU (Oberschenkel, Gesäß): in Seitenlage das Bein heben, unser `standabduction` ist die Variante im Stand
+- Glute Band Hip Flexions (L/R) – NEU (Körpermitte, Gesäß): im Stand das Knie gegen das Band nach vorn ziehen, passt zur Leg-Drive-Idee ohne Anker
+- Glute Band Curtsy Lunges – NEU (Beine, Oberschenkel): `curtsylunge` mit Band über den Knien
+- Glute Band Bicycle Crunches – NEU (Bauch, Körpermitte)
+- Glute Band Scissor Kicks – NEU (Körpermitte, Gesäß)
