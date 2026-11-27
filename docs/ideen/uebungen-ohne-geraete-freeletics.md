@@ -188,3 +188,21 @@ Maßstab: Es muss mit einer einhängbaren Türrahmen-Stange in der Wohnung gehen
 - Typewriter Pullups: für die meisten zu schwer
 - Windshield Wipers: zu schwer, im Türrahmen zu eng
 - Weighted Pullups, Weighted Chin Ups, Weighted Vest Pullups: Zusatzgewicht, dafür sind Türstangen nicht gedacht
+
+---
+
+# Slider Pads (Gliding)
+
+## ✅ Schon in Ready. Set.
+- Gliding Body Saw → `sliderbodysaw`
+- Gliding Hamstring Curls → `sliderhamcurl`
+- Gliding Knee Tucks → `sliderkneetuck`
+- Gliding Lunges → `sliderreverselunge`
+- Gliding Mountain Climbers → `sliderclimber`
+- Gliding Pikes → `sliderpike`
+- Gliding Side Lunges → `slidersidelunge`
+
+## ➕ Neu
+- Gliding Burpees – NEU (Ganzer Körper)
+- Gliding Plank Jacks – NEU (Bauch, Schultern, Körpermitte, Unterkörper)
+- Gliding Pushup with Plank Jacks – NEU (Schultern, Oberkörper, Bauch, Körpermitte)
