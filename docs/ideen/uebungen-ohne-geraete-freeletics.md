@@ -4,6 +4,8 @@ Stand: 27.11.2026. Abgeschrieben aus dem Übungskatalog von Freeletics, Filter �
 
 Übungen mit Links/Rechts-Variante sind zu einem Eintrag zusammengefasst (L/R). „NEU“ heißt: bei Freeletics als neu markiert. In Klammern steht die Körperregion laut Freeletics.
 
+Schattenboxen (Jabs, Hooks, Uppercuts, Slips und Ähnliches) ist bewusst nicht dabei, das wollen wir nicht.
+
 Beim Abschreiben fehlten vermutlich ein paar Einträge an den Bildrändern, etwa *Lunge Stretch Right* und *Shoulder Stretch Right*.
 
 ---
@@ -122,29 +124,6 @@ Beim Abschreiben fehlten vermutlich ein paar Einträge an den Bildrändern, etwa
 - Burpee Squat Jumps (Ganzer Körper)
 - Sprawls (Ganzer Körper)
 - Sprawl Frogs (Ganzer Körper)
-
----
-
-## 🥊 Neu: Schattenboxen
-
-Wäre ein eigener kleiner Block, alles „Ganzer Körper“ und fast alles bei Freeletics als NEU markiert:
-
-- Jabs
-- Lead Hooks
-- Lead Uppercuts
-- Overhands
-- Pulls & Rear Hooks
-- Rear Uppercuts & Rolls
-- Slips
-- Bob and Weave
-- Blocks
-- Feints to Punch
-- Lean and Counter
-- Body Shifts
-- Ducks
-- Pivots
-- Shuffles
-- Switch Stances
 
 ---
 
