@@ -327,3 +327,29 @@ Entscheidung vom 27.11.: Übungen mit Gewichtsweste oder Gewicht auf dem Rücken
 - Glute Band Curtsy Lunges – NEU (Beine, Oberschenkel): `curtsylunge` mit Band über den Knien
 - Glute Band Bicycle Crunches – NEU (Bauch, Körpermitte)
 - Glute Band Scissor Kicks – NEU (Körpermitte, Gesäß)
+
+---
+
+# Gymnastikball
+
+## ✅ Schon in Ready. Set.
+- Gym Ball Crunches → `gbcrunch`
+- Gym Ball Hip Thrusts → `gbhipthrust`
+- Gym Ball Leg Curls → `gbhamcurl`
+- Gym Ball Pushups → `gbpushup`
+- Gym Ball Rollouts → `gbrollout`
+- Gym Ball Stir the Pot → `gbstirpot`
+- (dazu bei uns: `gbpike`, `gbwallsquat`)
+
+## ➕ Neu
+- Gym Ball Back Extensions – NEU (Unterer Rücken, Körpermitte): bäuchlings auf dem Ball, Oberkörper heben
+- Gym Ball Hip Raises, Hip Bridge Hold – NEU (Körpermitte, Gesäß, Unterer Rücken): Fersen auf dem Ball, Becken heben bzw. halten
+- Gym Ball Knees to Chest – NEU (Bauch, Körpermitte, Schultern): Schienbeine auf dem Ball, Knie zur Brust rollen
+- Gym Ball Plank Hold – NEU (Körpermitte, Bauch): Unterarme auf dem Ball
+- Gym Ball Oblique Crunches – NEU (Körpermitte, Bauch)
+- Gym Ball Russian Twists – NEU (Bauch, Körpermitte): Schultern auf dem Ball, Oberkörper drehen
+- Gym Ball Twists – NEU (Körpermitte, Bauch): auf dem Ball sitzend
+- Gym Ball V-Passes – NEU (Bauch, Körpermitte, Schultern): Ball zwischen Händen und Füßen übergeben
+- Gym Ball Leg Raises – NEU (Beine)
+- Gym Ball Overhead Squats – NEU (Ganzer Körper): Ball über dem Kopf halten
+- Gym Ball Hugs – NEU (Oberkörper): Ball vor der Brust zusammendrücken, eher schwach als Übung
