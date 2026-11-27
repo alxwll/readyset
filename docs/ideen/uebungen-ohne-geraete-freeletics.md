@@ -8,6 +8,18 @@ Schattenboxen (Jabs, Hooks, Uppercuts, Slips und Ähnliches) ist bewusst nicht d
 
 Beim Abschreiben fehlten vermutlich ein paar Einträge an den Bildrändern, etwa *Lunge Stretch Right* und *Shoulder Stretch Right*.
 
+
+## 🔍 Aufnahmeprüfung für neue Übungen
+
+Unsere Auswahl ist sehr gut, und die Workouts sollen es bleiben. Neue Übungen dürfen die Qualität nicht verwässern und niemanden dazu bringen, immer mehr Übungen zu tauschen. Jede Kandidatin muss **alle vier** Fragen mit Ja beantworten:
+
+1. **Echte Lücke?** Sie deckt eine Bewegung oder Muskelgruppe ab, die bisher fehlt oder dünn besetzt ist. Keine weitere Variante von etwas, das wir schon haben.
+2. **Sicher und machbar?** Zu Hause, für eine durchschnittliche Person, ohne Spotter, ohne viel Platz, ohne Artistik.
+3. **Figur eindeutig?** Aus der Animation versteht man sofort, was zu tun ist.
+4. **Klare Wirkung?** Spürbar und steigerbar, keine Übung zum Zeitfüllen.
+
+**Variante statt Topf:** Wo es passt, kommt eine neue Übung nicht in den allgemeinen Pool, sondern nur als leichtere oder schwerere Stufe einer bestehenden Übung (über die Familien, so wie Klimmzug mit Band → negativer Klimmzug → Klimmzug). Dann taucht sie nur auf, wenn jemand eine Stufe rauf oder runter muss.
+
 ---
 
 ## ✅ Schon in Ready. Set. (gleich oder sehr ähnlich)
