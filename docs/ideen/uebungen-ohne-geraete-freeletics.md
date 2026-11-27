@@ -276,3 +276,32 @@ Hinweis: Zwischen „Banded Seated Rows“ und „Banded Seated Shoulder Presses
 - Box Jump Overs: brauchen wir nicht
 
 Entscheidung vom 27.11.: Übungen mit Gewichtsweste oder Gewicht auf dem Rücken nehmen wir grundsätzlich nicht auf.
+
+---
+
+# TRX / Schlingentrainer
+
+## ✅ Schon in Ready. Set.
+- Suspension Bicep Curls → `trxcurl`
+- Suspension Chest Presses → `trxpress`
+- Suspension Flies → `trxfly`
+- Suspension Lunges (L/R) → `trxlunge`
+- Suspension Mountain Climbers → `trxclimber`
+- Suspension Pikes → `trxpike`
+- Suspension Pistol Squats → `trxpistol`
+- Suspension Plank → `trxplank`
+- Suspension Pushups → `trxpushup`
+- Suspension Reverse Flies → `trxreversefly`
+- Suspension Rows → `trxrow`
+- Suspension Squat & Rows → `trxsquatrow`
+- Suspension Squat Jumps → `trxjumpsquat`
+- Suspension Squats → `trxsquat`
+- Suspension Swimmer Pulls → `trxswimpull`
+- Suspension Triceps Extensions → `trxtriceps`
+- Suspension Power Pulls ≈ `trxonearmrow` (einarmig, mit Drehung)
+
+## ➕ Neu
+- Suspension Calf Raises – NEU (Beine): an den Griffen festhalten, Wadenheben
+- Suspension Clock Pulls – NEU (Oberkörper): Arme wie Uhrzeiger in verschiedene Richtungen öffnen
+- Suspension Glute Bridges – NEU (Gesäß, Unterkörper, Körpermitte): Fersen in den Schlaufen
+- Suspension Leg Raises – NEU (Körpermitte, Bauch): auf dem Rücken liegend, Hände an den Griffen
