@@ -12,7 +12,7 @@ Beim Abschreiben fehlten vermutlich ein paar Einträge an den Bildrändern, etwa
 ## 🧊 3D-Figuren (Entscheidung 28.11.)
 
 - Bestehende 2D-Übungen bleiben, wie sie sind. Nur neue Übungen bekommen eine 3D-Figur, und nur wenn sie davon profitieren (liegend, gedreht, schräg). Einen Hampelmann braucht niemand in 3D.
-- Im Training zeigt jede 3D-Übung einen festen, gut gewählten Blickwinkel. Drehen (ziehen oder Ansichtsknöpfe) gibt es nur in der Detailkarte.
+- Im Training zeigt jede 3D-Übung einen festen, gut gewählten Blickwinkel (Raises: schräg, damit Form und Anheben sichtbar sind). Drehen (ziehen oder Ansichtsknöpfe) gibt es nur in der Detailkarte.
 - Wenn ein Referenzvideo da ist, werden die Posen daraus gemessen (Posenerkennung), nicht gezeichnet. Ohne Video: erst Schlüsselposen als Bilderreihe zum Korrigieren, selbst vorher aus mehreren Blickwinkeln geprüft, dann die Animation.
 - Bisher in 3D: Y-, T- und W-Raises (Familie W → T → Y), Russian Twist, World's Greatest Stretch (gemessen).
 

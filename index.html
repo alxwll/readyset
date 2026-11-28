@@ -1996,7 +1996,7 @@ Object.assign(EX,{
     kf:[{hip:[105.3,141.7],t:114.8,h:[148,172],f:[40,172],d:.7,hold:.15},{hip:[104,128],t:96,h:[148,172],f:[106,172],d:.7,hold:.2}]})
 });
 
-/* Prone raises: 3D figures (see F3), drawn from above in the workout */
+/* Prone raises: 3D figures (see F3), shown at an angle in the workout: shape and lift both visible */
 const RAISE={muscles:'Oberer Rücken · hintere Schultern',region:'upper',types:['kraft','ausdauer'],equip:[],base:{kraft:10,ausdauer:15},secPerRep:2.4};
 Object.assign(EX,{
   wraise:{...RAISE,name:'W-Raises',
@@ -2297,7 +2297,7 @@ function make(d){d.total=d.kf.reduce((s,x)=>s+x[1],0);return d;}
 const prone=arms=>({hip:[-40,7,0],torso:[1,.07,0],arms:[arms],legs:[[[-1,.02,.1],[-1,0,.04]]]});
 const down=a=>a.map(v=>[v[0],-.06,v[2]]);
 const rep=L=>[[prone(down(L)),.45],[prone(L),.4],[prone(L),.5],[prone(down(L)),.35]];
-const raise=L=>make({mat:[-122,64,30],cam:{yaw:-90,pitch:64,zoom:1.2},still:.9,kf:[...rep(L),...rep(L)]});
+const raise=L=>make({mat:[-122,64,30],cam:{yaw:38,pitch:22,zoom:1.2},still:.9,kf:[...rep(L),...rep(L)]});
 /* Russian Twist: seated, leaning back, feet off the floor, clasped hands travel from hip to hip with the shoulders */
 const rtHands=tw=>{const td=N([-.55,.84,0]),sc=add([0,6,0],td,T),lat=rot([0,0,1],td,tw*deg),fwd=N(cross(lat,td));
   return add(add(sc,fwd,-38),td,-20);};
@@ -4232,5 +4232,5 @@ pairInit();
 route();
 syncInit();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202611280236').catch(()=>{}));</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202611281005').catch(()=>{}));</script>
 </html>
