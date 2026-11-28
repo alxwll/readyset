@@ -9,6 +9,13 @@ Schattenboxen (Jabs, Hooks, Uppercuts, Slips und Ähnliches) ist bewusst nicht d
 Beim Abschreiben fehlten vermutlich ein paar Einträge an den Bildrändern, etwa *Lunge Stretch Right* und *Shoulder Stretch Right*.
 
 
+## 🧊 3D-Figuren (Entscheidung 28.11.)
+
+- Bestehende 2D-Übungen bleiben, wie sie sind. Nur neue Übungen bekommen eine 3D-Figur, und nur wenn sie davon profitieren (liegend, gedreht, schräg). Einen Hampelmann braucht niemand in 3D.
+- Im Training zeigt jede 3D-Übung einen festen, gut gewählten Blickwinkel. Drehen (ziehen oder Ansichtsknöpfe) gibt es nur in der Detailkarte.
+- Wenn ein Referenzvideo da ist, werden die Posen daraus gemessen (Posenerkennung), nicht gezeichnet. Ohne Video: erst Schlüsselposen als Bilderreihe zum Korrigieren, selbst vorher aus mehreren Blickwinkeln geprüft, dann die Animation.
+- Bisher in 3D: Y-, T- und W-Raises (Familie W → T → Y), Russian Twist, World's Greatest Stretch (gemessen).
+
 ## 🔍 Aufnahmeprüfung für neue Übungen
 
 Unsere Auswahl ist sehr gut, und die Workouts sollen es bleiben. Neue Übungen dürfen die Qualität nicht verwässern und niemanden dazu bringen, immer mehr Übungen zu tauschen. Jede Kandidatin muss **alle vier** Fragen mit Ja beantworten:
@@ -58,9 +65,9 @@ Unsere Auswahl ist sehr gut, und die Workouts sollen es bleiben. Neue Übungen d
 - Bodyweight Bent Over Cuban Press – NEU (Ganzer Körper)
 
 **Oberer Rücken und Schultern, liegend**
-- Prone T-Raises – NEU (Oberkörper)
-- Prone W-Raises – NEU (Oberkörper)
-- Prone Y-Raises – NEU (Oberkörper)
+- Prone T-Raises → `traise` ✅ (28.11., 3D)
+- Prone W-Raises → `wraise` ✅ (28.11., 3D)
+- Prone Y-Raises → `yraise` ✅ (28.11., 3D)
 - Floor Angels – NEU (Schultern)
 - Lying Reverse Flies (Oberkörper)
 - Back Extensions (Unterer Rücken, Körpermitte)

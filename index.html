@@ -500,6 +500,10 @@ textarea.imp{width:100%;min-height:180px;resize:vertical;border:1.5px solid var(
 .f-head.top{stroke:var(--halo,var(--surface-2));stroke-width:2.5}
 #sheet-fig{position:relative}
 #sheet-fig[data-view]:not([data-view=""])::after{content:attr(data-view);position:absolute;left:12px;bottom:10px;font-size:12px;font-weight:600;color:var(--muted)}
+.spin3d{touch-action:none;cursor:grab}.spin3d:active{cursor:grabbing}
+.views3d{display:flex;flex-wrap:wrap;gap:6px;margin-top:-4px}
+.views3d .chip{cursor:pointer;font:inherit;font-size:13px;font-weight:600;min-height:34px}
+.views3d .chip:focus-visible{outline:3px solid var(--lilac);outline-offset:2px}
 .f-halo{fill:none;stroke:var(--halo,var(--surface-2));stroke-width:13;stroke-linecap:round;stroke-linejoin:round}
 .f-halo.ht{stroke-width:16}.f-halo.ht.wide{stroke-width:26}
 .p-stage{--halo:var(--surface)}
@@ -603,6 +607,7 @@ html.rs-peek header.top{display:none}
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
     <div class="sheet-top"><span class="eyebrow" id="sheet-muscles"></span><button class="btn ghost small" id="sheet-close">Schließen</button></div>
     <div class="figbox" id="sheet-fig"></div>
+    <div class="views3d-wrap" id="sheet-views" hidden></div>
     <h3 id="sheet-title"></h3>
     <ul class="cues" id="sheet-cues"></ul>
     <div class="easier" id="sheet-easier" hidden></div>
@@ -1508,7 +1513,7 @@ const WGS0={hip:[104,140],t:115,h:[[148,170],[144,170]],f:[[140,172],[40,172]]};
 Object.assign(EX,{
   wgs:{name:'World’s Greatest Stretch',muscles:'Hüfte · Brustwirbelsäule · hintere Oberschenkel',region:'mobility',types:['warmup'],equip:[],timed:true,base:{},
     view:'side',arms:[1,1],legs:[-1,-1],secPerRep:1,
-    cues:['Tiefer Ausfallschritt, beide Hände innen neben dem vorderen Fuß.','Ellbogen der vorderen Seite Richtung Knöchel senken, dann den Arm weit zur Decke aufdrehen, der Blick folgt der Hand.','Hände zurück, Hüfte nach hinten schieben und das vordere Bein strecken. Nach der Hälfte der Zeit Seite wechseln.'],
+    cues:['Tiefer Ausfallschritt, rechter Fuß vorn. Die linke Hand stützt innen neben dem vorderen Fuß, direkt unter der Schulter.','Den rechten Ellbogen tief Richtung Innenseite des vorderen Fußes senken.','Dann den rechten Arm weit zur Decke aufdrehen, bis beide Arme eine Linie bilden, der Blick folgt der Hand. Nach der Hälfte der Zeit Seite wechseln.'],
     kf:[{...WGS0,d:1,hold:.4},
         {hip:[104,142],t:100,h:[[136,166],[150,170]],f:[[140,172],[40,172]],d:1,hold:.6},
         {...WGS0,d:1,hold:.2},
@@ -1991,7 +1996,22 @@ Object.assign(EX,{
     kf:[{hip:[105.3,141.7],t:114.8,h:[148,172],f:[40,172],d:.7,hold:.15},{hip:[104,128],t:96,h:[148,172],f:[106,172],d:.7,hold:.2}]})
 });
 
+/* Prone raises: 3D figures (see F3), drawn from above in the workout */
+const RAISE={muscles:'Oberer Rücken · hintere Schultern',region:'upper',types:['kraft','ausdauer'],equip:[],base:{kraft:10,ausdauer:15},secPerRep:2.4};
+Object.assign(EX,{
+  wraise:{...RAISE,name:'W-Raises',
+    cues:['Bauchlage, Beine lang. Ellbogen rechtwinklig gebeugt, Oberarme schräg Richtung Hüfte, wie ein W.','Arme vom Boden heben und die Ellbogen Richtung Hüfte ziehen.','Schulterblätter zusammen und nach unten, kurz halten, langsam ablegen. Oberkörper und Beine bleiben auf der Matte.'],
+    easier:'Leichter: die Arme nur knapp anheben.'},
+  traise:{...RAISE,name:'T-Raises',
+    cues:['Bauchlage, Beine lang, Arme gestreckt gerade zur Seite, wie ein T. Daumen zeigen nach oben.','Die Arme vom Boden heben und die Schulterblätter zusammenziehen.','Kurz halten, langsam ablegen. Oberkörper und Beine bleiben auf der Matte.'],
+    easier:'Leichter: W-Raises.'},
+  yraise:{...RAISE,name:'Y-Raises',
+    cues:['Bauchlage, Beine lang, Arme gestreckt schräg nach vorn, wie ein Y. Daumen zeigen nach oben.','Die Arme leicht vom Boden heben, Schulterblätter nach hinten unten ziehen.','Kurz halten, langsam ablegen. Oberkörper und Beine bleiben auf der Matte.'],
+    easier:'Leichter: T- oder W-Raises.'}
+});
+
 function prep(ex){
+  if(!ex.kf){ex.total=1;ex.keyTime=0;return;}
   const side=ex.view!=='front';
   const two=v=>typeof v[0]==='number'?[v, side?[v[0]-5,v[1]]:v]:v;
   ex.kf.forEach(k=>{
@@ -2044,6 +2064,7 @@ let HALO_ALL=false; /* halo is set per exercise (ex.halo) where limbs cross in f
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pts=p=>p.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
 function figure(key,speed=1){
+  if(EX[key].fig3d)return F3.figure(key,speed);
   const ex=EX[key], svg=document.createElementNS(NS,'svg');
   svg.setAttribute('viewBox',`0 ${-16+(ex.lift||0)} 220 200`); svg.setAttribute('class','fig');
   svg.setAttribute('role','img'); svg.setAttribute('aria-label',ex.name+', animierte Ausführung');
@@ -2145,6 +2166,156 @@ function topFigure(key){const T=TOP_FIG[key], svg=document.createElementNS(NS,'s
   return svg;}
 function loop(now){for(const f of live){if(!f.svg.isConnected&&now-f.t0>500){live.delete(f);continue;} f.draw((now-f.t0)/1000*f.speed);} requestAnimationFrame(loop);}
 requestAnimationFrame(loop);
+
+/* ---------- 3D figures ----------
+   A few newer exercises are built as poses in space instead of flat keyframes. In the workout they are shown
+   from one fixed, well-chosen camera; in the exercise sheet they can also be turned (drag or view buttons).
+   Rig: X forward, Y up, Z the body's left. A pose: hip, torso direction, twist (shoulders around the spine,
+   degrees), arms and legs as two bone directions [upper,lower] or as a target {to,bend} solved with IK. */
+const F3=(()=>{
+const SHW=10,HPW=6,HEAD=10,deg=Math.PI/180;
+const N=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l)};
+const add=(a,b,s=1)=>a.map((x,i)=>x+b[i]*s);
+const lerpV=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
+const mirror=v=>[v[0],v[1],-v[2]];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+/* rotate v around a unit axis (Rodrigues) */
+const rot=(v,ax,ang)=>{const c=Math.cos(ang),s=Math.sin(ang),k=dot(ax,v),x=cross(ax,v);return v.map((q,i)=>q*c+x[i]*s+ax[i]*k*(1-c));};
+/* two-bone IK: elbow or knee from root, target and a hint for the bend direction */
+function ik3(root,to,L1,L2,bend){const d=add(to,root,-1),dist=Math.max(Math.abs(L1-L2)+.5,Math.min(L1+L2-.01,Math.hypot(...d))),dr=N(d);
+  const a=(L1*L1-L2*L2+dist*dist)/(2*dist),h=Math.sqrt(Math.max(0,L1*L1-a*a));
+  const b=N(add(bend,dr,-dot(bend,dr)));const mid=add(add(root,dr,a),b,h);
+  return [mid,add(mid,N(add(to,mid,-1)),L2)];}
+const isT=l=>l&&!Array.isArray(l);
+function joints(p){
+  const td=N(p.torso), lat=rot([0,0,1],td,(p.twist||0)*deg);
+  const sc=add(p.hip,td,T), head=add(sc,td,NECK+HEAD*.4);
+  const j={hip:p.hip,sc,head,arms:[],legs:[]};
+  [1,-1].forEach((s,i)=>{
+    const sh=add(sc,lat,SHW*s), hp=add(p.hip,[0,0,1],HPW*s);
+    const a=p.arms[i]||(isT(p.arms[0])?p.arms[0]:p.arms[0].map(mirror)), l=p.legs[i]||(isT(p.legs[0])?p.legs[0]:p.legs[0].map(mirror));
+    const [el,ha]=isT(a)?ik3(sh,a.to,UA,FA,a.bend):(()=>{const e=add(sh,N(a[0]),UA);return [e,add(e,N(a[1]),FA)];})();
+    const [kn,ft]=isT(l)?ik3(hp,l.to,TH,SH,l.bend):(()=>{const k=add(hp,N(l[0]),TH);return [k,add(k,N(l[1]),SH)];})();
+    j.arms.push([sh,el,ha]); j.legs.push([hp,kn,ft]);});
+  return j;}
+/* blend two poses: directions are interpolated and renormalised, so bone lengths stay; targets move in a straight line */
+function blend(a,b,t){
+  const L=(x,y)=>N(lerpV(N(x),N(y),t));
+  const side=(pa,pb,k,i)=>{const get=p=>p[k][i]||(isT(p[k][0])?p[k][0]:p[k][0].map(mirror));const A=get(pa),B=get(pb);
+    if(isT(A)&&isT(B))return {to:lerpV(A.to,B.to,t),bend:lerpV(A.bend,B.bend,t)};
+    return [L(A[0],B[0]),L(A[1],B[1])];};
+  return {hip:lerpV(a.hip,b.hip,t),torso:L(a.torso,b.torso),twist:(a.twist||0)+((b.twist||0)-(a.twist||0))*t,
+    arms:[side(a,b,'arms',0),side(a,b,'arms',1)],legs:[side(a,b,'legs',0),side(a,b,'legs',1)]};}
+/* keyframes: [pose, seconds to move to the next one], eased */
+function pose3(d,t){const k=d.kf;let u=((t%d.total)+d.total)%d.total;
+  for(let i=0;i<k.length;i++){const s=k[i][1];if(u<=s){const e=u/s,f=e*e*(3-2*e);return blend(k[i][0],k[(i+1)%k.length][0],f);}u-=s;}
+  return k[0][0];}
+/* camera: yaw 0 looks from the body's left side, 90 from the front; pitch looks down */
+function project(v,cam){const y=cam.yaw*deg,p=cam.pitch*deg;
+  const x1=v[0]*Math.cos(y)-v[2]*Math.sin(y), z1=v[0]*Math.sin(y)+v[2]*Math.cos(y);
+  const y1=v[1]*Math.cos(p)-z1*Math.sin(p), d=v[1]*Math.sin(p)+z1*Math.cos(p);
+  const z=cam.zoom||1,X=110+x1+(cam.dx||0),Y=GROUND-y1-(cam.dy||0);return {x:110+(X-110)*z,y:84+(Y-84)*z,d};}
+const f1=n=>n.toFixed(1);
+function render(svg,d,cam,t){
+  const j=joints(pose3(d,t));
+  /* framing from every pose of the exercise, so the picture stays still while the limbs move. From the side the
+     feet stand on the ground line; looking down, the figure is centred. The whole movement stays inside the stage
+     (zooming out if needed), and a flat, lying figure sits towards the middle instead of on the lower edge */
+  if(!d._pts){d._pts=[];d.kf.forEach(([p])=>{const q=joints(p);d._pts.push(q.hip,q.sc,q.head,...q.arms.flat(),...q.legs.flat());});
+    if(d.mat){const [x0,x1,zw]=d.mat;d._pts.push([x0,-1,-zw],[x1,-1,-zw],[x1,-1,zw],[x0,-1,zw]);}
+    d._mid=[(j.hip[0]+j.sc[0])/2,0,0];}
+  const disc=[...Array(24)].map((_,i)=>add(d._mid,[Math.cos(i/24*2*Math.PI),0,Math.sin(i/24*2*Math.PI)],78));
+  const box=pts=>{const r=pts.map(v=>project(v,{...cam,dx:0,dy:0,zoom:1}));
+    return [Math.min(...r.map(p=>p.x)),Math.max(...r.map(p=>p.x)),Math.min(...r.map(p=>p.y)),Math.max(...r.map(p=>p.y))];};
+  const [minX,maxX,minY,maxY]=box(d._pts.concat(disc));
+  const k=Math.max(0,Math.min(1,cam.pitch/18));
+  const c={...cam,dx:110-(minX+maxX)/2,dy:-k*(84-(minY+maxY)/2)};
+  {const [bL,bR,bTop,bBot]=box(d._pts),hb=HEAD+6;
+    const z=c.zoom=Math.min(cam.zoom||1,188/(bBot-bTop+2*hb),208/(bR-bL+2*hb));
+    const top=84+(bTop-hb-c.dy-84)*z, bot=84+(bBot+hb-c.dy-84)*z, lo=-10, hi=Math.min(178,118+(bot-top)/2);
+    if(bot>hi)c.dy+=(bot-hi)/z; else if(top<lo)c.dy-=(lo-top)/z;}
+  const P=v=>project(v,c), parts=[];
+  /* the far side is drawn lilac, but only when one side really lies behind the other */
+  const near=i=>j.arms[i].concat(j.legs[i]).map(P).reduce((s,p)=>s+p.d,0);
+  const n0=near(0),n1=near(1),farSide=Math.abs(n0-n1)<40?-1:(n0<n1?0:1);
+  const poly=ps=>ps.map(P).map(p=>f1(p.x)+','+f1(p.y)).join(' ');
+  const depth=ps=>ps.map(P).reduce((s,p)=>s+p.d,0)/ps.length;
+  [0,1].forEach(i=>{
+    parts.push({d:depth(j.legs[i])-(i===farSide?50:0),far:i===farSide,pts:j.legs[i]});
+    parts.push({d:depth(j.arms[i])-(i===farSide?50:0)+.5,far:i===farSide,pts:j.arms[i]});});
+  /* the torso gets wider the more the shoulders face the camera, like the front view */
+  const s0=P(j.arms[0][0]),s1=P(j.arms[1][0]),sw=Math.hypot(s0.x-s1.x,s0.y-s1.y);
+  parts.push({d:depth([j.hip,j.sc]),torso:Math.min(21,11+sw/2),pts:[j.hip,j.sc]});
+  const h=P(j.head); parts.push({d:h.d,head:true});
+  parts.sort((a,b)=>a.d-b.d);
+  let out=d.mat?'':`<polygon class="f-shadow" points="${disc.map(P).map(p=>f1(p.x)+','+f1(p.y)).join(' ')}" opacity="${(k*.9).toFixed(2)}"/>`;
+  /* lying exercises: a mat under the body shows the figure lies on the floor, also from above */
+  if(d.mat){const [x0,x1,zw]=d.mat;out+=`<polygon class="f-mat" stroke-linejoin="round" points="${poly([[x0,-1,-zw],[x1,-1,-zw],[x1,-1,zw],[x0,-1,zw]])}"/>`;}
+  const gy=P(d._mid).y+5;
+  out+=`<line class="f-ground" x1="14" x2="206" y1="${f1(gy)}" y2="${f1(gy)}" opacity="${(1-k).toFixed(2)}"/>`;
+  parts.forEach(pt=>{
+    if(pt.head){out+=`<circle class="f-head" cx="${f1(h.x)}" cy="${f1(h.y)}" r="${HEAD}"/>`;return;}
+    const pl=poly(pt.pts);
+    if(pt.torso){out+=`<polyline class="f-torso" points="${pl}" style="stroke-width:${pt.torso.toFixed(1)}"/>`;return;}
+    if(!pt.far)out+=`<polyline class="f-halo" points="${pl}"/>`;
+    out+=`<polyline class="f-limb${pt.far?' far':''}" points="${pl}"/>`;});
+  svg.innerHTML=out;}
+/* views offered in the sheet; for an exercise trained from the right, the side views come from the right too */
+function views(d){const r=Math.cos(d.cam.yaw*deg)<-.2;
+  return [['Seite',r?180:0,2],['Schräg',r?142:38,22],['Vorne',90,4],['Oben',-90,80]];}
+function figure(key,speed=1,spin=false){
+  const ex=EX[key], d=ex.fig3d, svg=document.createElementNS(NS,'svg');
+  svg.setAttribute('viewBox','0 -16 220 200'); svg.setAttribute('class','fig'+(spin?' spin3d':''));
+  svg.setAttribute('role','img'); svg.setAttribute('aria-label',ex.name+(spin?', animiert, zum Drehen ziehen':', animierte Ausführung'));
+  const cam={...d.cam};
+  const f={svg,speed,t0:performance.now(),cam,target:null,draw(time){
+    if(f.target){cam.yaw+=(f.target.yaw-cam.yaw)*.14;cam.pitch+=(f.target.pitch-cam.pitch)*.14;
+      if(Math.abs(f.target.yaw-cam.yaw)<.2&&Math.abs(f.target.pitch-cam.pitch)<.2){Object.assign(cam,{yaw:f.target.yaw,pitch:f.target.pitch});f.target=null;}}
+    render(svg,d,cam,speed===0||reduceMotion?d.still:time);}};
+  if(spin){let drag=null;
+    svg.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw:cam.yaw,pitch:cam.pitch};f.target=null;f.onDrag&&f.onDrag();svg.setPointerCapture(e.pointerId);});
+    svg.addEventListener('pointermove',e=>{if(!drag)return;cam.yaw=drag.yaw-(e.clientX-drag.x)*.6;cam.pitch=Math.max(-10,Math.min(85,drag.pitch+(e.clientY-drag.y)*.4));if(reduceMotion||speed===0)f.draw(0);});
+    const end=()=>{drag=null;};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);}
+  f.draw(0); live.add(f); svg._f3=f;
+  return svg;}
+/* view buttons under the turnable figure */
+function viewButtons(key,svg){const f=svg._f3, V=views(EX[key].fig3d), box=document.createElement('div');box.className='views3d';
+  box.setAttribute('role','group');box.setAttribute('aria-label','Blickwinkel');
+  box.innerHTML=V.map(([n])=>`<button type="button" class="chip" aria-pressed="false">${n}</button>`).join('');
+  const bs=[...box.children], press=i=>bs.forEach((b,x)=>b.setAttribute('aria-pressed',x===i?'true':'false'));
+  bs.forEach((b,i)=>b.addEventListener('click',()=>{let y=V[i][1];while(y-f.cam.yaw>180)y-=360;while(f.cam.yaw-y>180)y+=360;
+    f.target={yaw:y,pitch:V[i][2]};press(i);if(reduceMotion){Object.assign(f.cam,f.target);f.target=null;f.draw(0);}}));
+  f.onDrag=()=>press(-1);
+  return box;}
+function make(d){d.total=d.kf.reduce((s,x)=>s+x[1],0);return d;}
+
+/* --- poses --- */
+/* prone raises (after reference videos): torso and legs stay flat on the mat, only the arms lift.
+   Y: arms about 45 degrees out in front, small lift. T: straight out to the side, lifted higher.
+   W: elbows bent at a right angle, upper arms angled back towards the hips, forearms forward and out */
+const prone=arms=>({hip:[-40,7,0],torso:[1,.07,0],arms:[arms],legs:[[[-1,.02,.1],[-1,0,.04]]]});
+const down=a=>a.map(v=>[v[0],-.06,v[2]]);
+const rep=L=>[[prone(down(L)),.45],[prone(L),.4],[prone(L),.5],[prone(down(L)),.35]];
+const raise=L=>make({mat:[-122,64,30],cam:{yaw:-90,pitch:64,zoom:1.2},still:.9,kf:[...rep(L),...rep(L)]});
+/* Russian Twist: seated, leaning back, feet off the floor, clasped hands travel from hip to hip with the shoulders */
+const rtHands=tw=>{const td=N([-.55,.84,0]),sc=add([0,6,0],td,T),lat=rot([0,0,1],td,tw*deg),fwd=N(cross(lat,td));
+  return add(add(sc,fwd,-38),td,-20);};
+const rt=tw=>({hip:[0,6,0],torso:[-.55,.84,0],twist:tw,
+  arms:[{to:add(rtHands(tw),[0,0,1.5]),bend:[0,-.4,1]},{to:add(rtHands(tw),[0,0,-1.5]),bend:[0,-.4,-1]}],
+  legs:[{to:[46,12,10],bend:[0,1,.35]},{to:[46,12,-10],bend:[0,1,-.35]}]});
+/* World's Greatest Stretch, measured: joint positions taken from a reference video with pose detection (MediaPipe),
+   smoothed and turned into this rig; feet and the planted left hand stay on the floor, the right arm opens up.
+   Depth was corrected by hand: the planted hand sits under the shoulder, inside the front foot */
+const WGS_M=[{"hip": [6.6, 26.4, -7.4], "torso": [0.82, -0.014, 0.572], "twist": -5.1, "arms": [{"to": [26, 1.5, 2], "bend": [-0.82, -0.29, 0.49]}, {"to": [50.7, 1.5, 28.5], "bend": [-0.44, -0.67, -0.6]}], "legs": [{"to": [-89.4, 1.5, 7], "bend": [0, -1, 0.1]}, {"to": [23.5, 1.5, -12], "bend": [0.6, 0.8, -0.15]}]}, {"hip": [3.7, 26.3, -8.3], "torso": [0.822, -0.012, 0.569], "twist": -8.2, "arms": [{"to": [26, 1.5, 2], "bend": [-0.78, -0.33, 0.54]}, {"to": [48.3, 1.5, 36.5], "bend": [-0.53, -0.73, -0.44]}], "legs": [{"to": [-89.4, 1.5, 7], "bend": [0, -1, 0.1]}, {"to": [23.5, 1.5, -12], "bend": [0.6, 0.8, -0.15]}]}, {"hip": [3.4, 26.1, -7.2], "torso": [0.824, -0.011, 0.566], "twist": -7.6, "arms": [{"to": [26, 1.5, 2], "bend": [-0.78, -0.32, 0.53]}, {"to": [44.7, 1.5, 34.8], "bend": [-0.59, -0.67, -0.45]}], "legs": [{"to": [-89.4, 1.5, 7], "bend": [0, -1, 0.1]}, {"to": [23.5, 1.5, -12], "bend": [0.6, 0.8, -0.15]}]}, {"hip": [3.8, 25.3, -7.3], "torso": [0.826, -0.015, 0.563], "twist": -7.8, "arms": [{"to": [26, 1.5, 2], "bend": [-0.78, -0.31, 0.54]}, {"to": [45.0, 1.5, 34.1], "bend": [-0.58, -0.65, -0.5]}], "legs": [{"to": [-89.4, 1.5, 7], "bend": [0, -1, 0.1]}, {"to": [23.5, 1.5, -12], "bend": [0.6, 0.8, -0.15]}]}, {"hip": [2.3, 26.8, -9.2], "torso": [0.84, -0.022, 0.542], "twist": -7.9, "arms": [{"to": [26, 1.5, 2], "bend": [-0.76, -0.41, 0.51]}, {"to": [37.8, 1.5, 36.3], "bend": [-0.52, -0.7, -0.49]}], "legs": [{"to": [-89.4, 1.5, 7], "bend": [0, -1, 0.1]}, {"to": [23.5, 1.5, -12], "bend": [0.6, 0.8, -0.15]}]}, {"hip": [-5.2, 32.4, -18.2], "torso": [0.839, 0.056, 0.541], "twist": -5.6, "arms": [{"to": [26, 1.5, 2], "bend": [-0.6, -0.65, 0.47]}, {"to": [34.7, 3.0, 25.6], "bend": [-0.1, -0.74, -0.67]}], "legs": [{"to": [-89.4, 1.5, 7], "bend": [0, -1, 0.1]}, {"to": [23.5, 1.5, -12], "bend": [0.6, 0.8, -0.15]}]}, {"hip": [-11.4, 36.5, -21.1], "torso": [0.832, 0.206, 0.515], "twist": 5.6, "arms": [{"to": [26, 1.5, 2], "bend": [-0.41, -0.82, 0.41]}, {"to": [37.0, 4.0, -15.9], "bend": [0.29, 0.15, -0.94]}], "legs": [{"to": [-89.4, 1.5, 7], "bend": [0, -1, 0.1]}, {"to": [23.5, 1.5, -12], "bend": [0.6, 0.8, -0.15]}]}, {"hip": [-10.5, 40.3, -13.5], "torso": [0.818, 0.385, 0.428], "twist": 18.8, "arms": [{"to": [26, 1.5, 2], "bend": [-0.64, -0.63, 0.43]}, {"to": [38.0, 40.1, -39.8], "bend": [-0.0, 0.82, -0.57]}], "legs": [{"to": [-89.4, 1.5, 7], "bend": [0, -1, 0.1]}, {"to": [23.5, 1.5, -12], "bend": [0.6, 0.8, -0.15]}]}, {"hip": [-9.6, 36.6, -8.1], "torso": [0.798, 0.532, 0.283], "twist": 30.7, "arms": [{"to": [26, 1.5, 2], "bend": [-0.78, -0.46, 0.42]}, {"to": [44.5, 72.7, -46.2], "bend": [-0.52, 0.82, -0.26]}], "legs": [{"to": [-89.4, 1.5, 7], "bend": [0, -1, 0.1]}, {"to": [23.5, 1.5, -12], "bend": [0.6, 0.8, -0.15]}]}, {"hip": [-10.1, 30.6, -7.7], "torso": [0.783, 0.596, 0.176], "twist": 55.8, "arms": [{"to": [26, 1.5, 2], "bend": [-0.62, -0.77, 0.17]}, {"to": [40.6, 102.4, -28.5], "bend": [-0.8, 0.57, -0.22]}], "legs": [{"to": [-89.4, 1.5, 7], "bend": [0, -1, 0.1]}, {"to": [23.5, 1.5, -12], "bend": [0.6, 0.8, -0.15]}]}, {"hip": [-12.5, 28.6, -8.8], "torso": [0.764, 0.616, 0.19], "twist": 61.7, "arms": [{"to": [26, 1.5, 2], "bend": [-0.55, -0.83, 0.14]}, {"to": [28.2, 109.2, -19.2], "bend": [-0.79, 0.61, 0.1]}], "legs": [{"to": [-89.4, 1.5, 7], "bend": [0, -1, 0.1]}, {"to": [23.5, 1.5, -12], "bend": [0.6, 0.8, -0.15]}]}, {"hip": [-13.8, 28.1, -7.3], "torso": [0.753, 0.626, 0.202], "twist": 61.8, "arms": [{"to": [26, 1.5, 2], "bend": [-0.48, -0.86, 0.18]}, {"to": [15.2, 111.4, -13.3], "bend": [-0.94, 0.34, -0.01]}], "legs": [{"to": [-89.4, 1.5, 7], "bend": [0, -1, 0.1]}, {"to": [23.5, 1.5, -12], "bend": [0.6, 0.8, -0.15]}]}, {"hip": [-15.0, 28.8, -5.6], "torso": [0.76, 0.624, 0.181], "twist": 65.7, "arms": [{"to": [26, 1.5, 2], "bend": [-0.43, -0.86, 0.29]}, {"to": [5.5, 112.1, -6.8], "bend": [-0.99, 0.08, 0.13]}], "legs": [{"to": [-89.4, 1.5, 7], "bend": [0, -1, 0.1]}, {"to": [23.5, 1.5, -12], "bend": [0.6, 0.8, -0.15]}]}, {"hip": [-14.5, 29.9, -3.6], "torso": [0.758, 0.632, 0.16], "twist": 74.8, "arms": [{"to": [26, 1.5, 2], "bend": [-0.24, -0.93, 0.29]}, {"to": [0.2, 112.8, 2.7], "bend": [-0.96, -0.05, 0.29]}], "legs": [{"to": [-89.4, 1.5, 7], "bend": [0, -1, 0.1]}, {"to": [23.5, 1.5, -12], "bend": [0.6, 0.8, -0.15]}]}, {"hip": [-16.3, 32.3, -2.4], "torso": [0.776, 0.619, 0.125], "twist": 80.3, "arms": [{"to": [26, 1.5, 2], "bend": [-0.2, -0.93, 0.31]}, {"to": [-5.7, 113.4, 6.1], "bend": [-0.95, -0.14, 0.26]}], "legs": [{"to": [-89.4, 1.5, 7], "bend": [0, -1, 0.1]}, {"to": [23.5, 1.5, -12], "bend": [0.6, 0.8, -0.15]}]}];
+const wi=[0.6,...Array(13).fill(.28),1.2,...Array(13).fill(.22)];
+const wo=[...WGS_M.keys(),...[...WGS_M.keys()].slice(1,-1).reverse()];
+return {figure,viewButtons,DATA:{
+  yraise:raise([[.72,.2,.7],[.74,.2,.68]]),traise:raise([[.04,.36,1],[.04,.34,1]]),wraise:raise([[-.5,.22,.84],[.68,.18,.72]]),
+  russiantwist:make({mat:[-60,64,28],cam:{yaw:40,pitch:22,zoom:1.3},still:.3,kf:[[rt(-42),.25],[rt(-42),.55],[rt(42),.25],[rt(42),.55]]}),
+  wgs:make({mat:[-100,70,40],cam:{yaw:150,pitch:14,zoom:1.35},still:4.4,kf:wo.map((i,n)=>[WGS_M[i],wi[n]])})}};
+})();
+Object.entries(F3.DATA).forEach(([k,d])=>{EX[k].fig3d=d;});
 
 /* ---------- Labels & settings ---------- */
 const FOCUS={upper:'Oberkörper',lower:'Unterkörper',full:'Ganzkörper',core:'Core'};
@@ -2445,7 +2616,7 @@ function bestOf(w){const lv=w.fixed?w.level:DB.level;const xs=DB.sessions.filter
 const WEIGHTS={upper:{upper:4,core:1.5,full:1,lower:0},lower:{lower:4,core:1.5,full:1,upper:0},core:{core:5,full:.8,upper:.25,lower:.25},full:{full:2,upper:2,lower:2,core:2}};
 /* Difficulty families: easier to harder. The level shifts the odds, ratings move you up or down a step */
 const FAMILIES=[['squatthrust','burpee','fullburpee'],['kneepushup','pushup','declinepushup'],['bridge','singlebridge'],['squat','squatjump','tuckjump'],
-  ['lunge','bulgarian'],['reverselunge','jumplunge'],['highplank','plank'],['reversecrunch','legraiselie','vup'],['stepjacks','jack'],['wallsit','squathold'],['bandpullup','negpullup','pullup']];
+  ['lunge','bulgarian'],['reverselunge','jumplunge'],['highplank','plank'],['reversecrunch','legraiselie','vup'],['stepjacks','jack'],['wallsit','squathold'],['bandpullup','negpullup','pullup'],['wraise','traise','yraise']];
 const familyOf=k=>FAMILIES.find(f=>f.includes(k));
 const TIER_W={leicht:[1.5,1,.25],standard:[1,1,.7],hart:[.5,1,1.5]};
 const tierWeight=(k,level)=>{const f=familyOf(k);if(!f)return 1;const i=f.indexOf(k)+(f.length===2?1:0);return (TIER_W[level]||TIER_W.standard)[Math.min(2,i)];};
@@ -3072,7 +3243,7 @@ function pruneMissing(){const known=new Set(Object.values(EX).map(e=>normName(e.
   if(changed)save();}
 let libFilter='all', libEquip='all';
 /* German names and common terms, so a search for "Kniebeuge" also finds "Squat" */
-const DE_ALIAS={bandsquat:'Banded Squats Banded Squat Kniebeuge mit Band',pallof:'Palloff Press Anti-Rotation Press Anti-Rotations-Drücken Pallof-Drücken',squat:'Kniebeuge',lunge:'Ausfallschritt',bridge:'Hüftheben Beckenheben',pushup:'Liegestütz',plank:'Unterarmstütz',jack:'Hampelmann',pullup:'Klimmzug',
+const DE_ALIAS={yraise:'Y Raise Y-Heben Bauchlage Schulterblätter oberer Rücken',traise:'T Raise T-Heben Bauchlage Schulterblätter oberer Rücken',wraise:'W Raise W-Heben Bauchlage Schulterblätter oberer Rücken',bandsquat:'Banded Squats Banded Squat Kniebeuge mit Band',pallof:'Palloff Press Anti-Rotation Press Anti-Rotations-Drücken Pallof-Drücken',squat:'Kniebeuge',lunge:'Ausfallschritt',bridge:'Hüftheben Beckenheben',pushup:'Liegestütz',plank:'Unterarmstütz',jack:'Hampelmann',pullup:'Klimmzug',
   vup:'Klappmesser',sideplank:'Seitstütz',highknees:'Kniehebelauf',squatjump:'Strecksprung Sprungkniebeuge',skater:'Eisschnellläufer',dips:'Trizeps Dips Stuhl',
   wallsit:'Wandsitzen',calfraise:'Wadenheben',sidelunge:'Seitlicher Ausfallschritt',legraiselie:'Beinheben liegend',bicycle:'Fahrrad Crunch',deadhang:'Toter Hang',
   kneeraise:'Knieheben hängend',legraise:'Beinheben hängend',negpullup:'Negativer Klimmzug',bandpullup:'Klimmzug mit Band',childpose:'Kindhaltung',downdog:'Herabschauender Hund',pigeon:'Taube',
@@ -3519,8 +3690,10 @@ function openSheet(key){const e=EX[key];
   document.getElementById('sheet-cues').innerHTML=e.cues.map(c=>`<li>${c}</li>`).join('');
   const ez=document.getElementById('sheet-easier'); ez.hidden=!e.easier; ez.textContent=e.easier||'';
   const xl=extLink(key), xa=document.getElementById('sheet-ext'); xa.href=xl.href; xa.textContent=xl.label;
-  const fb=document.getElementById('sheet-fig'); fb.innerHTML=''; fb.appendChild(TOP_FIG[key]?topFigure(key):figure(key,1));
-  fb.dataset.view=TOP_FIG[key]?'Von oben gesehen':'';
+  const fb=document.getElementById('sheet-fig'); fb.innerHTML=''; const sv=$('sheet-views'); sv.innerHTML=''; sv.hidden=!e.fig3d;
+  if(e.fig3d){const g=F3.figure(key,1,true);fb.appendChild(g);sv.appendChild(F3.viewButtons(key,g));}
+  else fb.appendChild(TOP_FIG[key]?topFigure(key):figure(key,1));
+  fb.dataset.view=TOP_FIG[key]?'Von oben gesehen':e.fig3d?'Zum Drehen ziehen':'';
   renderSheetLoad(key);
   sheet.hidden=false; document.getElementById('sheet-close').focus();}
 /* weight or band colour can also be set outside a workout, in the exercise sheet */
@@ -3569,7 +3742,7 @@ function renderList(){if(!WS)return;const ctx=WS.ctx, w=ctxWorkout(ctx); if(!w){
 function closeList(silent){wsheet.hidden=true;wsBody.innerHTML='';const o=WS&&WS.opener;WS=null;if(!silent&&o&&o.isConnected)o.focus();}
 wsheet.addEventListener('click',e=>{if(e.target===wsheet)closeList();});
 let guidePaused=false;
-function closeSheet(){sheet.hidden=true;document.getElementById('sheet-fig').innerHTML='';if(guidePaused){guidePaused=false;if(P&&P.paused)togglePause();$('p-guide').focus();}}
+function closeSheet(){sheet.hidden=true;document.getElementById('sheet-fig').innerHTML='';$('sheet-views').innerHTML='';if(guidePaused){guidePaused=false;if(P&&P.paused)togglePause();$('p-guide').focus();}}
 document.getElementById('sheet-close').addEventListener('click',closeSheet);
 sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet();});
 addEventListener('keydown',e=>{if(e.key!=='Escape')return; if(!sheet.hidden)closeSheet(); else if(!wsheet.hidden)closeList();});
@@ -4059,5 +4232,5 @@ pairInit();
 route();
 syncInit();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202611271915').catch(()=>{}));</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202611280236').catch(()=>{}));</script>
 </html>
