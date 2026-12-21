@@ -477,8 +477,16 @@ textarea.imp{width:100%;min-height:180px;resize:vertical;border:1.5px solid var(
 .mode-gate .p-hint{order:4;color:#E6DCF7;font-size:15px}
 .mode-gate .p-stage{order:5;width:62%;align-self:center}
 .mode-gate .p-next{order:6;color:#fff}.mode-gate .p-next b{color:#fff}
-.mode-gate .p-guide{order:7}
-.mode-gate .p-main{order:8;margin-top:auto;background:#B59AF0;color:#1E1736;font-size:22px;padding:20px}
+.mode-gate .p-plan{order:7}.mode-gate .p-guide{order:8}
+.mode-gate.has-plan .p-stage{width:46%}
+.p-plan{background:rgba(255,255,255,.08);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;font-size:14px;color:#E6DCF7}
+.p-plan h3{margin:0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#CBC2E6}
+.p-plan ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px}
+.p-plan li{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.p-plan li b{color:#fff;font-weight:600}.p-plan li span{color:#CBC2E6;font-size:13px;white-space:nowrap}
+.p-plan .eq{display:flex;flex-direction:column;gap:4px;border-top:1px solid rgba(255,255,255,.14);padding-top:9px}
+.p-plan .eq div{display:flex;gap:8px;align-items:baseline}.p-plan .eq em{font-style:normal;color:#CBC2E6;min-width:92px;font-size:13px}.p-plan .eq b{color:#fff;font-weight:600}
+.mode-gate .p-main{order:9;margin-top:auto;background:#B59AF0;color:#1E1736;font-size:22px;padding:20px}
 .p-gateicon{display:none;width:44px;height:44px}
 .done{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding-top:24px}
 .done .big{font-family:var(--display);font-weight:900;font-size:clamp(88px,28vw,140px);line-height:.9;font-variant-numeric:tabular-nums}
@@ -635,6 +643,7 @@ html.rs-peek header.top{display:none}
     <button class="btn ghost small p-guide" id="p-guide">Anleitung</button>
     <button class="p-main" id="p-main">Erledigt</button>
     <div class="p-next" id="p-next"></div>
+    <div class="p-plan" id="p-plan" hidden></div>
   </div>
   <div class="pwrap done" id="p-done" hidden>
     <span class="eyebrow">Geschafft</span>
@@ -3891,12 +3900,28 @@ function showStep(){
     else{main.textContent='Überspringen';}
   }
   const lbl=x=>(x.type==='flow'?`${x.phase==='warm'?'Aufwärmen':'Cool-down'}: ${esc(stepName(x))}`:`${amount(x)} ${esc(stepName(x))}`)+(x.side?` · ${x.side==='Linke Seite'?'links':'rechts'}`:'');
+  renderPlan(s);
   renderLoad();
   $('p-loadedit').hidden=true;
   banTarget=s.type==='ready'?null:showEx; renderBan();
   $('p-next').innerHTML=nextAny?`${s.type==='ready'?'Als Erstes':s.type==='rest'?'Als Nächstes':'Danach'}: <b>${lbl(nextAny)}</b>`:(s.phase==='main'?'Letzte Übung. Gib alles.':'Gleich geschafft.');
   tick();
 }
+/* ---- Block pause: every exercise of the coming block, and which equipment stays out, comes new or can be put away ---- */
+function renderPlan(s){const box=$('p-plan'), on=s.type==='rest'&&s.kind==='gate'&&(s.phase==='main'||s.phase==='gatepre');
+  let html='';
+  if(on){const after=P.steps.slice(P.i+1), end=after.findIndex(x=>x.kind==='gate'), next=(end<0?after:after.slice(0,end)).filter(x=>x.type==='work'&&EX[x.ex]);
+    if(next.length){const seen=new Map(); next.forEach(x=>{if(!seen.has(x.ex))seen.set(x.ex,x);});
+      const rounds=Math.max(...next.map(x=>x.rounds||1));
+      const eqOf=list=>new Set(list.filter(x=>(x.type==='work'||x.type==='flow')&&EX[x.ex]).flatMap(x=>EX[x.ex].equip).filter(e=>e!=='none'));
+      const used=eqOf(P.steps.slice(0,P.i)), need=eqOf(next), later=eqOf(after);
+      const nm=e=>EQ_LABEL[e]||e, sort=a=>a.sort((x,y)=>EQ_ORDER.indexOf(x)-EQ_ORDER.indexOf(y));
+      const keep=sort([...need].filter(e=>used.has(e))), fetch=sort([...need].filter(e=>!used.has(e))), wait=sort([...used].filter(e=>!need.has(e)&&later.has(e))), away=sort([...used].filter(e=>!later.has(e)));
+      const row=(lab,a)=>a.length?`<div><em>${lab}</em><b>${a.map(nm).join(', ')}</b></div>`:'';
+      const eq=row('Behalten',keep)+row('Holen',fetch)+row('Für später',wait)+row('Wegräumen',away);
+      html=`<h3>${s.phase==='gatepre'?'Erster Block':'Nächster Block'}${rounds>1?` · ${rounds} Runden`:''}</h3><ol>${[...seen.values()].map(x=>{const ld=loadOf(x.ex);
+        return `<li><b>${amount(x)} ${esc(stepName(x))}${x.side?' <small>je Seite</small>':''}</b>${ld?`<span>${esc(ld)}</span>`:''}</li>`;}).join('')}</ol>${eq?`<div class="eq">${eq}</div>`:''}`;}}
+  box.innerHTML=html; box.hidden=!html; $('player').classList.toggle('has-plan',!!html);}
 /* ---- In the player: dislike (hide an exercise from now on) and entering weight or band colour on the spot ---- */
 const THUMB='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 13V5a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h3a4 4 0 0 1 4 4v1a2 2 0 0 0 4 0v-5h3a2 2 0 0 0 2-2l-1-5a2 3 0 0 0-2-2h-7a3 3 0 0 0-3 3"/></svg>';
 const PEN='<svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -3912,7 +3937,7 @@ $('p-ban').addEventListener('click',()=>{const k=banTarget;if(!k||!EX[k])return;
   else toast(`<span><b>${esc(EX[k].name)}</b> ist wieder dabei</span>`);});
 /* which exercise the weight badge belongs to: the current one, or in a pause the next one */
 /* equipment whose weight you enter in kg: in the sheet, in the player and after the workout */
-const KG_EQ=['dumbbell','kettlebell','sandbag','ball'];
+const KG_EQ=['dumbbell','kettlebell','barbell','sandbag','ball'];
 function loadKind(k){if(!EX[k])return null;const src=sourceOf(EX[k]);return isBandEx(k)?'band':KG_EQ.includes(src)?'kg':null;}
 function loadTarget(){if(!P)return null;const s=P.steps[P.i];
   if(s.type==='work'||s.type==='flow')return s.ex;
@@ -4234,5 +4259,5 @@ pairInit();
 route();
 syncInit();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612211240').catch(()=>{}));</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612211745').catch(()=>{}));</script>
 </html>
