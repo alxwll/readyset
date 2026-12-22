@@ -2,7 +2,8 @@
 // Aufgaben:
 //  1. Text-Workouts: nimmt den Wunsch oder ein eingefügtes Workout entgegen und fragt die KI
 //     (Gemini, bei Problemen Groq). Die Keys liegen nur hier, nie in der App.
-//  2. Geräte koppeln: speichert verschlüsselte Datenpakete. Der Server kann sie nicht lesen.
+//  2. Geräte koppeln: speichert verschlüsselte Datenpakete. Ohne die Connector-Secrets kann der Server sie nicht lesen.
+//  3. Connector für Claude unter /mcp/<MCP_TOKEN> (siehe mcp.js).
 //
 // Secrets (Settings → Variables and Secrets, Typ "Secret"):
 //   GEMINI_API_KEY   Pflicht für die Textfunktion
@@ -15,6 +16,8 @@
 //   TOTAL_DAY        Text-Workouts für alle zusammen pro Tag, Standard 100
 //   GEMINI_MODEL     Standard gemini-flash-latest
 //   GROQ_MODEL       Standard meta-llama/llama-4-scout-17b-16e-instruct
+
+import { mcp } from './mcp.js';
 
 export default {
   async fetch(req, env) {
@@ -29,6 +32,9 @@ export default {
     };
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
     const url = new URL(req.url);
+    // Connector für Claude: eigene Adresse mit geheimem Token, ohne Origin-Prüfung
+    const mm = url.pathname.match(/^\/mcp\/([A-Za-z0-9_-]{24,128})$/);
+    if (mm) return env.MCP_TOKEN && env.RS && mm[1] === env.MCP_TOKEN ? await mcp(req, env) : new Response('Nicht gefunden', { status: 404 });
     if (url.pathname === '/' ) return json({ app: 'Ready. Set.', ok: true, ai: !!env.GEMINI_API_KEY, groq: !!env.GROQ_API_KEY, kv: !!env.RS }, 200, cors);
     if (!okOrigin) return json({ error: 'Nur die App Ready. Set. darf diesen Server nutzen.' }, 403, cors);
     if (!env.RS) return json({ error: 'KV-Bindung "RS" fehlt im Worker. Siehe Anleitung.' }, 500, cors);
