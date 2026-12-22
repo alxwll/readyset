@@ -2013,6 +2013,18 @@ Object.assign(EX,{
     cues:['Aufrecht stehen, Ball mit beiden Händen vor der Brust.','Großer Schritt nach vorn, tief gehen und den Ball mit gestreckten Armen über das vordere Knie drehen.','Zurück zur Mitte drehen, hochdrücken und mit dem anderen Bein wiederholen.'],
     easier:'Leichter: Ball nah am Körper halten, weniger tief gehen.',
     kf:[{hip:[104,100],t:180,h:[128,70],f:[[108,172],[100,172]],ball:[134,66],d:.6,hold:.1},{hip:[100,132],t:178,h:[124,112],f:[[136,172],[62,168]],ball:[130,116],d:.6},{hip:[100,132],t:178,h:[92,118],f:[[136,172],[62,168]],ball:[88,122],d:.5,hold:.2}]}),
+  ballpassthrough:GS({name:'Plank Ball Pass-through',muscles:'Rumpf · Schultern · schräge Bauchmuskeln',region:'core',types:['kraft','ausdauer'],equip:['ball'],equipAny:['ball','slamball'],base:{kraft:10,ausdauer:14},even:true,secPerRep:2.4,props:[{t:'ball',at:'hand0',r:12}],
+    cues:['Hoher Stütz auf den Händen, Füße etwas breiter als hüftbreit, der Ball liegt neben einer Hand.','Mit der anderen Hand unter dem Körper durchgreifen und den Ball auf die eigene Seite ziehen.','Hüfte ruhig halten, nicht kippen. Dann mit der anderen Hand zurückholen.'],
+    easier:'Leichter: Füße weiter auseinander oder auf den Knien stützen.',
+    kf:[{hip:[105,141],t:114.8,h:[[144,172],[150,172]],f:[40,172],ball:[160,160],d:.8,hold:.2},{hip:[105,138],t:116,h:[[144,172],[136,160]],f:[40,172],ball:[140,160],d:.8,hold:.2}]}),
+  ballkneetuck:GS({name:'Plank Knee Tuck auf dem Ball',muscles:'Core · Hüftbeuger · Schultern',region:'core',types:['kraft','hiit','ausdauer'],equip:['ball'],base:{kraft:10,ausdauer:14},secPerRep:2.2,grip:'normal',props:[{t:'ball',at:'foot0',r:12}],
+    cues:['Hoher Stütz, Hände unter den Schultern, Schienbeine oder Fußrücken auf dem Medizinball.','Knie zur Brust ziehen, der Ball rollt unter den Füßen mit nach vorn.','Beine wieder strecken, bis der Körper eine Linie bildet. Hüfte nicht durchhängen lassen.'],
+    easier:'Leichter: Ball nur halb heranrollen oder die Plank auf dem Ball halten.',
+    kf:[{hip:[106,138],t:104,h:[148,172],f:[34,148],ball:[32,160],d:.7,hold:.15},{hip:[106,120],t:94,h:[148,172],f:[94,150],kn:[[118,140],[118,140]],ball:[92,160],d:.7,hold:.2}]}),
+  ballplanklegraise:GS({name:'Plank auf dem Ball mit Beinheben',muscles:'Core · Schultern · Po',region:'core',types:['kraft','ausdauer'],equip:['ball'],base:{kraft:10,ausdauer:14},even:true,secPerRep:2.4,grip:'normal',
+    cues:['Hoher Stütz mit beiden Händen oben auf dem Medizinball, Füße hüftbreit am Boden.','Ein gestrecktes Bein anheben, kurz halten, Hüfte bleibt gerade und ruhig.','Bein absetzen, kurz auf beiden Füßen stabilisieren, dann das andere Bein heben.'],
+    easier:'Leichter: Hände am Boden statt auf dem Ball, oder Füße weiter auseinander.',
+    kf:[{hip:[99,128],t:128,h:[150,148],f:[42,172],ball:[150,160],d:.5,hold:.25},{hip:[99,128],t:128,h:[150,148],f:[[42,172],[30,150]],ball:[150,160],d:.5,hold:.35},{hip:[99,128],t:128,h:[150,148],f:[42,172],ball:[150,160],d:.5,hold:.25},{hip:[99,128],t:128,h:[150,148],f:[[30,150],[42,172]],ball:[150,160],d:.5,hold:.35}],props:[{t:'ball',at:'hand0',r:12}]}),
   ballpushroll:GS({name:'Push-up mit Ballrollen',muscles:'Brust · Schultern · Trizeps · Rumpf',region:'upper',types:['kraft'],equip:['ball'],equipAny:['ball','slamball'],base:{kraft:8},even:true,secPerRep:3.5,props:[{t:'ball',at:'hand0',r:12}],
     cues:['Liegestütz, eine Hand oben auf dem Ball, die andere am Boden.','Einen Liegestütz machen, Körper bleibt in einer Linie.','Oben den Ball zur anderen Hand rollen, Hände tauschen und wiederholen.'],
     easier:'Leichter: auf den Knien, oder ohne Liegestütz nur den Ball hin und her rollen.',
@@ -2604,6 +2616,10 @@ const lrLow=(s,turn)=>({hip:[-3,40,0],torso:[.02,1,0],twist:turn?-55*s:0,ball:tu
 /* push-up with one hand on the ball, the ball rolls across to the other hand between reps */
 const pp=(low,ballZ,lHand,rHand)=>{const dir=low?N([.984,.178,0]):N([.92,.39,0]),hip=add([-102,1,0],dir,72);
   return {hip,torso:dir,ball:[10,11,ballZ],arms:[{to:lHand,bend:[-.3,0,1]},{to:rHand,bend:[-.3,0,-1]}],legs:[{to:[-102,1,5],bend:[0,-1,0]},{to:[-102,1,-5],bend:[0,-1,0]}]};};
+/* plank pass-through: high plank, one hand reaches under the body to the ball on the other side and pulls it across */
+const pt=(ballZ,lHand,rHand)=>{const dir=N([.9,.43,0]),hip=add([-102,1,0],dir,72);
+  return {hip,torso:dir,ball:[6,11,ballZ],arms:[{to:lHand,bend:[-.3,0,1]},{to:rHand,bend:[-.3,0,-1]}],legs:[{to:[-102,1,9],bend:[0,-1,0]},{to:[-102,1,-9],bend:[0,-1,0]}]};};
+const HL=[8,1,12],HR=[8,1,-12];
 const PL=[[10,22,18],[10,1,-17]], PR=[[10,1,17],[10,22,-18]];
 const wi=[0.6,...Array(13).fill(.28),1.2,...Array(13).fill(.22)];
 const wo=[...WGS_M.keys(),...[...WGS_M.keys()].slice(1,-1).reverse()];
@@ -2611,6 +2627,7 @@ return {figure,viewButtons,DATA:{
   ballrotslam:make({ball:9,cam:{yaw:62,pitch:10,zoom:1.1},still:.5,kf:[[rsUp(-1),.5],[rsUp(-1),.25],[rsDown(-1),.5],[rsDown(-1),.35],[rsUp(1),.5],[rsUp(1),.25],[rsDown(1),.5],[rsDown(1),.35]]}),
   ballrotwall:make({ball:9,box:[-60,60,80,84,150],cam:{yaw:128,pitch:14,zoom:1.1},still:.6,kf:[[rwLoad,.4],[rwLoad,.2],[rwThrow,.2],[rwWall,.25],[rwWall,.25],[rwCatch,.3]]}),
   balllungerot:make({ball:9,cam:{yaw:55,pitch:12,zoom:1.1},still:1.4,kf:[[lrStand,.6],[lrLow(1,0),.5],[lrLow(1,1),.5],[lrLow(1,1),.3],[lrLow(1,0),.6],[lrStand,.6],[lrLow(-1,0),.5],[lrLow(-1,1),.5],[lrLow(-1,1),.3],[lrLow(-1,0),.6]]}),
+  ballpassthrough:make({ball:11,cam:{yaw:40,pitch:26,zoom:1.1},still:1,kf:[[pt(28,HL,HR),.5],[pt(28,HL,HR),.45],[pt(28,HL,[6,12,20]),.8],[pt(-28,HL,[6,12,-20]),.45],[pt(-28,HL,HR),.5],[pt(-28,HL,HR),.45],[pt(-28,[6,12,-20],HR),.8],[pt(28,[6,12,20],HR),.45]]}),
   ballpushroll:make({ball:11,cam:{yaw:32,pitch:24,zoom:1.1},still:.4,kf:[[pp(0,18,...PL),.7],[pp(1,18,...PL),.7],[pp(0,18,...PL),.4],[pp(0,0,[10,22,2],[10,1,-17]),.4],[pp(0,-18,...PR),.7],[pp(1,-18,...PR),.7],[pp(0,-18,...PR),.4],[pp(0,0,[10,1,17],[10,22,-2]),.4]]}),
 
   yraise:raise([[.72,.2,.7],[.74,.2,.68]]),traise:raise([[.04,.36,1],[.04,.34,1]]),wraise:raise([[-.5,.22,.84],[.68,.18,.72]]),
@@ -3673,7 +3690,7 @@ const DE_ALIAS={yraise:'Y Raise Y-Heben Bauchlage Schulterblätter oberer Rücke
   kbdeadlift:'Kreuzheben',kbswing:'Schwung',trxrow:'Rudern',bandrow:'Rudern',dbrow:'Rudern',kbrow:'Rudern',bandpress:'Schulterdrücken',dbpress:'Schulterdrücken',
   kbpress:'Schulterdrücken',bandcurl:'Bizeps',dbcurl:'Bizeps',trxcurl:'Bizeps',dblateral:'Seitheben',bandfacepull:'Face Pull',woodchop:'Holzhacker',widepushup:'Breiter Liegestütz weit',kneepushup:'Liegestütz auf Knien Knieliegestütz',highplank:'Hohe Plank Stütz',diamondpushup:'Enger Liegestütz Diamant',wgs:'Weltbeste Dehnung Ausfallschritt Rotation',catcow:'Katze Kuh Katzenbuckel',bbdeadlift:'Kreuzheben Langhantel',bbrdl:'Rumänisches Kreuzheben Langhantel',bbrow:'Rudern Langhantel vorgebeugt',bbhangclean:'Umsetzen Langhantel',bbpress:'Schulterdrücken Langhantel',bbfrontsquat:'Frontkniebeuge Langhantel',bbthruster:'Thruster Langhantel',bbhipthrust:'Hüftstoß Langhantel Beckenheben',
   sbdeadlift:'Kreuzheben Sandsack',sbclean:'Umsetzen Sandsack',sbsquat:'Kniebeuge Sandsack umarmen',sbshoulder:'Sandsack auf die Schulter',sbreverselunge:'Ausfallschritt Sandsack',sbrow:'Rudern Sandsack',sbpress:'Schulterdrücken Sandsack',sbcarry:'Marschieren Sandsack tragen',
-  wallball:'Wandball Medizinball',ballslam:'Ball werfen Slam Medizinball',ballrussiantwist:'Russische Drehung Medizinball',ballsquatpress:'Kniebeuge Drücken Medizinball',ballwoodchop:'Holzhacker Medizinball',ballsitup:'Sit-up Medizinball',ballvup:'Klappmesser Medizinball',ballchestpass:'Brustpass Wand Medizinball',ballrotslam:'Rotation Slam seitlich Drehung',slamburpee:'Burpee Slam Ball',ballrotwall:'Wandwurf seitlich Drehung Rotation Medizinball',balloverheadwall:'Überkopfwurf Wand Medizinball',wallballsitup:'Sit-up Wandwurf Medizinball',balllungerot:'Ausfallschritt Drehung Rotation Ball',ballpushroll:'Liegestütz Ball rollen Medizinball',
+  wallball:'Wandball Medizinball',ballslam:'Ball werfen Slam Medizinball',ballrussiantwist:'Russische Drehung Medizinball',ballsquatpress:'Kniebeuge Drücken Medizinball',ballwoodchop:'Holzhacker Medizinball',ballsitup:'Sit-up Medizinball',ballvup:'Klappmesser Medizinball',ballchestpass:'Brustpass Wand Medizinball',ballrotslam:'Rotation Slam seitlich Drehung',slamburpee:'Burpee Slam Ball',ballrotwall:'Wandwurf seitlich Drehung Rotation Medizinball',balloverheadwall:'Überkopfwurf Wand Medizinball',wallballsitup:'Sit-up Wandwurf Medizinball',balllungerot:'Ausfallschritt Drehung Rotation Ball',ballpushroll:'Liegestütz Ball rollen Medizinball',ballpassthrough:'Plank Ball durchziehen Stütz Medizinball',ballkneetuck:'Knie zur Brust Plank Ball Medizinball',ballplanklegraise:'Plank Ball Bein heben einbeinig Medizinball',
   boxjump:'Kastensprung Box Sprung',boxsquat:'Kniebeuge auf Box',boxpike:'Pike Liegestütz Füße erhöht',boxkneedrive:'Aufsteiger Box Knieheben',stepbasic:'Grundschritt Stepper Aerobic',steplateral:'Seitlicher Aufsteiger Step',stepinclinepush:'Liegestütz erhöht Hände Step',stepdecline:'Liegestütz Füße erhöht Step',stepcalf:'Wadenheben Step Kante',stepover:'Übersteiger Step seitlich',stepdeficitlunge:'Ausfallschritt rückwärts Step Defizit',
   bosusquat:'Kniebeuge BOSU Balancekissen',bosupushup:'Liegestütz BOSU Balancekissen',bosulunge:'Ausfallschritt BOSU Balancekissen',bosuclimber:'Bergsteiger BOSU Balancekissen',bosubalance:'Einbeinig Balance BOSU Balancekissen',bosubridge:'Beckenheben BOSU Balancekissen',bosuplank:'Unterarmstütz BOSU Balancekissen',
   sliderclimber:'Bergsteiger Slider Gleitscheiben',sliderreverselunge:'Ausfallschritt rückwärts Slider Gleitscheiben',slidersidelunge:'Seitlicher Ausfallschritt Slider Gleitscheiben',sliderhamcurl:'Beinbeuger Slider Gleitscheiben',sliderpike:'Pike Slider Gleitscheiben',sliderbodysaw:'Body Saw Slider Gleitscheiben',sliderkneetuck:'Knie zur Brust Slider Gleitscheiben',
@@ -4097,7 +4114,7 @@ const SEARCH_TERM={trxyraise:'TRX Y fly',banana:'bananasana yoga pose',shoelace:
 /* exercises built from a reference video Alex picked: link that video directly */
 const VIDEO_LINK={bosuhop:'https://www.youtube.com/shorts/RFxf4kzdda8',bosujumpover:'https://www.youtube.com/watch?v=vEGpyuTh3zw',
   bosubulgarian:'https://alxwll.github.io/readyset/videos/bosu-bulgarian.mp4',bosuballpress:'https://alxwll.github.io/readyset/videos/bosu-standwaage.mp4',
-  ballpushroll:'https://alxwll.github.io/readyset/videos/ball-pushup-rollen.mp4'};
+  ballpushroll:'https://alxwll.github.io/readyset/videos/ball-pushup-rollen.mp4',ballpassthrough:'https://alxwll.github.io/readyset/videos/ball-plank-passthrough.mp4',ballkneetuck:'https://alxwll.github.io/readyset/videos/ball-plank-kneetuck.mp4'};
 function extLink(key){const e=EX[key];
   if(VIDEO_LINK[key]) return {href:VIDEO_LINK[key],label:/instagram/.test(VIDEO_LINK[key])?'Video bei Instagram ↗':/youtube/.test(VIDEO_LINK[key])?'Video bei YouTube ↗':'Video ansehen ↗'};
   if(MUSCLEWIKI[key]) return {href:`https://musclewiki.com/de-de/exercise/${MUSCLEWIKI[key]}?model=f`,label:'Video-Loop bei MuscleWiki ↗'};
@@ -4713,7 +4730,7 @@ pairInit();
 route();
 syncInit();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612230030').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612230040').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
    Every sheet that opens adds a history entry; closing it with its own button takes that entry back off. */
 (()=>{const CLOSE={sheet:()=>closeSheet(),wsheet:()=>closeList(),bsheet:()=>closeBands(),'q-sheet':()=>quitClose()};
   const stack=[];let skip=0;
