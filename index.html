@@ -2569,6 +2569,7 @@ const rsDown=s=>({hip:[-14,44,0],torso:[.74,.67,0],twist:-34*s,ball:[30,9,20*s],
 /* rotational wall throw: standing side-on to a wall on the left, the ball is loaded at the right hip and thrown from the turn */
 const rwLoad={hip:[0,64,0],torso:[.08,1,0],twist:55,ball:[6,72,-22],arms:HB([6,72,-22],1,[.2,-.3,1]),legs:wideLegs()};
 const rwThrow={hip:[0,70,0],torso:[0,1,0],twist:-28,ball:[6,112,46],arms:HB([6,110,32],1,[.2,-.2,1]),legs:wideLegs()};
+const rwWall={...rwThrow,ball:[6,114,71]};
 const rwCatch={hip:[0,68,0],torso:[0,1,0],twist:-20,ball:[6,108,30],arms:HB([6,106,28],1,[.2,-.3,1]),legs:wideLegs()};
 /* lunge with rotation: step forward with the left leg, turn the straight arms with the ball over the front knee */
 const lrStand={hip:[0,72,0],torso:[0,1,0],ball:[20,108,0],arms:HB([16,106,0],1,[0,-1,.4]),legs:[{to:[0,1,7],bend:[1,0,0]},{to:[0,1,-7],bend:[1,0,0]}]};
@@ -2582,7 +2583,7 @@ const wi=[0.6,...Array(13).fill(.28),1.2,...Array(13).fill(.22)];
 const wo=[...WGS_M.keys(),...[...WGS_M.keys()].slice(1,-1).reverse()];
 return {figure,viewButtons,DATA:{
   ballrotslam:make({ball:9,cam:{yaw:62,pitch:10,zoom:1.1},still:.5,kf:[[rsUp(-1),.5],[rsUp(-1),.25],[rsDown(-1),.5],[rsDown(-1),.35],[rsUp(1),.5],[rsUp(1),.25],[rsDown(1),.5],[rsDown(1),.35]]}),
-  ballrotwall:make({ball:9,box:[-60,60,55,59,150],cam:{yaw:28,pitch:14,zoom:1.1},still:.6,kf:[[rwLoad,.4],[rwLoad,.2],[rwThrow,.3],[rwThrow,.25],[rwCatch,.3]]}),
+  ballrotwall:make({ball:9,box:[-60,60,80,84,150],cam:{yaw:128,pitch:14,zoom:1.1},still:.6,kf:[[rwLoad,.4],[rwLoad,.2],[rwThrow,.2],[rwWall,.25],[rwWall,.25],[rwCatch,.3]]}),
   balllungerot:make({ball:9,cam:{yaw:55,pitch:12,zoom:1.1},still:1.4,kf:[[lrStand,.6],[lrLow(1,0),.5],[lrLow(1,1),.5],[lrLow(1,1),.3],[lrLow(1,0),.6],[lrStand,.6],[lrLow(-1,0),.5],[lrLow(-1,1),.5],[lrLow(-1,1),.3],[lrLow(-1,0),.6]]}),
   ballpushroll:make({ball:11,cam:{yaw:32,pitch:24,zoom:1.1},still:.4,kf:[[pp(0,18,...PL),.7],[pp(1,18,...PL),.7],[pp(0,18,...PL),.4],[pp(0,0,[10,22,2],[10,1,-17]),.4],[pp(0,-18,...PR),.7],[pp(1,-18,...PR),.7],[pp(0,-18,...PR),.4],[pp(0,0,[10,1,17],[10,22,-2]),.4]]}),
 
