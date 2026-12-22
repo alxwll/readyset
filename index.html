@@ -1930,11 +1930,11 @@ Object.assign(EX,{
     easier:'Leichter: höhere Box oder kurz absitzen.',
     kf:[{hip:[104,100],t:180,h:[154,70],f:[[106,172],[124,170]],d:1,hold:.15},{hip:[80,128],t:150,h:[158,94],f:[[110,172],[168,134]],d:1.2,hold:.25}]}),
   /* Step (step or box) */
-  stepbasic:GS({name:'Basic Step',muscles:'Beine · Kreislauf',region:'lower',types:['hiit','ausdauer'],equip:['step'],equipAny:['step','box'],timed:true,base:{kraft:45},secPerRep:1,props:[STEPBOX],
+  stepbasic:GS({name:'Basic Step',muscles:'Beine · Kreislauf',region:'lower',types:['hiit','ausdauer'],equip:['step'],timed:true,base:{kraft:45},secPerRep:1,props:[STEPBOX],
     cues:['Vor dem Step stehen.','Rechts hoch, links hoch, rechts runter, links runter, zügig im Rhythmus.','Den ganzen Fuß aufsetzen, Arme schwingen mit.'],
     kf:[{hip:[106,100],t:180,h:[[118,96],[96,104]],f:[[110,172],[104,172]],d:.3},{hip:[118,90],t:180,h:[[100,100],[122,94]],f:[[134,146],[104,172]],d:.3},
         {hip:[132,76],t:180,h:[[146,72],[122,82]],f:[[136,146],[130,146]],d:.3},{hip:[118,90],t:180,h:[[100,100],[122,94]],f:[[110,172],[130,146]],d:.3}]}),
-  steplateral:{name:'Lateral Step-up',muscles:'Oberschenkel · Po · Hüfte',region:'lower',types:['kraft','ausdauer'],equip:['step'],equipAny:['step','box'],base:{kraft:12,ausdauer:16},even:true,
+  steplateral:{name:'Lateral Step-up',muscles:'Oberschenkel · Po · Hüfte',region:'lower',types:['kraft','ausdauer'],equip:['step'],base:{kraft:12,ausdauer:16},even:true,
     view:'front',arms:[1,-1],legs:[1,-1],secPerRep:2.4,props:[{t:'box',x1:118,x2:176,y:148}],
     cues:['Seitlich neben dem Step stehen, der nahe Fuß steht oben.','Über das obere Bein hochdrücken, das andere Bein kommt locker mit.','Langsam wieder absenken. Pro Seite die Hälfte.'],
     kf:[{hip:[110,104],t:180,h:[[96,104],[124,104]],f:[[96,172],[134,146]],d:.9,hold:.15},{hip:[134,78],t:180,h:[[120,78],[148,78]],f:[[122,140],[140,146]],d:.9,hold:.25}]},
@@ -1947,12 +1947,12 @@ Object.assign(EX,{
   stepcalf:GS({name:'Step Calf Raise',muscles:'Waden',region:'lower',types:['kraft','ausdauer'],equip:['step'],equipAny:['step','box'],base:{kraft:15,ausdauer:20},secPerRep:2,props:[{t:'box',x1:96,x2:150,y:148},{t:'toe',at:'foot1',far:true},{t:'toe',at:'foot0'}],
     cues:['Mit dem Vorfuß auf die Kante des Steps, Fersen hängen frei.','Fersen tief absenken, dann auf die Zehenspitzen hochdrücken.','Oben kurz halten, bei Bedarf an der Wand abstützen.'],
     kf:[{hip:[92,84],t:180,h:[95,87],f:[92,156],toeA:-38,d:.8,hold:.25},{hip:[95,66],t:180,h:[98,69],f:[95,138],toeA:50,d:.7,hold:.3}]}),
-  stepover:{name:'Step-overs',muscles:'Beine · Kreislauf',region:'lower',types:['hiit','ausdauer'],equip:['step'],equipAny:['step','box'],timed:true,base:{kraft:40},
+  stepover:{name:'Step-overs',muscles:'Beine · Kreislauf',region:'lower',types:['hiit','ausdauer'],equip:['step'],timed:true,base:{kraft:40},
     view:'front',arms:[1,-1],legs:[1,-1],secPerRep:1,props:[{t:'box',x1:92,x2:128,y:148}],
     cues:['Seitlich neben dem Step stehen.','Über den Step zur anderen Seite steigen: hoch, hoch, runter, runter.','Zügig hin und her, Arme schwingen mit.'],
     kf:[{hip:[70,100],t:180,h:[[56,100],[84,100]],f:[[62,172],[78,172]],d:.35},{hip:[98,80],t:180,h:[[84,80],[112,80]],f:[[96,146],[112,146]],d:.35},
         {hip:[146,100],t:180,h:[[132,100],[160,100]],f:[[138,172],[154,172]],d:.35},{hip:[122,80],t:180,h:[[108,80],[136,80]],f:[[110,146],[126,146]],d:.35}]},
-  stepdeficitlunge:GS({name:'Deficit Reverse Lunge',muscles:'Oberschenkel · Po',region:'lower',types:['kraft','ausdauer'],equip:['step'],equipAny:['step','box'],base:{kraft:10,ausdauer:14},even:true,secPerRep:2.8,props:[{t:'box',x1:96,x2:146,y:148}],
+  stepdeficitlunge:GS({name:'Deficit Reverse Lunge',muscles:'Oberschenkel · Po',region:'lower',types:['kraft','ausdauer'],equip:['step'],base:{kraft:10,ausdauer:14},even:true,secPerRep:2.8,props:[{t:'box',x1:96,x2:146,y:148}],
     cues:['Auf dem Step stehen.','Mit einem Bein weit nach hinten auf den Boden steigen und tief absinken.','Über die vordere Ferse zurück auf den Step. Pro Bein die Hälfte.'],
     kf:[{hip:[118,76],t:180,h:[121,79],f:[[122,146],[116,146]],d:1,hold:.15},{hip:[104,114],t:178,h:[110,114],f:[[126,146],[62,172]],d:1,hold:.2}]}),
   /* Balance: BOSU or balance cushion (drawn as a neutral pad) */
@@ -4511,5 +4511,5 @@ pairInit();
 route();
 syncInit();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612221800').catch(()=>{}));</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612221900').catch(()=>{}));</script>
 </html>
