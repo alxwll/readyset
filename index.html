@@ -1950,7 +1950,7 @@ Object.assign(EX,{
   boxkneedrive:GS({name:'Box Step-up & Knee Drive',muscles:'Oberschenkel · Po · Hüftbeuger',region:'lower',types:['kraft','hiit','ausdauer'],equip:['box'],equipAny:['box','wbench'],base:{kraft:10,ausdauer:14},even:true,secPerRep:2.6,props:[HIBOX],
     cues:['Einen Fuß komplett auf die Box stellen.','Über das obere Bein hochdrücken und das andere Knie kraftvoll nach vorn oben ziehen.','Kontrolliert absteigen. Pro Bein die Hälfte.'],
     kf:[{hip:[102,106],t:180,h:[[118,94],[90,112]],f:[[132,116],[100,172]],d:.9,hold:.15},{hip:[136,50],t:180,h:[[122,64],[150,40]],f:[[138,116],[154,82]],d:.8,hold:.3}]}),
-  boxpistoloff:GS({name:'Single-Leg Squat von der Box',muscles:'Oberschenkel · Po · Balance',region:'lower',types:['kraft','ausdauer'],equip:['box'],base:{kraft:6,ausdauer:10},even:true,secPerRep:3.2,props:[{t:'box',x1:40,x2:110,y:140}],
+  boxpistoloff:GS({name:'Single-Leg Squat von der Box',muscles:'Oberschenkel · Po · Balance',region:'lower',types:['kraft','ausdauer'],equip:['box'],equipAny:['box','wbench'],base:{kraft:6,ausdauer:10},even:true,secPerRep:3.2,props:[{t:'box',x1:40,x2:110,y:140}],
     cues:['Auf einem Bein an der Kante der Box stehen, das freie Bein hängt vorn über die Kante.','Langsam auf dem Standbein in die Hocke, Hüfte nach hinten, Arme nach vorn. Das freie Bein sinkt gestreckt unter die Boxkante.','Über die Ferse wieder hochdrücken. Pro Bein die Hälfte.'],
     easier:'Leichter: weniger tief oder an einer Wand festhalten.',
     kf:[{hip:[104,68],t:180,h:[154,38],f:[[104,140],[120,138]],d:1,hold:.15},{hip:[78,110],t:140,h:[156,78],f:[[104,140],[146,160]],d:1.2,hold:.25}]}),
@@ -1977,8 +1977,8 @@ Object.assign(EX,{
       {hip:[166.0,96.0],t:156,h:[196.0,74.0],f:[170.0,126.0],d:.25,hold:.1},
       {hip:[170.0,56.0],t:180,h:[174.0,60.0],f:[170.0,126.0],d:.4,hold:.2},
       {hip:[138.0,86.0],t:180,h:[142.0,90.0],f:[[160.0,126.0],[120.0,160.0]],d:.5}]}),
-  boxweightstepup:GS({name:'Weighted Box Step-up',muscles:'Oberschenkel · Po',region:'lower',types:['kraft','ausdauer'],equip:['dumbbell'],needs:['box'],base:{kraft:8,ausdauer:14},even:true,secPerRep:2.8,props:[{t:'box',x1:120,x2:176,y:130},...DB2],
-    cues:['Mit einer Kurzhantel in jeder Hand vor der hohen Box stehen.','Einen Fuß ganz auf die Box setzen und über die Ferse hochdrücken, ohne vom unteren Bein abzustoßen.','Oben ganz aufrichten, dann kontrolliert absteigen. Pro Bein die Hälfte.'],
+  boxweightstepup:GS({name:'Weighted Box Step-up',muscles:'Oberschenkel · Po',region:'lower',types:['kraft','ausdauer'],equip:['dumbbell'],needsAny:['box','wbench'],base:{kraft:8,ausdauer:14},even:true,secPerRep:2.8,props:[{t:'box',x1:120,x2:176,y:130},...DB2],
+    cues:['Mit einer Kurzhantel in jeder Hand vor der hohen Box oder der Hantelbank stehen.','Einen Fuß ganz auf die Box setzen und über die Ferse hochdrücken, ohne vom unteren Bein abzustoßen.','Oben ganz aufrichten, dann kontrolliert absteigen. Pro Bein die Hälfte.'],
     easier:'Leichter: leichtere Hanteln oder niedrigere Box.',
     kf:[{hip:[98,108],t:176,h:[[96,116],[100,116]],f:[[134,130],[94,172]],d:.9,hold:.15},{hip:[134,58],t:180,h:[[132,68],[136,68]],f:[[134,130],[144,120]],d:.9,hold:.2}]}),
   boxlatjump:{name:'Lateral Box Jump',muscles:'Beine · Po · Kreislauf',region:'lower',types:['hiit','ausdauer'],equip:['box'],equipAny:['box','step'],base:{ausdauer:10},secPerRep:2.6,
@@ -2677,11 +2677,11 @@ const GEN_ORDER=['none','band-short','band-long','trx','slider','bar','gymball',
 const LIB_ORDER=GEN_ORDER;
 const hasDevice=eq=>eq.some(x=>x!=='none');
 /* Readable equipment for an exercise: several devices joined ("BOSU oder Balancekissen") */
-const eqText=e=>(e.equipAny?e.equipAny.map(x=>EQ_LABEL[x]).join(' oder '):EQ_LABEL[sourceOf(e)])+(e.needs||[]).map(x=>' + '+EQ_LABEL[x]).join('');
+const eqText=e=>(e.equipAny?e.equipAny.map(x=>EQ_LABEL[x]).join(' oder '):EQ_LABEL[sourceOf(e)])+(e.needs||[]).map(x=>' + '+EQ_LABEL[x]).join('')+(e.needsAny?' + '+e.needsAny.map(x=>EQ_LABEL[x]).join(' oder '):'');
 const EQ_SHORT={none:'Bodyweight',dumbbell:'Kurzhantel',kettlebell:'Kettlebell',barbell:'Langhantel',sandbag:'Sandbag',ball:'Medizinball',slamball:'Slam Ball',wbench:'Bank','band-short':'Band kurz','band-long':'Band lang',trx:'TRX',bar:'Klimmzug',box:'Plyo-Box',step:'Step',bosu:'BOSU',pad:'Balancekissen',gymball:'Gym-Ball',roller:'Rolle',slider:'Slider'};
 /* An exercise may work with several devices (equipAny) */
 const usesOf=e=>e.equipAny||e.equip;
-const canDo=(e,sel)=>(!e.equip.length?sel.includes('none'):usesOf(e).some(x=>sel.includes(x)))&&(e.needs||[]).every(x=>sel.includes(x));
+const canDo=(e,sel)=>(!e.equip.length?sel.includes('none'):usesOf(e).some(x=>sel.includes(x)))&&(e.needs||[]).every(x=>sel.includes(x))&&(!e.needsAny||e.needsAny.some(x=>sel.includes(x)));
 const srcIn=(e,sel)=>!e.equip.length?'none':(usesOf(e).find(x=>sel.includes(x))||e.equip[0]);
 const EQ_LABEL=Object.fromEntries(EQUIP.map(e=>[e.id,e.label]));
 const sourceOf=e=>e.equip.length?e.equip[0]:'none';
@@ -3225,7 +3225,7 @@ function gearOf(w){
   if(DB.wucd!==false&&!w.noPhases&&!onlyMobility(w)){try{const ph=phaseSteps(w);keys.push(...ph.warm.map(x=>x.ex),...ph.cool.map(x=>x.ex));}catch(e){}}
   const g=new Set();
   keys.forEach(k=>{const e=EX[k];if(!e)return;const s=sourceOf(e);if(s!=='none')g.add(e.equipAny?e.equipAny.join('|'):s);
-    (e.needs||[]).forEach(x=>g.add(x));
+    (e.needs||[]).forEach(x=>g.add(x));if(e.needsAny)g.add(e.needsAny.join('|'));
     (e.props||[]).forEach(p=>{if(p.t==='bench')g.add('bench');if(p.t==='wall')g.add('wall');});
     if(k==='legtoside')g.add('strap');});
   if(g.has('step|box')&&g.has('box')) g.delete('step|box');
@@ -3598,7 +3598,7 @@ function libKeys(){
   Object.keys(EX).forEach(k=>{const e=EX[k];
     if(libFilter==='warmup'||libFilter==='stretch'){if(e.region!=='mobility'||!e.types.includes(libFilter==='warmup'?'warmup':'cooldown')) return;}
     else if(libFilter!=='all'&&e.region!==libFilter) return;
-    if(libEquip!=='all'&&!(libEquip==='none'?!e.equip.length:[...usesOf(e),...(e.needs||[])].some(x=>grpItems(libEquip).includes(x)))) return;
+    if(libEquip!=='all'&&!(libEquip==='none'?!e.equip.length:[...usesOf(e),...(e.needs||[]),...(e.needsAny||[])].some(x=>grpItems(libEquip).includes(x)))) return;
     if(!terms.length){scored.push([k,0]);return;}
     const name=normQ(e.name), alias=normQ((DE_ALIAS[k]||'')+(e.equip.length?'':' körpergewicht ohne equipment ohne geräte')), rest=normQ([e.muscles,EQ_LABEL[sourceOf(e)],REGION_LABEL[e.region],e.types.map(t=>TYPE_LABEL[t]).join(' ')].join(' '));
     let score=0;
@@ -4620,7 +4620,7 @@ pairInit();
 route();
 syncInit();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612222330').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612222340').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
    Every sheet that opens adds a history entry; closing it with its own button takes that entry back off. */
 (()=>{const CLOSE={sheet:()=>closeSheet(),wsheet:()=>closeList(),bsheet:()=>closeBands(),'q-sheet':()=>quitClose()};
   const stack=[];let skip=0;
