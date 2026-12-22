@@ -2895,8 +2895,10 @@ function bestOf(w){const lv=w.fixed?w.level:DB.level;const xs=DB.sessions.filter
 /* ---------- Generator ---------- */
 const WEIGHTS={upper:{upper:4,core:1.5,full:1,lower:0},lower:{lower:4,core:1.5,full:1,upper:0},core:{core:5,full:.8,upper:.25,lower:.25},full:{full:2,upper:2,lower:2,core:2}};
 /* Difficulty families: easier to harder. The level shifts the odds, ratings move you up or down a step */
-const FAMILIES=[['squatthrust','burpee','fullburpee'],['kneepushup','pushup','declinepushup'],['bridge','singlebridge'],['squat','squatjump','tuckjump'],['sidelunge','dbsidelunge'],
-  ['lunge','bulgarian'],['reverselunge','jumplunge'],['highplank','plank'],['reversecrunch','legraiselie','vup'],['stepjacks','jack'],['wallsit','squathold'],['bandpullup','negpullup','pullup'],['wraise','traise','yraise']];
+const FAMILIES=[['squatthrust','burpee','fullburpee'],['stepinclinepush','kneepushup','pushup','declinepushup','stepdecline'],['bridge','singlebridge','boxelbridge'],['squat','squatjump','tuckjump'],['sidelunge','dbsidelunge'],
+  ['lunge','bulgarian','dbbulgarian'],['reverselunge','jumplunge'],['highplank','plank'],['reversecrunch','legraiselie','benchlegraise','vup'],['stepjacks','jack'],['wallsit','squathold'],['bandpullup','negpullup','pullup'],['wraise','traise','yraise'],
+  /* variants of one movement with different equipment: never twice in one workout */
+  ['stepup','boxkneedrive','dbstepup','boxweightstepup'],['dbfloorpress','dbbenchpress'],['boxstepdown','boxlatstepdown']];
 const familyOf=k=>FAMILIES.find(f=>f.includes(k));
 const TIER_W={leicht:[1.5,1,.25],standard:[1,1,.7],hart:[.5,1,1.5]};
 const tierWeight=(k,level)=>{const f=familyOf(k);if(!f)return 1;const i=f.indexOf(k)+(f.length===2?1:0);return (TIER_W[level]||TIER_W.standard)[Math.min(2,i)];};
@@ -2913,6 +2915,8 @@ function pickExercises({focus,type,sel,emph,r,W,exclude,level,count}){
   const pool=all.filter(k=>!exclude.includes(k));
   const want=count||{kraft:4,hiit:5,ausdauer:4}[type], picks=[], used={};
   const pickFrom=(cands,count)=>{
+    /* one exercise per family, also across the quota rounds */
+    for(let q=cands.length-1;q>=0;q--){const f=familyOf(cands[q]);if(f&&picks.some(p=>f.includes(p)))cands.splice(q,1);}
     while(count>0&&cands.length){
       const ws=cands.map(k=>W[EX[k].region]*Math.pow(EX[k].region===focus?.9:.45,used[EX[k].region]||0)*tierWeight(k,level));
       let x=r()*ws.reduce((a,b)=>a+b,0), j=0; while(j<ws.length-1&&x>ws[j]){x-=ws[j];j++;}
@@ -4648,7 +4652,7 @@ pairInit();
 route();
 syncInit();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612230000').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612230010').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
    Every sheet that opens adds a history entry; closing it with its own button takes that entry back off. */
 (()=>{const CLOSE={sheet:()=>closeSheet(),wsheet:()=>closeList(),bsheet:()=>closeBands(),'q-sheet':()=>quitClose()};
   const stack=[];let skip=0;
