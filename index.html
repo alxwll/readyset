@@ -293,6 +293,19 @@ svg.fig{display:block;width:100%;height:100%}
 /* sheet */
 .sheet-bg{position:fixed;inset:0;background:rgb(10 6 18 / .5);display:flex;align-items:flex-end;justify-content:center;z-index:60}
 .sheet{background:var(--surface);width:100%;max-width:580px;border-radius:24px 24px 0 0;padding:16px max(18px, env(safe-area-inset-left, 0px)) calc(24px + env(safe-area-inset-bottom, 0px));max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
+#q-sheet{z-index:70}
+.q-sheet .btn{justify-content:center}
+.q-sheet h3{font-size:34px}
+.q-stats{display:flex;gap:8px}
+.q-stats>div{flex:1;background:var(--surface-2);border-radius:14px;padding:9px 10px;min-width:0}
+.q-stats b{display:block;font-family:var(--display);font-weight:800;font-size:24px;line-height:1.1}
+.q-stats span{font-size:12px;color:var(--muted)}
+.q-note{margin:0;font-size:14px;color:var(--muted);line-height:1.4}
+.q-sheet .q-back{align-self:center;padding:6px 10px;margin:0;font-size:15px;font-weight:700;color:var(--accent);text-decoration:none}
+.app-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom, 0px));z-index:80;width:min(540px,calc(100% - 24px));box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:12px;background:#21182F;color:#fff;border-radius:14px;padding:12px 16px;font-size:15px;box-shadow:0 6px 24px rgb(10 6 18 / .25)}
+.app-toast[hidden]{display:none}
+.app-toast button{all:unset;cursor:pointer;color:#D2BEFB;font-weight:700;white-space:nowrap}
+.pill.part{background:#FCE6DC;color:#B04A22}
 .sheet-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .sheet h3{font-family:var(--display);font-weight:900;font-size:40px;text-transform:uppercase;margin:0;line-height:1}
 .sheet .figbox{background:var(--surface-2);border-radius:16px;aspect-ratio:1.4;max-width:100%}
@@ -611,6 +624,16 @@ html.rs-peek header.top{display:none}
   <div class="sheet wsheet" role="dialog" aria-modal="true" aria-labelledby="ws-title" id="ws-body"></div>
 </div>
 
+<div class="sheet-bg" id="q-sheet" hidden><div class="sheet q-sheet" role="dialog" aria-modal="true" aria-labelledby="q-h">
+  <span class="eyebrow">Training beenden</span>
+  <h3 id="q-h">Bis hier werten?</h3>
+  <div class="q-stats"><div><b id="q-min"></b><span>trainiert</span></div><div><b id="q-pct"></b><span>geschafft</span></div><div><b id="q-ex"></b><span>Übungen erledigt</span></div></div>
+  <p class="q-note">Zählt im Verlauf mit deiner echten Zeit, aber nicht als Bestzeit.</p>
+  <button class="btn" id="q-keep">Bis hier werten</button>
+  <button class="btn ghost" id="q-drop">Nicht werten</button>
+  <button class="linkbtn q-back" id="q-back">Weiter trainieren</button>
+</div></div>
+<div class="app-toast" id="app-toast" hidden role="status"></div>
 <div class="sheet-bg" id="sheet" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
     <div class="sheet-top"><span class="eyebrow" id="sheet-muscles"></span><button class="btn ghost small" id="sheet-close">Schließen</button></div>
@@ -646,7 +669,7 @@ html.rs-peek header.top{display:none}
     <div class="p-plan" id="p-plan" hidden></div>
   </div>
   <div class="pwrap done" id="p-done" hidden>
-    <span class="eyebrow">Geschafft</span>
+    <span class="eyebrow" id="d-eb">Geschafft</span>
     <h2 id="d-name"></h2>
     <div class="big" id="d-time"></div>
     <span class="pb" id="d-pb" hidden>Neue Bestzeit</span>
@@ -2619,7 +2642,7 @@ function estMin(w){
     t+=rt*b.rounds+w.rest*(b.rounds-1)+(i<w.blocks.length-1?(w.blockRest===90||w.blockRest==null?gateSec():w.blockRest):0);});return Math.max(1,Math.round(t/60));}
   const round=w.items.reduce((s,it)=>s+itemSec(it,w),0)+(w.intra||0)*(w.items.length-1);
   return Math.max(1,Math.round((round*w.rounds+w.rest*(w.rounds-1))/60));}
-function bestOf(w){const lv=w.fixed?w.level:DB.level;const xs=DB.sessions.filter(s=>s.w===w.id&&s.level===lv).map(s=>s.ms);return xs.length?Math.min(...xs):null;}
+function bestOf(w){const lv=w.fixed?w.level:DB.level;const xs=DB.sessions.filter(s=>s.w===w.id&&s.level===lv&&!s.skipped&&s.part==null).map(s=>s.ms);return xs.length?Math.min(...xs):null;}
 
 /* ---------- Generator ---------- */
 const WEIGHTS={upper:{upper:4,core:1.5,full:1,lower:0},lower:{lower:4,core:1.5,full:1,upper:0},core:{core:5,full:.8,upper:.25,lower:.25},full:{full:2,upper:2,lower:2,core:2}};
@@ -3641,7 +3664,7 @@ function renderVerlauf(){
     </div>
     ${scoreGauge()}
     ${S.length?`<div class="hlist">${S.map(s=>{const c=CLASSICS.find(x=>x.id===s.w);const name=s.name||(c?c.name:'Workout');
-      return `<div class="hrow"><div><div class="t1">${name}${s.pb?'<span class="pill">Bestzeit</span>':''}</div><div class="t2">${df.format(new Date(s.at))} · ${LEVELS[s.level]?LEVELS[s.level].label:''} · ${s.reps} Wdh.</div></div><div class="time">${fmt(s.ms)}</div></div>`;}).join('')}</div>
+      return `<div class="hrow"><div><div class="t1">${name}${s.pb?'<span class="pill">Bestzeit</span>':''}${s.part!=null?`<span class="pill part">${s.part} %</span>`:''}</div><div class="t2">${df.format(new Date(s.at))} · ${LEVELS[s.level]?LEVELS[s.level].label:''} · ${s.reps} Wdh.${s.part!=null?' · vorzeitig beendet':s.skipped?` · ${s.skipped} übersprungen`:''}</div></div><div class="time">${fmt(s.ms)}</div></div>`;}).join('')}</div>
       <button class="btn ghost small" id="clear" style="align-self:flex-start">Verlauf löschen</button>`
       :`<div class="empty"><b>Noch keine Einheit</b>Starte unter „Heute“ das Workout des Tages. Zeit und Bestzeiten landen dann hier.</div>`}
     <p class="note" data-sync="info">${syncText()}</p>
@@ -4079,16 +4102,54 @@ function next(){
   if(s.type==='flow'&&s.phase==='cool'&&arguments[0]==='manual'){goTo(P.steps.length);return;}
   goTo(P.i+1);
 }
+/* builds the session record from the running workout; P.part (set when ending early) keeps only what was reached */
+function makeSess(){
+  const ms=P.mainEnd-(P.mainStart??P.mainEnd), b=bestOf(P.w), pb=(b===null||ms<b)&&!P.skipped&&!P.part;
+  const exs=P.part?P.steps.filter((s,j)=>j<P.i&&s.type==='work'&&s.phase==='main').map(s=>s.ex):P.w.items.map(i=>i.ex);
+  const at=Date.now(), sess={skipped:P.skipped||0,id:'s'+at,w:P.w.id,name:P.w.name,focus:P.w.focus||null,type:P.w.type||null,level:P.lv,ms:Math.round(ms),at,reps:P.reps,pb:pb&&b!==null,ex:[...new Set(exs.filter(Boolean))]};
+  if(P.part)sess.part=P.part.pct;
+  if(P.w.imported)sess.imp=true;
+  if(P.est)sess.est=P.est;
+  return {sess,b};
+}
 function endMain(){
   if(!P||P.mainEnd!==null)return;
   P.mainEnd=clock();
-  const ms=P.mainEnd-(P.mainStart??P.mainEnd), b=bestOf(P.w), pb=(b===null||ms<b)&&!P.skipped;
-  const at=Date.now(), sess={skipped:P.skipped||0,id:'s'+at,w:P.w.id,name:P.w.name,focus:P.w.focus||null,type:P.w.type||null,level:P.lv,ms:Math.round(ms),at,reps:P.reps,pb:pb&&b!==null,ex:[...new Set(P.w.items.map(i=>i.ex).filter(Boolean))]};
-  if(P.w.imported)sess.imp=true;
-  if(P.est)sess.est=P.est; learnTempo(sess); learnReps(sess);
+  const {sess,b}=makeSess();
+  if(!P.part)learnTempo(sess); learnReps(sess);
   DB.sessions.push(sess);setCap(sess);save();remoteAddSession(sess);
   P.sess=sess; P.best=b;
 }
+/* ---------- Ending early ----------
+   Pause → Abbrechen: below the limit (5 min of main part, or half the planned time for workouts under 15 min) the
+   workout is dropped with a short "Doch werten" toast; above it a sheet asks whether to count it up to here.
+   Counted early ends keep the real time, are marked with how much was done, and never count as best time. */
+function quitLimit(){let plan=P.est;if(!plan){try{plan=estMin(P.w);}catch(e){plan=0;}}return plan&&plan<15?plan*30000:300000;}
+function mainProgress(){const ws=P.steps.map((s,j)=>({s,j})).filter(x=>x.s.type==='work'&&x.s.phase==='main');
+  const done=Math.max(0,ws.filter(x=>x.j<P.i).length-(P.skipped||0));
+  return {done,total:ws.length,pct:ws.length?Math.min(99,Math.round(100*done/ws.length)):0};}
+function markPartial(){/* drop reps of everything not reached, the current step included */
+  P.reps-=P.steps.filter((s,j)=>j>=P.i&&s.type==='work'&&s.phase==='main').reduce((a,s)=>a+(s.reps||0),0);
+  P.reps=Math.max(0,P.reps); P.part=mainProgress();}
+function quitWorkout(){if(!P)return;
+  if(P.mainEnd!==null||P.mainStart===null){closePlayer();return;}
+  const t=mainTime();
+  if(t<quitLimit()){
+    markPartial(); P.mainEnd=clock(); const {sess}=makeSess(); const mins=Math.max(1,Math.round(t/60000));
+    closePlayer(); appToast(`Nicht gewertet · nur ${t<60000?'kurz reingeschaut':mins+' Min.'}`,'Doch werten',()=>{DB.sessions.push(sess);setCap(sess);save();remoteAddSession(sess);route();appToast('Gewertet. Steht jetzt im Verlauf.');});
+    return;}
+  const pr=mainProgress();
+  $('q-min').textContent=Math.round(t/60000)+' Min.'; $('q-pct').textContent=pr.pct+' %'; $('q-ex').textContent=pr.done+'/'+pr.total;
+  updateTopButtons(); $('q-sheet').hidden=false; $('q-keep').focus();}
+function quitClose(){$('q-sheet').hidden=true;}
+$('q-keep').addEventListener('click',()=>{quitClose();if(!P)return;markPartial();$('p-main').disabled=false;$('p-main').style.opacity=1;finish();});
+$('q-drop').addEventListener('click',()=>{quitClose();closePlayer();});
+$('q-back').addEventListener('click',quitClose);
+$('q-sheet').addEventListener('click',e=>{if(e.target.id==='q-sheet')quitClose();});
+let appToastT=null;
+function appToast(text,action,fn){const t=$('app-toast');clearTimeout(appToastT);t.textContent='';const sp=document.createElement('span');sp.textContent=text;t.append(sp);
+  if(action){const b=document.createElement('button');b.textContent=action;b.addEventListener('click',()=>{t.hidden=true;fn();});t.append(b);}
+  t.hidden=false;appToastT=setTimeout(()=>{t.hidden=true;},action?8000:3500);}
 let lastSess=null;
 function finish(){
   $('player').classList.remove('mode-gate','mode-rest','mode-ready','has-load');
@@ -4098,12 +4159,14 @@ function finish(){
   $('d-name').textContent=P.w.name;$('d-time').textContent=fmt(sess.ms);
   $('d-pb').hidden=!pb;
   renderTune(sess);
-  $('d-sum').textContent=`${P.w.rounds} Runden · ${P.reps?P.reps+' Wiederholungen · ':''}${LEVELS[P.lv].label}${sess.skipped?` · ${sess.skipped} übersprungen, zählt nicht als Bestzeit`:''}`+(b!==null&&!pb?` · Bestzeit ${fmt(b)}`:b===null?' · erste Zeit gesetzt':'');
+  $('d-eb').textContent=sess.part!=null?'Vorzeitig beendet':'Geschafft';
+  $('d-sum').textContent=sess.part!=null?`${sess.part} % geschafft · ${P.reps?P.reps+' Wiederholungen · ':''}${LEVELS[P.lv].label} · zählt nicht als Bestzeit`
+    :`${P.w.rounds} Runden · ${P.reps?P.reps+' Wiederholungen · ':''}${LEVELS[P.lv].label}${sess.skipped?` · ${sess.skipped} übersprungen, zählt nicht als Bestzeit`:''}`+(b!==null&&!pb?` · Bestzeit ${fmt(b)}`:b===null?' · erste Zeit gesetzt':'');
   $('d-rate').querySelectorAll('button').forEach(x=>{x.setAttribute('aria-pressed','false');x.disabled=false;});
   $('d-rnote').textContent='Deine Antwort passt die Wiederholungen für die nächsten Male an.';
   lastSess=sess; showLevelHint();
   $('d-ratebox').hidden=!!P.w.imported||!(sess.ex||[]).some(x=>EX[x]&&EX[x].region!=='mobility');
-  $('p-run').hidden=true;$('p-done').hidden=false;signal();say('Geschafft. Stark!');
+  $('p-run').hidden=true;$('p-done').hidden=false;signal();say(sess.part!=null?'Gut gemacht. Bis hier gewertet.':'Geschafft. Stark!');
   $('p-stage').querySelectorAll(':scope>svg,:scope>.nofig').forEach(n=>n.remove());
   P=null;releaseWake();
 }
@@ -4245,7 +4308,7 @@ function skipStep(){if(!P)return;const s=P.steps[P.i];
 $('p-quit').addEventListener('click',()=>{if(!P)return;
   if(!P.paused){guidePaused=false;togglePause();return;}
   if(!quitArmed){quitArmed=true;updateTopButtons();clearTimeout(quitTimer);quitTimer=setTimeout(()=>{quitArmed=false;updateTopButtons();},3000);return;}
-  quitArmed=false;closePlayer();});
+  quitArmed=false;quitWorkout();});
 $('p-pause').addEventListener('click',()=>{if(!P)return;
   if(P.paused){guidePaused=false;togglePause();} else skipStep();});
 $('p-guide').addEventListener('click',()=>{const ex=guideEx();if(!ex)return;if(P&&!P.paused){togglePause();guidePaused=true;}openSheet(ex);});
@@ -4259,5 +4322,5 @@ pairInit();
 route();
 syncInit();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612211745').catch(()=>{}));</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612220630').catch(()=>{}));</script>
 </html>
