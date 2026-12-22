@@ -4001,9 +4001,10 @@ const SEARCH_TERM={trxyraise:'TRX Y fly',banana:'bananasana yoga pose',shoelace:
   squathold:'squat hold isometric',hindupushup:'hindu push up',neckstretch:'seated neck stretch',straddlefold:'seated straddle forward fold',
   kneehug:'standing knee hug warm up',anklecircle:'ankle circles exercise',buttkicks:'butt kicks exercise',lungereach:'lunge with overhead reach'};
 /* exercises built from a reference video Alex picked: link that video directly */
-const VIDEO_LINK={bosuhop:'https://www.youtube.com/shorts/RFxf4kzdda8',bosujumpover:'https://www.youtube.com/watch?v=vEGpyuTh3zw'};
+const VIDEO_LINK={bosuhop:'https://www.youtube.com/shorts/RFxf4kzdda8',bosujumpover:'https://www.youtube.com/watch?v=vEGpyuTh3zw',
+  bosubulgarian:'https://www.instagram.com/share/FQLSSkqB7',bosuballpress:'https://www.instagram.com/share/FiYp2EscG'};
 function extLink(key){const e=EX[key];
-  if(VIDEO_LINK[key]) return {href:VIDEO_LINK[key],label:'Video bei YouTube ↗'};
+  if(VIDEO_LINK[key]) return {href:VIDEO_LINK[key],label:/instagram/.test(VIDEO_LINK[key])?'Video bei Instagram ↗':'Video bei YouTube ↗'};
   if(MUSCLEWIKI[key]) return {href:`https://musclewiki.com/de-de/exercise/${MUSCLEWIKI[key]}?model=f`,label:'Video-Loop bei MuscleWiki ↗'};
   const term=SEARCH_TERM[key]||(e.region==='mobility'&&!/stretch|pose/i.test(e.name)&&e.types.includes('cooldown')?e.name+' stretch':e.name+' exercise');
   return {href:'https://www.google.com/search?tbm=isch&tbs=itp:animated&q='+encodeURIComponent(term),label:'Bilder und GIFs im Netz ↗'};}
@@ -4617,5 +4618,5 @@ pairInit();
 route();
 syncInit();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612222200').catch(()=>{}));</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612222230').catch(()=>{}));</script>
 </html>
