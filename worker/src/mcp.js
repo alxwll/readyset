@@ -36,7 +36,7 @@ async function handle(m, env) {
       protocolVersion: (m.params && m.params.protocolVersion) || '2025-06-18',
       capabilities: { tools: {} },
       serverInfo: { name: 'Ready. Set.', version: '1.0.0' },
-      instructions: 'Ready. Set. ist Alex\' Fitness-App. Gewichte in kg je Übung, Bänder als Farbe. Gewichte nur nach oben ändern, außer Alex sagt ausdrücklich etwas anderes. Übungen werden über ihren Schlüssel (z. B. kbgoblet) angesprochen; list_exercises zeigt Schlüssel und Namen.',
+      instructions: 'Ready. Set. ist Alex\' Fitness-App. Gewichte in kg je Übung, Bänder als Farbe. Gewichte nur nach oben ändern, außer Alex sagt ausdrücklich etwas anderes. Übungen werden über ihren Schlüssel (z. B. kbgoblet) angesprochen; list_exercises zeigt Schlüssel und Namen. Geplante Einheiten mit plan_session eintragen (Auftrag oder fertiges Workout passend zu Ziel, Equipment und Befinden, keine festen Lifter-Standardpläne); sie erscheinen in der Wochenleiste und am Tag statt des Workouts des Tages.',
     });
     if (m.method === 'ping') return ok({});
     if (m.method === 'tools/list') return ok({ tools: TOOLS.map(({ run, ...t }) => t) });
@@ -218,6 +218,69 @@ const TOOLS = [
         if (d.sessions.some(x => x.id === s.id)) return { noWrite: true, exists: s.id };
         d.sessions.push(s); d.sessions.sort((x, y) => x.at - y.at);
         return { added: s.id, date: berlin(at), name: s.name };
+      });
+    },
+  },
+  {
+    name: 'plan_session', description: 'Plant eine Einheit in Ready. Set. Sie erscheint in der Wochenleiste „Diese Woche“ und ersetzt am Tag das Workout des Tages. Entweder als Auftrag (focus, type, minutes, equipment; die App stellt das Workout am Tag zusammen) oder fertig mit exercises (Übungen, Sätze, Wdh. oder Sekunden, Gewicht). Keine festen Lifter-Standardpläne, lieber passend zu Ziel, Equipment und Befinden.',
+    inputSchema: { type: 'object', required: ['date'], properties: {
+      date: { type: 'string', description: 'JJJJ-MM-TT' },
+      title: { type: 'string', description: 'Kurzer Name, z. B. „Gym · Oberkörper, Beine schonen“' },
+      note: { type: 'string', description: 'Hinweis für Alex, ein Satz' },
+      focus: { type: 'string', enum: ['upper', 'lower', 'full', 'core'] },
+      type: { type: 'string', enum: ['kraft', 'hiit', 'ausdauer', 'stretch'] },
+      minutes: { type: 'number', minimum: 5, maximum: 90 },
+      equipment: { type: 'array', items: { type: 'string', enum: ['none', 'trx', 'band-short', 'band-long', 'bar', 'dumbbell', 'kettlebell', 'barbell', 'sandbag', 'ball', 'box', 'step', 'bosu', 'gymball', 'roller', 'slider'] }, description: 'Nur für Aufträge; sonst nimmt die App Alex’ Geräte' },
+      exercises: { type: 'array', description: 'Für ein fertiges Workout', items: { type: 'object', required: ['exercise'], properties: {
+        exercise: { type: 'string', description: 'Schlüssel oder Name' }, sets: { type: 'integer', minimum: 1, maximum: 10 }, reps: { type: 'integer' }, seconds: { type: 'integer' },
+        weight: { type: ['number', 'string'], description: 'kg oder Bandfarbe' }, rest: { type: 'integer', description: 'Pause in s nach jedem Satz' }, per_side: { type: 'boolean' }, tip: { type: 'string' } } } },
+      replace: { type: 'boolean', default: false, description: 'Andere offene Pläne an diesem Tag ersetzen' },
+    } },
+    async run(a, env) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(a.date || '')) throw new Error('date bitte als JJJJ-MM-TT.');
+      const N = await names(env), p = { id: 'p' + Date.now().toString(36), date: a.date, src: 'claude', t: Date.now() };
+      if (a.title) p.title = String(a.title).slice(0, 40);
+      if (a.note) p.note = String(a.note).slice(0, 240);
+      if (a.focus) p.focus = a.focus; if (a.type) p.type = a.type;
+      if (a.minutes) p.dur = Math.round(a.minutes);
+      if (a.equipment && a.equipment.length) p.equip = a.equipment;
+      if (a.exercises && a.exercises.length) {
+        p.items = a.exercises.map(e => { const k = resolveEx(N, e.exercise), it = { ex: k, name: nm(N, k), sets: e.sets || 3 };
+          if (e.seconds) it.sec = e.seconds; else it.reps = e.reps || 10;
+          if (e.weight != null && e.weight !== '') it.weight = e.weight; if (e.rest != null) it.rest = e.rest; if (e.per_side) it.perSide = true; if (e.tip) it.tip = String(e.tip).slice(0, 120);
+          return it; });
+        if (!p.focus) { const r = p.items.map(i => (N[i.ex] || {}).region); p.focus = r.every(x => x === 'upper') ? 'upper' : r.every(x => x === 'lower') ? 'lower' : r.every(x => x === 'core') ? 'core' : 'full'; }
+      }
+      if (!p.items && !p.focus) throw new Error('Entweder exercises oder mindestens focus angeben.');
+      return edit(env, d => {
+        d.settings = d.settings || {}; d.stamps = d.stamps || {};
+        const done = new Set((d.sessions || []).map(s => s.plan).filter(Boolean)), old = berlin(Date.now() - 30 * 864e5);
+        let pl = (d.settings.plans || []).filter(x => x && x.date >= old);
+        if (a.replace) pl = pl.filter(x => x.date !== p.date || done.has(x.id));
+        pl.push(p); pl.sort((x, y) => x.date < y.date ? -1 : 1);
+        d.settings.plans = pl; d.stamps.plans = Date.now();
+        return { planned: p.id, date: p.date, title: p.title || null, kind: p.items ? 'workout' : 'auftrag', exercises: p.items ? p.items.map(i => i.name) : undefined };
+      });
+    },
+  },
+  {
+    name: 'list_plans', description: 'Geplante Einheiten in Ready. Set. (ab heute, oder ab since), mit Status erledigt/offen.',
+    inputSchema: { type: 'object', properties: { since: { type: 'string', description: 'JJJJ-MM-TT, optional' } } }, annotations: { readOnlyHint: true },
+    async run(a, env) {
+      const { d } = await load(env), from = a.since || berlin(Date.now());
+      const done = new Map((d.sessions || []).filter(s => s.plan).map(s => [s.plan, s]));
+      return ((d.settings && d.settings.plans) || []).filter(p => p && p.date >= from).map(p => ({ ...p, done: done.has(p.id) ? { date: berlin(done.get(p.id).at), minutes: Math.round((done.get(p.id).ms || 0) / 60000) } : false }));
+    },
+  },
+  {
+    name: 'delete_plan', description: 'Entfernt eine geplante Einheit (id aus list_plans).',
+    inputSchema: { type: 'object', required: ['id'], properties: { id: { type: 'string' } } },
+    async run(a, env) {
+      return edit(env, d => {
+        const pl = (d.settings && d.settings.plans) || [], hit = pl.find(p => p && p.id === a.id);
+        if (!hit) return { noWrite: true, notFound: a.id };
+        d.settings.plans = pl.filter(p => p !== hit); d.stamps = d.stamps || {}; d.stamps.plans = Date.now();
+        return { deleted: a.id, date: hit.date, title: hit.title || null };
       });
     },
   },

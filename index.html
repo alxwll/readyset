@@ -100,6 +100,19 @@ h2.sec{font-family:var(--display);font-weight:800;font-size:26px;text-transform:
 .dot.on::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--surface)}
 .day.today{color:var(--ink)}
 .day.today .dot{box-shadow:0 0 0 2px var(--accent)}
+button.day{background:none;border:0;padding:0;font-family:inherit;font-size:12px;font-weight:600;color:inherit;cursor:pointer}
+.dot.plan{background:transparent;border:2px dashed var(--lilac)}
+.day.planned{color:var(--ink)}
+.day.open .dot.plan{background:color-mix(in srgb,var(--lilac) 22%,transparent)}
+.day.today .dot.plan{border-style:solid;border-color:var(--accent);box-shadow:none}
+.plan-next{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:4px 2px;font:inherit;font-size:14px;color:var(--muted);text-align:left;cursor:pointer}
+.plan-next b{color:var(--ink);font-weight:600}
+.pdot{width:10px;height:10px;border-radius:50%;border:2px dashed var(--lilac);flex:none}
+.plan-card{background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.plan-row{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%}
+.plan-row b{display:block;font-size:16px}
+.plan-row span{font-size:13px;color:var(--muted)}
+.plan-note{margin:8px 0 0;font-size:14px;color:var(--muted);font-style:italic}
 
 /* controls */
 .field{display:flex;flex-direction:column;gap:8px}
@@ -2504,7 +2517,8 @@ function load(){try{return JSON.parse(localStorage.getItem(KEY))||{};}catch(e){r
 function saveLocal(){if(window.RS_PEEK)return;try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){}}
 function save(){const ch=PAIR&&typeof pairTrack==='function'?pairTrack():false;saveLocal();remoteSaveSettings();if(ch)pairSoon();}
 const stored=load();
-const DB=Object.assign({sessions:[],level:'standard',favs:[],equip:['none'],emph:'mix',roll:{},prog:{},wucd:true,seeds:[],missing:[],load:{},voice:true,ban:[]},stored);
+const DB=Object.assign({sessions:[],level:'standard',favs:[],equip:['none'],emph:'mix',roll:{},prog:{},wucd:true,seeds:[],missing:[],load:{},voice:true,ban:[],plans:[]},stored);
+if(!Array.isArray(DB.plans))DB.plans=[];
 if(!Array.isArray(DB.ban))DB.ban=[];
 (DB.favs||[]).forEach(w=>migratePerSide(w));
 /* exercises the user disliked: never picked by the generator, warm-up, cool-down or swap */
@@ -2811,6 +2825,32 @@ function wodFor(dayTs){
   const w=generate({focus,type,dur:DB.gen.dur,vary:DB.gen.vary,level:DB.level,equip:DB.equip,emph:DB.emph,seed});
   w.seed=seed; return w;
 }
+/* ---------- Planned sessions (written by Claude through the connector, synced as DB.plans) ----------
+   A plan is either a brief (focus, type, minutes, equipment; generated on the day) or a ready workout (items with sets, reps, weight). */
+const PLAN_OFF=new Set();
+let WEEK_OPEN=null;
+const plansOn=k=>(DB.plans||[]).filter(p=>p&&p.date===k);
+const planDone=p=>DB.sessions.some(s=>s.plan===p.id);
+function todayPlan(){const k=dayKey(Date.now());return PLAN_OFF.has(k)?null:plansOn(k).find(p=>!planDone(p))||null;}
+function planWorkout(p,roll){
+  if(Array.isArray(p.items)&&p.items.length){
+    const w=buildImported({mode:'create',title:p.title||'Geplantes Workout',focus:p.focus,note:p.note,
+      items:p.items.map(it=>({...it,tip:[it.weight?(typeof it.weight==='number'?it.weight+' kg':String(it.weight)):'',it.tip||''].filter(Boolean).join(' · ')}))});
+    if(!w)return null; w.id='p'+p.id; w.desc=`Geplant · ${w.items.length} Übungen`; w.plan=p.id; return w;}
+  const focus=FOCUS[p.focus]?p.focus:'full', type=TYPES[p.type]?p.type:'kraft';
+  const dur=Math.min(90,Math.max(5,Math.round(Number(p.dur)||DB.gen.dur||30)));
+  const eq=Array.isArray(p.equip)?p.equip.filter(e=>EQ_LABEL[e]):[], equip=eq.length?[...new Set(['none',...eq])]:DB.equip;
+  const seed=hashStr(p.id+'#'+(roll||0));
+  const w=generate({focus,type,dur,vary:DB.gen.vary,level:DB.level,equip,emph:DB.emph,seed});
+  w.seed=seed; w.plan=p.id; w.id='p'+p.id+'-'+w.id; if(p.title)w.name=String(p.title).slice(0,40); return w;}
+function planMeta(p){const fx=Array.isArray(p.items)&&p.items.length;
+  let est=p.dur;if(!est&&fx){try{est=estMin(planWorkout(p));}catch(e){}}
+  const parts=[fx?`${p.items.length} Übungen`:'',est?`ca. ${est} Min`:'',FOCUS[p.focus]&&!fx?FOCUS[p.focus]:'',TYPES[p.type]&&!fx?TYPES[p.type].label:'',
+    Array.isArray(p.equip)&&p.equip.length?p.equip.filter(e=>EQ_LABEL[e]).map(e=>EQ_LABEL[e]).join(', '):''];
+  return parts.filter(Boolean).join(' · ');}
+const dayName=k=>new Intl.DateTimeFormat('de-DE',{weekday:'long'}).format(new Date(k+'T12:00'));
+const dayShort=k=>{const d=new Date(k+'T12:00');return ['So','Mo','Di','Mi','Do','Fr','Sa'][d.getDay()]+' '+d.getDate()+'.'+(d.getMonth()+1)+'.';};
+function nextPlan(){const t=dayKey(Date.now());return (DB.plans||[]).filter(p=>p&&p.date>t&&!planDone(p)).sort((a,b)=>a.date<b.date?-1:1)[0]||null;}
 let genSeed=hashStr('start'+Date.now());
 /* Swapping single exercises (generator and workout of the day). Swaps belong to one generated workout and are dropped when it changes */
 const SW={gen:{base:null,map:{},open:null,page:0},wod:{base:null,map:{},open:null,page:0}};
@@ -2841,7 +2881,7 @@ function itemFor(k,w){const e=EX[k], lv=LEVELS[w.level];
   return repItem(k,(e.base[w.type]||e.base.ausdauer||10)*lv.f);}
 function baseWorkout(ctx){
   if(ctx==='gen') return generate({...DB.gen,dur:DB.gen.type==='stretch'?stretchDur():DB.gen.dur,level:DB.level,equip:placeEq(),emph:DB.emph,seed:genSeed});
-  if(ctx==='wod') return wodFor(Date.now());
+  if(ctx==='wod'){const tp=todayPlan();return tp&&planWorkout(tp,DB.roll[dayKey(Date.now())])||wodFor(Date.now());}
   const f=favOf(ctx.slice(4)); return f?{...clone(f),classic:CLASSICS.some(c=>c.id===f.id)}:null;}
 const ctxWorkout=ctx=>{const w=baseWorkout(ctx);return w&&canSwap(w)?applySwaps(ctx,w):w;};
 function applySwaps(ctx,w){const s=swOf(ctx);
@@ -2898,26 +2938,46 @@ function exPeek(ctx,w){const keys=[...new Set(w.items.map(it=>it.ex).filter(k=>k
   return `<button class="peek" data-peek="${ctx}" aria-haspopup="dialog" aria-label="${n} Übung${n===1?'':'en'} ansehen"><span class="faces" aria-hidden="true">${show.map(k=>`<span class="face" data-face="${k}"></span>`).join('')}${rest>0?`<span class="face more">+${rest}</span>`:''}</span><span class="lbl">${n} Übung${n===1?'':'en'}</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;}
 
 function weekStrip(){
-  const now=new Date(), mon=startOfDay(now)-((now.getDay()+6)%7)*864e5;
+  const now=new Date(), mon=startOfDay(now)-((now.getDay()+6)%7)*864e5, today=dayKey(now);
   const done=new Set(DB.sessions.map(s=>dayKey(s.at)));
-  return `<div class="week" aria-label="Diese Woche">${['Mo','Di','Mi','Do','Fr','Sa','So'].map((n,i)=>{const ts=mon+i*864e5+43200000,k=dayKey(ts);
-    return `<div class="day${k===dayKey(now)?' today':''}"><span class="dot${done.has(k)?' on':''}"></span>${n}</div>`;}).join('')}</div>`;
+  const days=['Mo','Di','Mi','Do','Fr','Sa','So'].map((n,i)=>{const k=dayKey(mon+i*864e5+43200000), pl=plansOn(k).filter(p=>!planDone(p)&&k>=today);return {n,k,pl};});
+  if(WEEK_OPEN&&!days.some(d=>d.k===WEEK_OPEN&&d.pl.length))WEEK_OPEN=null;
+  const strip=`<div class="week" aria-label="Diese Woche">${days.map(({n,k,pl})=>{const cls=`day${k===today?' today':''}${pl.length?' planned':''}${k===WEEK_OPEN?' open':''}`, dot=`<span class="dot${done.has(k)?' on':''}${pl.length&&!done.has(k)?' plan':''}"></span>${n}`;
+    return pl.length?`<button class="${cls}" data-wday="${k}" aria-expanded="${k===WEEK_OPEN}" aria-label="${dayName(k)}: ${pl.length} geplant">${dot}</button>`:`<div class="${cls}">${dot}</div>`;}).join('')}</div>`;
+  let more='';
+  if(WEEK_OPEN){more=plansOn(WEEK_OPEN).filter(p=>!planDone(p)).map(p=>`<div class="plan-card"><div class="eyebrow">Geplant · ${WEEK_OPEN===today?'Heute':dayName(WEEK_OPEN)}</div>
+      <div class="plan-row"><div><b>${esc(p.title||'Geplante Einheit')}</b><span>${esc(planMeta(p))}</span></div><button class="btn small go" data-plango="${esc(p.id)}" aria-label="Jetzt starten">Jetzt<i class="rdot go-dot"></i></button></div>
+      ${p.note?`<p class="note">${esc(p.note)}</p>`:''}<button class="linkbtn" data-plandel="${esc(p.id)}">Plan entfernen</button></div>`).join('');}
+  else{const np=nextPlan();if(np)more=`<button class="plan-next" data-wday="${np.date}"><span class="pdot" aria-hidden="true"></span><span>Als Nächstes: <b>${esc(np.title||'Geplante Einheit')}</b> · ${np.date===dayKey(Date.now()+864e5)?'morgen':dayShort(np.date)}</span></button>`;}
+  return strip+more;
+}
+function bindWeek(){
+  view.querySelectorAll('[data-wday]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.wday;
+    const mon=startOfDay(Date.now())-((new Date().getDay()+6)%7)*864e5;
+    if(new Date(k+'T12:00').getTime()>=mon+7*864e5){WEEK_OPEN=null;const p=plansOn(k).find(x=>!planDone(x));if(p){const w=planWorkout(p);if(w)startWorkout(w);}return;}
+    WEEK_OPEN=WEEK_OPEN===k?null:k;renderHeute();}));
+  view.querySelectorAll('[data-plango]').forEach(b=>b.addEventListener('click',()=>{const p=(DB.plans||[]).find(x=>x.id===b.dataset.plango);const w=p&&planWorkout(p);if(w)startWorkout(w);}));
+  view.querySelectorAll('[data-plandel]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.plandel,old=DB.plans;DB.plans=DB.plans.filter(x=>x.id!==id);save();renderHeute();
+    appToast('Plan entfernt','Rückgängig',()=>{DB.plans=old;save();renderHeute();});}));
 }
 
 function renderHeute(){
   WMAP={};
-  const w=ctxWorkout('wod'); reg(w);
+  const w=ctxWorkout('wod'); reg(w); const tp=todayPlan(), offPlan=PLAN_OFF.has(dayKey(Date.now()))&&plansOn(dayKey(Date.now())).some(p=>!planDone(p));
   const df=new Intl.DateTimeFormat('de-DE',{weekday:'long',day:'numeric',month:'long'});
   const doneToday=DB.sessions.some(s=>s.w===w.id&&dayKey(s.at)===dayKey(Date.now()));
+  const wk0=startOfDay(Date.now())-((new Date().getDay()+6)%7)*864e5, nDone=DB.sessions.filter(s=>s.at>=wk0).length;
+  const nPlan=(DB.plans||[]).filter(p=>{const t=new Date(p.date+'T12:00').getTime();return p.date>=dayKey(Date.now())&&t<wk0+7*864e5&&!planDone(p);}).length;
   const favs=[...CLASSICS.map(c=>({...c,classic:true})),...DB.favs];
   view.innerHTML=`<div class="stack">
     <section class="hero" aria-labelledby="wod-name">
       <div class="hero-top">
         <div>
-          <div class="eyebrow">Workout des Tages · ${df.format(new Date())}</div>
+          <div class="eyebrow">${tp?'Geplant':'Workout des Tages'} · ${df.format(new Date())}</div>
           <h1 id="wod-name">${w.name}</h1>
           <p class="meta">ca. ${estMin(w)} Min · ${w.items.length} Übungen · ${roundsLabel(w)} · ${LEVELS[w.level].label}${DB.wucd!==false?' · plus 4 Min Auf- und Abwärmen':''}</p>
           ${gearLine(w)}
+          ${tp&&tp.note?`<p class="plan-note">${esc(tp.note)}</p>`:''}
         </div>
         <div class="hero-fig" id="hero-fig"></div>
       </div>
@@ -2928,10 +2988,11 @@ function renderHeute(){
         <button class="icon-btn" id="wod-roll" aria-label="Neu würfeln" title="Neu würfeln"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><circle class="dot" cx="9" cy="9" r="1.3"/><circle class="dot" cx="15" cy="15" r="1.3"/><circle class="dot" cx="15" cy="9" r="1.3"/><circle class="dot" cx="9" cy="15" r="1.3"/></svg><span>Würfeln</span></button>
       </div>
       ${doneToday?'<p class="note">Heute schon erledigt. Stark.</p>':''}
+      ${offPlan?'<p class="note">Heute ist etwas geplant. <button class="linkbtn" id="plan-back">Zurück zum Plan</button></p>':''}
     </section>
     ${bkNudgeHtml()}
     <section class="stack tight">
-      <div class="sec-head"><h2 class="sec">Diese Woche</h2><span class="note">${DB.sessions.filter(s=>s.at>=startOfDay(Date.now())-((new Date().getDay()+6)%7)*864e5).length} Einheiten</span></div>
+      <div class="sec-head"><h2 class="sec">Diese Woche</h2><span class="note">${nDone} ${nDone===1?'Einheit':'Einheiten'}${nPlan?` · ${nPlan} geplant`:''}</span></div>
       ${weekStrip()}
     </section>
     <section class="stack tight">
@@ -2942,7 +3003,9 @@ function renderHeute(){
     </section>
   </div>`;
   document.getElementById('hero-fig').appendChild(figure(w.items[0].ex,1));
-  document.getElementById('wod-roll').addEventListener('click',()=>{const d=dayKey(Date.now());DB.roll[d]=(DB.roll[d]||0)+1;save();renderHeute();});
+  document.getElementById('wod-roll').addEventListener('click',()=>{const d=dayKey(Date.now());if(tp&&Array.isArray(tp.items)&&tp.items.length){PLAN_OFF.add(d);renderHeute();return;}DB.roll[d]=(DB.roll[d]||0)+1;save();renderHeute();});
+  const pb=document.getElementById('plan-back');if(pb)pb.addEventListener('click',()=>{PLAN_OFF.delete(dayKey(Date.now()));renderHeute();});
+  bindWeek();
   document.getElementById('wod-adjust').addEventListener('click',()=>{DB.gen={focus:w.focus,type:w.type,dur:DB.gen.dur,vary:DB.gen.vary,sdur:DB.gen.sdur};genSeed=w.seed;save();location.hash='generator';});
   bindCommon();
 }
@@ -3363,7 +3426,7 @@ function renderUebungen(){
 }
 
 /* Backup: export all personal data as text, import it into another copy of the app. Import merges: sessions and favourites are added, settings and saved loads are taken over */
-const BK_KEYS=['level','equip','emph','gen','prog','lvlSnooze','ban','tempo','lift','bands','wucd','load','foam','seeds','missing','roll'];
+const BK_KEYS=['level','equip','emph','gen','prog','lvlSnooze','ban','tempo','lift','bands','wucd','load','foam','seeds','missing','roll','plans'];
 function exportData(){return JSON.stringify({app:'ready-set',v:1,at:new Date().toISOString(),sessions:DB.sessions,favs:DB.favs,settings:Object.fromEntries(BK_KEYS.map(k=>[k,DB[k]]))});}
 function importData(txt){
   let d; try{d=JSON.parse(String(txt).trim());}catch(e){return {ok:false,msg:'Das ist kein gültiger Datensatz. Nimm die Backup-Datei oder den vollständigen Text aus „Daten kopieren“.'};}
@@ -4108,6 +4171,7 @@ function makeSess(){
   const exs=P.part?P.steps.filter((s,j)=>j<P.i&&s.type==='work'&&s.phase==='main').map(s=>s.ex):P.w.items.map(i=>i.ex);
   const at=Date.now(), sess={skipped:P.skipped||0,id:'s'+at,w:P.w.id,name:P.w.name,focus:P.w.focus||null,type:P.w.type||null,level:P.lv,ms:Math.round(ms),at,reps:P.reps,pb:pb&&b!==null,ex:[...new Set(exs.filter(Boolean))]};
   if(P.part)sess.part=P.part.pct;
+  if(P.w.plan)sess.plan=P.w.plan;
   /* full record for logs: reps per set of every counted exercise (sess.done only keeps changed ones) and the load used */
   const lg={}; Object.entries(P.done||{}).forEach(([k,xs])=>{if(xs.length)lg[k]=xs.map(x=>x[1]);}); if(Object.keys(lg).length)sess.log=lg;
   const ld={}; sess.ex.forEach(k=>{if(DB.load&&DB.load[k])ld[k]=DB.load[k];}); if(Object.keys(ld).length)sess.load=ld;
@@ -4324,5 +4388,5 @@ pairInit();
 route();
 syncInit();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612220650').catch(()=>{}));</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612222000').catch(()=>{}));</script>
 </html>
