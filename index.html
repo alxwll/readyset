@@ -4108,6 +4108,9 @@ function makeSess(){
   const exs=P.part?P.steps.filter((s,j)=>j<P.i&&s.type==='work'&&s.phase==='main').map(s=>s.ex):P.w.items.map(i=>i.ex);
   const at=Date.now(), sess={skipped:P.skipped||0,id:'s'+at,w:P.w.id,name:P.w.name,focus:P.w.focus||null,type:P.w.type||null,level:P.lv,ms:Math.round(ms),at,reps:P.reps,pb:pb&&b!==null,ex:[...new Set(exs.filter(Boolean))]};
   if(P.part)sess.part=P.part.pct;
+  /* full record for logs: reps per set of every counted exercise (sess.done only keeps changed ones) and the load used */
+  const lg={}; Object.entries(P.done||{}).forEach(([k,xs])=>{if(xs.length)lg[k]=xs.map(x=>x[1]);}); if(Object.keys(lg).length)sess.log=lg;
+  const ld={}; sess.ex.forEach(k=>{if(DB.load&&DB.load[k])ld[k]=DB.load[k];}); if(Object.keys(ld).length)sess.load=ld;
   if(P.w.imported)sess.imp=true;
   if(P.est)sess.est=P.est;
   return {sess,b};
@@ -4321,5 +4324,5 @@ pairInit();
 route();
 syncInit();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612220640').catch(()=>{}));</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612220650').catch(()=>{}));</script>
 </html>
