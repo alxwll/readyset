@@ -101,10 +101,13 @@ async function names(env) {
   const m = {};
   try {
     const src = await (await fetch(env.APP_SRC || APP_SRC, { cf: { cacheTtl: 3600 } })).text();
-    for (const x of src.matchAll(/^\s*([a-zA-Z0-9_]+):(?:[A-Za-z]+\()?\{(?:[a-z]+:[^,{}]*,)*?name:'([^']*)'(.{0,400})/gm)) {
-      const reg = (x[3].match(/region:'([a-z]+)'/) || [])[1] || '';
-      m[x[1]] = { name: x[2], region: reg };
+    const base = {};
+    for (const x of src.matchAll(/^\s*([a-zA-Z0-9_]+):(?:[A-Za-z]+\()?\{((?:(?:[a-z]+:[^,{}]*|\.\.\.[^,{}]*\)),)*?)name:'([^']*)'(.{0,400})/gm)) {
+      const reg = (x[4].match(/region:'([a-z]+)'/) || [])[1] || '';
+      m[x[1]] = { name: x[3], region: reg };
+      const c = x[2].match(/clone\(EX\.([a-zA-Z0-9_]+)\)/); if (c) base[x[1]] = c[1];
     }
+    for (const [k, b] of Object.entries(base)) if (!m[k].region && m[b]) m[k].region = m[b].region; /* variants inherit the region */
   } catch { /* names are a nicety */ }
   NAMES = m; NAMES_T = Date.now(); return m;
 }
