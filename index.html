@@ -336,6 +336,8 @@ svg.fig{display:block;width:100%;height:100%}
 .app-toast button{all:unset;cursor:pointer;color:#D2BEFB;font-weight:700;white-space:nowrap}
 .pill.part{background:#FCE6DC;color:#B04A22}
 .sheet-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+/* the close button stays in view while a long sheet scrolls */
+.sheet>.sheet-top{position:sticky;top:-16px;z-index:3;background:var(--surface);margin:-16px 0 0;padding:16px 0 8px}
 .sheet h3{font-family:var(--display);font-weight:900;font-size:40px;text-transform:uppercase;margin:0;line-height:1}
 .sheet .figbox{background:var(--surface-2);border-radius:16px;aspect-ratio:1.4;max-width:100%}
 .cues{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
@@ -4618,5 +4620,14 @@ pairInit();
 route();
 syncInit();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612222230').catch(()=>{}));</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612222300').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
+   Every sheet that opens adds a history entry; closing it with its own button takes that entry back off. */
+(()=>{const CLOSE={sheet:()=>closeSheet(),wsheet:()=>closeList(),bsheet:()=>closeBands(),'q-sheet':()=>quitClose()};
+  const stack=[];let skip=0;
+  Object.keys(CLOSE).forEach(id=>{const el=$(id);new MutationObserver(()=>{
+    if(!el.hidden){if(!stack.includes(id)){stack.push(id);history.pushState({ov:id},'');}}
+    else{const i=stack.indexOf(id);if(i<0)return;const top=i===stack.length-1;stack.splice(i,1);if(top){skip++;history.back();}}
+  }).observe(el,{attributes:true,attributeFilter:['hidden']});});
+  addEventListener('popstate',()=>{if(skip){skip--;return;}const id=stack.pop();if(id&&!$(id).hidden)CLOSE[id]();});})();
+</script>
 </html>
