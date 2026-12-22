@@ -1921,6 +1921,14 @@ Object.assign(EX,{
   boxkneedrive:GS({name:'Box Step-up & Knee Drive',muscles:'Oberschenkel · Po · Hüftbeuger',region:'lower',types:['kraft','hiit','ausdauer'],equip:['box'],base:{kraft:10,ausdauer:14},even:true,secPerRep:2.6,props:[HIBOX],
     cues:['Einen Fuß komplett auf die Box stellen.','Über das obere Bein hochdrücken und das andere Knie kraftvoll nach vorn oben ziehen.','Kontrolliert absteigen. Pro Bein die Hälfte.'],
     kf:[{hip:[102,106],t:180,h:[[118,94],[90,112]],f:[[132,116],[100,172]],d:.9,hold:.15},{hip:[136,50],t:180,h:[[122,64],[150,40]],f:[[138,116],[154,82]],d:.8,hold:.3}]}),
+  boxpistoloff:GS({name:'Single-Leg Squat von der Box',muscles:'Oberschenkel · Po · Balance',region:'lower',types:['kraft','ausdauer'],equip:['box'],base:{kraft:6,ausdauer:10},even:true,secPerRep:3.2,props:[{t:'box',x1:40,x2:110,y:140}],
+    cues:['Auf einem Bein an der Kante der Box stehen, das freie Bein hängt vorn über die Kante.','Langsam auf dem Standbein in die Hocke, Hüfte nach hinten, Arme nach vorn. Das freie Bein sinkt gestreckt unter die Boxkante.','Über die Ferse wieder hochdrücken. Pro Bein die Hälfte.'],
+    easier:'Leichter: weniger tief oder an einer Wand festhalten.',
+    kf:[{hip:[104,68],t:180,h:[154,38],f:[[104,140],[120,138]],d:1,hold:.15},{hip:[78,110],t:140,h:[156,78],f:[[104,140],[146,160]],d:1.2,hold:.25}]}),
+  boxpistolto:GS({name:'Single-Leg Squat auf die Box',muscles:'Oberschenkel · Po · Balance',region:'lower',types:['kraft','ausdauer'],equip:['box'],base:{kraft:6,ausdauer:10},even:true,secPerRep:3.2,props:[{t:'box',x1:38,x2:84,y:136}],
+    cues:['Mit dem Rücken vor der Box auf einem Bein stehen, Arme nach vorn.','Langsam auf dem Standbein absenken, bis der Po die Box berührt. Das freie Bein bleibt gestreckt vorn.','Ohne abzusitzen über die Ferse hochdrücken. Pro Bein die Hälfte.'],
+    easier:'Leichter: höhere Box oder kurz absitzen.',
+    kf:[{hip:[104,100],t:180,h:[154,70],f:[[106,172],[124,170]],d:1,hold:.15},{hip:[80,128],t:150,h:[158,94],f:[[110,172],[168,134]],d:1.2,hold:.25}]}),
   /* Step (step or box) */
   stepbasic:GS({name:'Basic Step',muscles:'Beine · Kreislauf',region:'lower',types:['hiit','ausdauer'],equip:['step'],equipAny:['step','box'],timed:true,base:{kraft:45},secPerRep:1,props:[STEPBOX],
     cues:['Vor dem Step stehen.','Rechts hoch, links hoch, rechts runter, links runter, zügig im Rhythmus.','Den ganzen Fuß aufsetzen, Arme schwingen mit.'],
@@ -2066,6 +2074,73 @@ Object.assign(EX,{
     easier:'Leichter: T- oder W-Raises.'}
 });
 
+/* BOSU only (dome up, or flipped): balance plus strength. Dome top at y 157, flat side up at y 161 */
+const DOME=x=>({t:'bosu',x,w:30}), FLIP=x=>({t:'bosu',x,w:30,flip:true});
+const upKf=(kf,dy)=>kf.map(f=>({...f,hip:[f.hip[0],f.hip[1]-dy],h:Array.isArray(f.h[0])?f.h.map(p=>[p[0],p[1]-dy]):[f.h[0],f.h[1]-dy],f:Array.isArray(f.f[0])?f.f.map(p=>[p[0],p[1]-dy]):[f.f[0],f.f[1]-dy]}));
+Object.assign(EX,{
+  bosuhalo:{...clone(EX.kbhalo),name:'Kettlebell Halo auf dem BOSU',muscles:'Schultern · Core · Balance',region:'upper',needs:['bosu'],props:[DOME(110),...KBD],
+    cues:['Mit beiden Füßen hüftbreit auf der Kuppel, Knie leicht gebeugt.','Kettlebell an den Hörnern dicht um den Kopf kreisen lassen.','Rumpf fest, Blick nach vorn. Richtung nach der Hälfte wechseln.'],
+    easier:'Leichter: am Boden stehen oder leichtere Kettlebell.',kf:upKf(EX.kbhalo.kf,15)},
+  bosusldl:{...clone(EX.kbsldl),name:'Single-Leg Deadlift auf dem BOSU',muscles:'Hintere Oberschenkel · Po · Balance',needs:['bosu'],props:[DOME(110),...KB1],
+    cues:['Auf einem Bein mittig auf der Kuppel, Kettlebell in der Hand.','Hüfte nach hinten schieben, Oberkörper und freies Bein gehen gemeinsam in eine Linie.','Langsam über den Po aufrichten. Pro Bein die Hälfte.'],
+    easier:'Leichter: ohne Gewicht oder am Boden.',kf:upKf(EX.sldl.kf,15).map((f,i)=>({...f,f:[f.f[0],i?[38,81]:[106,150]]}))},
+  bosusquatpress:{name:'Squat to Press auf dem umgedrehten BOSU',muscles:'Ganzkörper · Balance',region:'full',types:['kraft','hiit','ausdauer'],equip:['dumbbell'],needs:['bosu'],base:{kraft:8,ausdauer:12},
+    view:'side',arms:[1,1],legs:[-1,-1],secPerRep:3,props:[FLIP(110),...DB2],
+    cues:['BOSU mit der flachen Seite nach oben, Füße hüftbreit auf die Platte, Hanteln auf den Schultern.','Kontrolliert in die Hocke, Platte bleibt waagerecht.','Kraftvoll hochdrücken und die Hanteln über den Kopf strecken.'],
+    easier:'Leichter: auf der Kuppel statt auf der Platte, oder ohne Drücken.',
+    kf:upKf([{...RACK_STAND,d:.5},{...RACK_BOTTOM,d:.6,hold:.1},{hip:[110,100],t:180,h:[113,6],f:[110,172],d:.6,hold:.15}],11)},
+  bosurevlunge:{name:'Reverse Lunge mit Knieheben auf dem BOSU',muscles:'Oberschenkel · Po · Balance',region:'lower',types:['kraft','hiit','ausdauer'],equip:['bosu'],base:{kraft:10,ausdauer:14},even:true,
+    view:'side',arms:[1,1],legs:[-1,-1],secPerRep:3,props:[DOME(112)],
+    cues:['Ein Fuß mittig auf der Kuppel, Hände locker vor der Brust.','Mit dem anderen Bein weit nach hinten absinken, vorderes Knie stabil.','Hochdrücken und das hintere Knie bis auf Hüfthöhe nach vorn ziehen, Gegenarm schwingt mit. Pro Bein die Hälfte.'],
+    easier:'Leichter: ohne Knieheben oder am Boden.',
+    kf:[{hip:[112,85],t:180,h:[[124,58],[120,62]],f:[[112,157],[108,150]],d:.9,hold:.1},{hip:[102,115],t:176,h:[[120,88],[116,92]],f:[[112,157],[60,172]],d:.9,hold:.2},
+        {hip:[114,85],t:180,h:[[136,50],[100,96]],f:[[112,157],[132,117]],d:.8,hold:.3}]},
+  bosuhop:{name:'Seitliche Hops auf den BOSU',muscles:'Beine · Po · Kreislauf · Koordination',region:'lower',types:['hiit','ausdauer'],equip:['bosu'],base:{ausdauer:20},
+    view:'front',arms:[-1,1],legs:[1,-1],secPerRep:1.6,props:[DOME(160)],
+    cues:['Rechter Fuß auf der Kuppel, der linke tippt daneben auf. Knie gebeugt, Fäuste vor der Brust.','Kraftvoll seitlich nach links abdrücken und gut eine Beinlänge weiter in engem Stand auf dem Boden landen, tief abfangen.','Sofort zurückspringen, der rechte Fuß landet wieder auf der Kuppel. Leise und kontrolliert landen.'],
+    easier:'Leichter: langsamer, ohne Sprung, nur den Fuß auf die Kuppel setzen.',
+    kf:[{hip:[136,100],t:177,tl:.79,h:[[140,72],[139,75]],el:[[123,89],[158,88]],f:[[140,148],[160,157]],kn:[[132,131],[157,131]],d:.2,hold:.12},
+        {hip:[103,92],t:181,tl:1,h:[[97,51],[104,56]],el:[[83,71],[123,70]],f:[[67,160],[148,144]],kn:[[77,127],[135,116]],d:.2},
+        {hip:[70,110],t:188,tl:.81,h:[[55,75],[61,86]],el:[[48,98],[81,99]],f:[[61,172],[82,156]],kn:[[54,144],[77,139]],d:.2,hold:.12},
+        {hip:[103,92],t:183,tl:1,h:[[96,52],[107,54]],el:[[81,70],[127,67]],f:[[69,160],[153,145]],kn:[[78,128],[135,116]],d:.2}]},
+  bosujumpover:{name:'Seitliche Sprünge über den BOSU',muscles:'Beine · Po · Kreislauf · Balance',region:'lower',types:['hiit','ausdauer'],equip:['bosu'],base:{ausdauer:12},even:true,
+    view:'front',arms:[-1,1],legs:[1,-1],secPerRep:2.6,props:[DOME(110)],
+    cues:['Mit eng stehenden Füßen mittig auf die Kuppel, Knie locker gebeugt.','Mit beiden Füßen seitlich nach links neben den BOSU springen und weich landen.','Gleich zurück auf die Kuppel, kurz stabilisieren, dann nach rechts. Links und rechts ist eine Wiederholung.'],
+    easier:'Leichter: vom BOSU heruntersteigen und wieder hinauf.',
+    kf:[{hip:[110,94],t:178,tl:.96,h:[[90,99],[132,97]],el:[[93,75],[134,73]],f:[[101,157],[119,157]],kn:[[100,126],[121,128]],d:.22,hold:.2},
+        {hip:[76,106],t:177,tl:.94,h:[[85,87],[73,81]],el:[[61,88],[96,88]],f:[[57,172],[75,166]],kn:[[60,140],[86,135]],d:.2,hold:.1},
+        {hip:[95,86],t:178,tl:.92,h:[[68,90],[119,91]],el:[[73,66],[119,67]],f:[[95,150],[113,148]],kn:[[88,120],[109,118]],d:.2},
+        {hip:[110,94],t:178,tl:.96,h:[[90,99],[132,97]],el:[[93,75],[134,73]],f:[[101,157],[119,157]],kn:[[100,126],[121,128]],d:.16,hold:.2},
+        {hip:[145,109],t:181,tl:.93,h:[[148,81],[144,107]],el:[[126,91],[162,91]],f:[[143,168],[155,172]],kn:[[141,140],[161,141]],d:.2,hold:.1},
+        {hip:[127,89],t:178,tl:.86,h:[[104,97],[151,96]],el:[[107,73],[152,72]],f:[[106,149],[123,152]],kn:[[115,120],[137,120]],d:.2}]},
+  bosuburpee:{name:'BOSU-Burpee mit Drücken',muscles:'Ganzkörper · Core · Schultern',region:'full',types:['hiit','ausdauer'],equip:['bosu'],base:{ausdauer:8},
+    view:'side',arms:[1,1],legs:[-1,-1],secPerRep:5.2,props:[{t:'bosuh',at:'mid0'}],
+    cues:['BOSU an den Rändern halten, Kuppel nach unten, und über den Kopf drücken.','In die Hocke, BOSU vor dir ablegen, Hände an die Ränder und mit den Füßen in die Plank springen.','Füße zurück springen, BOSU mitnehmen und beim Aufrichten wieder über den Kopf drücken.'],
+    easier:'Leichter: Füße einzeln zurück und vor setzen.',
+    kf:[{hip:[110,100],t:180,h:[116,14],f:[110,172],d:.5,hold:.15},{hip:[94,136],t:118,h:[140,161],f:[110,172],d:.45},
+        {hip:[96,136],t:112,h:[140,161],f:[30,172],d:.25,hold:.15},{hip:[100,152],t:100,h:[140,161],f:[30,172],d:.5,hold:.1},{hip:[96,136],t:112,h:[140,161],f:[30,172],d:.5},{hip:[94,136],t:118,h:[140,161],f:[110,172],d:.3},
+        {hip:[108,104],t:176,h:[132,66],f:[110,172],d:.35},{hip:[110,100],t:180,h:[116,14],f:[110,172],d:.4}]},
+  bosuplankrow:{name:'Plank Row auf dem umgedrehten BOSU',muscles:'Rücken · Core · Schultern',region:'upper',types:['kraft','ausdauer'],equip:['dumbbell'],needs:['bosu'],base:{kraft:8,ausdauer:12},even:true,
+    view:'side',arms:[1,1],legs:[-1,-1],secPerRep:2.6,props:[FLIP(156),{t:'db',at:'hand1'}],
+    cues:['BOSU flach nach oben, eine Hand greift den Rand, die andere hält die Hantel daneben am Boden.','Hohe Plank, Füße etwas breiter für Halt.','Hantel zur Hüfte ziehen, ohne dass Hüfte oder BOSU kippen. Seite nach der Hälfte wechseln.'],
+    easier:'Leichter: Knie am Boden.',
+    kf:[{...PLANK_HI,h:[[154,161],[122,170]],d:.6},{...PLANK_HI,h:[[154,161],[106,140]],d:.6,hold:.25}]},
+  bosuvsit:{...clone(EX.kbrussiantwist),name:'V-Sit mit Russian Twist auf dem BOSU',muscles:'Schräge Bauchmuskeln · Core · Balance',needs:['bosu'],props:[DOME(92),...KBD],
+    cues:['Mit dem Po mittig auf die Kuppel setzen, Füße anheben, Oberkörper leicht zurück.','Kettlebell vor der Brust von Seite zu Seite führen.','Rücken lang, Füße bleiben in der Luft. Jede Seite zählt.'],
+    easier:'Leichter: Fersen am Boden lassen oder ohne Gewicht.',kf:upKf(EX.russiantwist.kf,14)},
+  bosubulgarian:{name:'Bulgarian Split Squat auf dem BOSU mit Frontheben',muscles:'Oberschenkel · Po · Schultern · Balance',region:'full',types:['kraft','ausdauer'],equip:['sandbag'],equipAny:['sandbag','kettlebell','dumbbell'],needs:['bosu'],base:{kraft:8,ausdauer:12},even:true,
+    view:'side',arms:[1,1],legs:[-1,-1],secPerRep:3.4,props:[DOME(130),{t:'bench',x1:22,x2:66,y:128},...BAG],
+    cues:['Vorderer Fuß mittig auf der Kuppel, hinterer Fuß auf Bank oder Box, Gewicht vor den Oberschenkeln.','Gerade nach unten absinken, vorderes Knie stabil über dem Fuß.','Hochdrücken und das Gewicht mit fast gestreckten Armen bis auf Schulterhöhe heben. Pro Bein die Hälfte.'],
+    easier:'Leichter: ohne Frontheben oder hinterer Fuß am Boden.',
+    kf:[{hip:[110,92],t:180,h:[160,58],f:[[130,157],[60,127]],d:1,hold:.2},{hip:[110,92],t:180,h:[116,124],f:[[130,157],[60,127]],d:.6},
+        {hip:[100,122],t:176,h:[106,152],f:[[130,157],[60,127]],d:.9,hold:.2},{hip:[110,92],t:180,h:[116,124],f:[[130,157],[60,127]],d:.9}]},
+  bosuballpress:{name:'Standwaage mit Ball auf dem BOSU',muscles:'Balance · Po · hintere Oberschenkel · Schultern',region:'full',types:['kraft','ausdauer'],equip:['ball'],equipAny:['ball','kettlebell','dumbbell'],needs:['bosu'],base:{kraft:8,ausdauer:12},even:true,
+    view:'side',arms:[1,1],legs:[-1,-1],secPerRep:3.4,props:[DOME(110),{t:'ball',at:'hand0',r:14,dx:-2,dy:-12,under:true}],
+    cues:['Auf einem Bein mittig auf der Kuppel, Ball mit beiden Händen.','Standwaage: Oberkörper nach vorn neigen, Ball Richtung Boden, freies Bein gestreckt nach hinten.','Aufrichten, Ball über den Kopf strecken und das freie Knie nach vorn auf Hüfthöhe ziehen. Pro Bein die Hälfte.'],
+    easier:'Leichter: freier Fuß tippt auf die Kuppel, oder leichterer Ball.',
+    kf:[{hip:[110,85],t:180,h:[116,10],f:[[110,157],[128,115]],d:.8,hold:.25},{hip:[106,87],t:153,h:[152,62],f:[[110,157],[92,138]],d:.8},{hip:[106,92],t:116,h:[168,104],f:[[110,157],[40,108]],d:.8,hold:.3},{hip:[106,87],t:153,h:[152,62],f:[[110,157],[92,138]],d:.8}]},
+});
+
 function prep(ex){
   if(!ex.kf){ex.total=1;ex.keyTime=0;return;}
   const side=ex.view!=='front';
@@ -2131,7 +2206,8 @@ function figure(key,speed=1){
   const el={}, props=ex.props||[], back=[], front=[], depth=[];
   props.forEach(pr=>{if(pr.t==='fist'){const c=mk('circle','f-fist back');c.setAttribute('r',6.5);depth.push([pr,c,true]);}
     else if(pr.t==='kb'&&pr.depth){const g=document.createElementNS(NS,'g');g.setAttribute('class','f-kb back');g.innerHTML='<path class="f-kbh"/><circle r="7.5"/>';svg.appendChild(g);depth.push([pr,g,true]);}
-    else if(pr.t==='ball'&&pr.depth){const c=mk('circle','f-ball back');c.setAttribute('r',pr.r||10);depth.push([pr,c,true]);}});
+    else if(pr.t==='ball'&&pr.depth){const c=mk('circle','f-ball back');c.setAttribute('r',pr.r||10);depth.push([pr,c,true]);}
+    else if(pr.t==='ball'&&pr.under){const c=mk('circle','f-ball');c.setAttribute('r',pr.r||10);front.push([pr,c]);}});
   props.forEach(pr=>{
     if(pr.t==='bar'){const b=mk('line','f-bar');b.setAttribute('x1',50);b.setAttribute('x2',170);b.setAttribute('y1',pr.y);b.setAttribute('y2',pr.y);}
     else if(pr.t==='bench'){const b=mk('polyline','f-furn');b.setAttribute('points',`${pr.x1},${GROUND+5} ${pr.x1},${pr.y} ${pr.x2},${pr.y} ${pr.x2},${GROUND+5}`);}
@@ -2156,11 +2232,12 @@ function figure(key,speed=1){
   props.forEach(pr=>{if(pr.t==='line'&&pr.front){back.push([pr,mk('line','f-prop')]);if(Array.isArray(pr.a)){const c=mk('circle','f-anchor');c.setAttribute('r',4);c.setAttribute('cx',pr.a[0]);c.setAttribute('cy',pr.a[1]);}}});
   props.forEach(pr=>{if(pr.t==='ring'){const c=mk('circle','f-ring');c.setAttribute('r',6.5);front.push([pr,c]);} else if(pr.t==='loop') front.push([pr,mk('line','f-loop')]); else if(pr.t==='toe') front.push([pr,mk('line','f-toe'+(pr.far?' far':''))]);
     else if(pr.t==='db'||pr.t==='dbv') front.push([pr,mk('path','f-db')]);
+    else if(pr.t==='bosuh') front.push([pr,mk('path','f-box')]);
     else if(pr.t==='fist'){const c=mk('circle','f-fist'+(pr.lil?' lil':''));c.setAttribute('r',6.5);depth.push([pr,c,false]);}
     else if(pr.t==='kb'){const g=document.createElementNS(NS,'g');g.setAttribute('class','f-kb');g.innerHTML='<path class="f-kbh"/><circle r="7.5"/>';svg.appendChild(g);if(pr.depth)depth.push([pr,g,false]);else front.push([pr,g]);}
     else if(pr.t==='plate'){const c=mk('circle','f-plate');c.setAttribute('r',13);front.push([pr,c]);}
     else if(pr.t==='bag'){const c=mk('rect','f-bag');c.setAttribute('width',32);c.setAttribute('height',16);c.setAttribute('rx',7);front.push([pr,c]);}
-    else if(pr.t==='ball'){const c=mk('circle','f-ball');c.setAttribute('r',pr.r||10);if(pr.depth)depth.push([pr,c,false]);else front.push([pr,c]);}
+    else if(pr.t==='ball'&&!pr.under){const c=mk('circle','f-ball');c.setAttribute('r',pr.r||10);if(pr.depth)depth.push([pr,c,false]);else front.push([pr,c]);}
     else if(pr.t==='roller'&&pr.at){const c=mk('circle','f-roller');c.setAttribute('r',8);front.push([pr,c]);}
     else if(pr.t==='disc'){const c=mk('ellipse','f-disc');c.setAttribute('rx',9);c.setAttribute('ry',3);front.push([pr,c]);}});
   if(ex.grip){const g=document.createElementNS(NS,'g');g.setAttribute('class','f-grip');
@@ -2182,6 +2259,7 @@ function figure(key,speed=1){
       if(pr.t==='gball'){const [x,y]=at(pr);l.setAttribute('cx',x);l.setAttribute('cy',y);return;}
       const a=jointOf(p,pr.a), b=jointOf(p,pr.b);l.setAttribute('x1',a[0]);l.setAttribute('y1',a[1]);l.setAttribute('x2',b[0]);l.setAttribute('y2',b[1]);});
     front.forEach(([pr,n])=>{if(pr.t==='ring'){const c=jointOf(p,pr.at);n.setAttribute('cx',c[0]);n.setAttribute('cy',c[1]);}
+      else if(pr.t==='bosuh'){const [x,y]=jointOf(p,pr.at),w=26;const k=y<60?-1:1;n.setAttribute('d',`M${x-w} ${y}H${x+w}Q${x+w*.6} ${y+16*k} ${x} ${y+16*k}Q${x-w*.6} ${y+16*k} ${x-w} ${y}Z`);}
       else if(pr.t==='dbv'){const [x,y]=jointOf(p,pr.at);n.setAttribute('d',`M${x} ${y-9}V${y+9}M${x-5} ${y-9}H${x+5}M${x-5} ${y+9}H${x+5}`);}
       else if(pr.t==='db'){const [x,y]=jointOf(p,pr.at);n.setAttribute('d',`M${x-8} ${y}H${x+8}M${x-8} ${y-5}V${y+5}M${x+8} ${y-5}V${y+5}`);}
       else if(pr.t==='kb'){const [x,y]=jointOf(p,pr.at);n.firstChild.setAttribute('d',`M${x-4} ${y+4}Q${x} ${y-4} ${x+4} ${y+4}`);n.lastChild.setAttribute('cx',x);n.lastChild.setAttribute('cy',y+10);}
@@ -2432,7 +2510,7 @@ const WARM_ACT={quads:['squat','reverselunge','sidelunge'],glutes:['bridge','rev
   calves:['calfraise','squat'],chest:['kneepushup','pushup'],shoulders:['shouldertaps','highplank','kneepushup'],arms:['kneepushup','pushup'],
   back:['superman','goodmorning','birddog'],core:['deadbug','highplank','climber'],side:['deadbug','shouldertaps'],neck:['shouldertaps','superman']};
 /* Exercises done one side at a time: the player runs them as two steps, left and right, with a short switch in between */
-const SIDED=new Set(['minikick','stepup','singlebridge','bulgarian','sldl','glutekickback','trxpistol','standkickback','standabduction','clamshell','bandsplitsquat',
+const SIDED=new Set(['boxpistoloff','boxpistolto','bosuhop','bosusldl','bosurevlunge','bosubulgarian','bosuballpress','bosuplankrow','minikick','stepup','singlebridge','bulgarian','sldl','glutekickback','trxpistol','standkickback','standabduction','clamshell','bandsplitsquat',
   'pallof','woodchop','kbclean','kbsldl','kbfloorpress','kbpress','trxonearmrow','trxkneedrive','trxsinglehamcurl','trxsidetuck','trxlungefly','dbstepup','trxlunge',
   'sideplank','legswing','quadstretch','hipflexor','shoulderstretch','hamstringlie','pigeon','figure4','seatedcalf','sidequad','supinetwist','hurdler','seatedtwist',
   'wgs','banana','legtoside','openbook','threadneedle','shoelace','tspine','anklecircle','crossfold',
@@ -2508,7 +2586,7 @@ const LIB_ORDER=EQ_ORDER.filter(x=>x!=='pad');
 const GEN_ORDER=['band-short','band-long','slider','trx','kettlebell','dumbbell','sandbag','ball','barbell','bar','box','step','bosu','pad','gymball','roller'];
 const hasDevice=eq=>eq.some(x=>x!=='none');
 /* Readable equipment for an exercise: several devices joined ("BOSU oder Balancekissen") */
-const eqText=e=>e.equipAny?e.equipAny.map(x=>EQ_LABEL[x]).join(' oder '):EQ_LABEL[sourceOf(e)];
+const eqText=e=>(e.equipAny?e.equipAny.map(x=>EQ_LABEL[x]).join(' oder '):EQ_LABEL[sourceOf(e)])+(e.needs||[]).map(x=>' + '+EQ_LABEL[x]).join('');
 const EQ_SHORT={none:'Bodyweight',dumbbell:'Kurzhantel',kettlebell:'Kettlebell',barbell:'Langhantel',sandbag:'Sandbag',ball:'Ball','band-short':'Band kurz','band-long':'Band lang',trx:'TRX',bar:'Klimmzug',box:'Plyo-Box',step:'Step',bosu:'BOSU',pad:'Balancekissen',gymball:'Gym-Ball',roller:'Rolle',slider:'Slider'};
 /* An exercise may work with several devices (equipAny); a box also covers every step exercise */
 const usesOf=e=>e.equipAny||e.equip;
@@ -3054,6 +3132,7 @@ function gearOf(w){
   if(DB.wucd!==false&&!w.noPhases&&!onlyMobility(w)){try{const ph=phaseSteps(w);keys.push(...ph.warm.map(x=>x.ex),...ph.cool.map(x=>x.ex));}catch(e){}}
   const g=new Set();
   keys.forEach(k=>{const e=EX[k];if(!e)return;const s=sourceOf(e);if(s!=='none')g.add(e.equipAny?e.equipAny.join('|'):s);
+    (e.needs||[]).forEach(x=>g.add(x));
     (e.props||[]).forEach(p=>{if(p.t==='bench')g.add('bench');if(p.t==='wall')g.add('wall');});
     if(k==='legtoside')g.add('strap');});
   if(g.has('step|box')&&g.has('box')) g.delete('step|box');
@@ -4432,5 +4511,5 @@ pairInit();
 route();
 syncInit();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612221700').catch(()=>{}));</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612221800').catch(()=>{}));</script>
 </html>
