@@ -1921,6 +1921,14 @@ Object.assign(EX,{
   boxkneedrive:GS({name:'Box Step-up & Knee Drive',muscles:'Oberschenkel · Po · Hüftbeuger',region:'lower',types:['kraft','hiit','ausdauer'],equip:['box'],base:{kraft:10,ausdauer:14},even:true,secPerRep:2.6,props:[HIBOX],
     cues:['Einen Fuß komplett auf die Box stellen.','Über das obere Bein hochdrücken und das andere Knie kraftvoll nach vorn oben ziehen.','Kontrolliert absteigen. Pro Bein die Hälfte.'],
     kf:[{hip:[102,106],t:180,h:[[118,94],[90,112]],f:[[132,116],[100,172]],d:.9,hold:.15},{hip:[136,50],t:180,h:[[122,64],[150,40]],f:[[138,116],[154,82]],d:.8,hold:.3}]}),
+  boxpistoloff:GS({name:'Single-Leg Squat von der Box',muscles:'Oberschenkel · Po · Balance',region:'lower',types:['kraft','ausdauer'],equip:['box'],base:{kraft:6,ausdauer:10},even:true,secPerRep:3.2,props:[{t:'box',x1:40,x2:110,y:140}],
+    cues:['Auf einem Bein an der Kante der Box stehen, das freie Bein hängt vorn über die Kante.','Langsam auf dem Standbein in die Hocke, Hüfte nach hinten, Arme nach vorn. Das freie Bein sinkt gestreckt unter die Boxkante.','Über die Ferse wieder hochdrücken. Pro Bein die Hälfte.'],
+    easier:'Leichter: weniger tief oder an einer Wand festhalten.',
+    kf:[{hip:[104,68],t:180,h:[154,38],f:[[104,140],[120,138]],d:1,hold:.15},{hip:[78,110],t:140,h:[156,78],f:[[104,140],[146,160]],d:1.2,hold:.25}]}),
+  boxpistolto:GS({name:'Single-Leg Squat auf die Box',muscles:'Oberschenkel · Po · Balance',region:'lower',types:['kraft','ausdauer'],equip:['box'],base:{kraft:6,ausdauer:10},even:true,secPerRep:3.2,props:[{t:'box',x1:38,x2:84,y:136}],
+    cues:['Mit dem Rücken vor der Box auf einem Bein stehen, Arme nach vorn.','Langsam auf dem Standbein absenken, bis der Po die Box berührt. Das freie Bein bleibt gestreckt vorn.','Ohne abzusitzen über die Ferse hochdrücken. Pro Bein die Hälfte.'],
+    easier:'Leichter: höhere Box oder kurz absitzen.',
+    kf:[{hip:[104,100],t:180,h:[154,70],f:[[106,172],[124,170]],d:1,hold:.15},{hip:[80,128],t:150,h:[158,94],f:[[110,172],[168,134]],d:1.2,hold:.25}]}),
   /* Step (step or box) */
   stepbasic:GS({name:'Basic Step',muscles:'Beine · Kreislauf',region:'lower',types:['hiit','ausdauer'],equip:['step'],equipAny:['step','box'],timed:true,base:{kraft:45},secPerRep:1,props:[STEPBOX],
     cues:['Vor dem Step stehen.','Rechts hoch, links hoch, rechts runter, links runter, zügig im Rhythmus.','Den ganzen Fuß aufsetzen, Arme schwingen mit.'],
@@ -2504,7 +2512,7 @@ const WARM_ACT={quads:['squat','reverselunge','sidelunge'],glutes:['bridge','rev
   calves:['calfraise','squat'],chest:['kneepushup','pushup'],shoulders:['shouldertaps','highplank','kneepushup'],arms:['kneepushup','pushup'],
   back:['superman','goodmorning','birddog'],core:['deadbug','highplank','climber'],side:['deadbug','shouldertaps'],neck:['shouldertaps','superman']};
 /* Exercises done one side at a time: the player runs them as two steps, left and right, with a short switch in between */
-const SIDED=new Set(['bosuhop','bosusldl','bosurevlunge','bosubulgarian','bosuballpress','bosuplankrow','minikick','stepup','singlebridge','bulgarian','sldl','glutekickback','trxpistol','standkickback','standabduction','clamshell','bandsplitsquat',
+const SIDED=new Set(['boxpistoloff','boxpistolto','bosuhop','bosusldl','bosurevlunge','bosubulgarian','bosuballpress','bosuplankrow','minikick','stepup','singlebridge','bulgarian','sldl','glutekickback','trxpistol','standkickback','standabduction','clamshell','bandsplitsquat',
   'pallof','woodchop','kbclean','kbsldl','kbfloorpress','kbpress','trxonearmrow','trxkneedrive','trxsinglehamcurl','trxsidetuck','trxlungefly','dbstepup','trxlunge',
   'sideplank','legswing','quadstretch','hipflexor','shoulderstretch','hamstringlie','pigeon','figure4','seatedcalf','sidequad','supinetwist','hurdler','seatedtwist',
   'wgs','banana','legtoside','openbook','threadneedle','shoelace','tspine','anklecircle','crossfold',
