@@ -199,6 +199,17 @@ svg.fig{display:block;width:100%;height:100%}
 .eq-tile svg{width:30px;height:30px}
 .eq-tile span{font-size:12px;line-height:1.1;text-align:center}
 .eq-tile[aria-pressed="true"]{background:var(--surface);border-color:var(--lilac);color:var(--ink)}
+.eq-tile.grp{gap:2px}.eq-tile .grp-sub{font-size:10.5px;line-height:1.1;color:var(--muted);display:flex;gap:2px;align-items:center}
+.eq-tile .grp-sub svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.eq-tile.grp[aria-expanded="true"]{border-color:var(--ink)}
+.grp-sheet{margin-top:10px;background:var(--surface);border-radius:18px;padding:12px 14px 10px;border:1.5px solid var(--lilac);box-shadow:0 8px 30px rgba(33,24,47,.12)}
+.gs-head b{display:block;font-size:15px}.gs-head span{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.gs-opt{display:flex;align-items:center;gap:10px;width:100%;padding:9px 2px;border:0;border-top:1px solid var(--surface-2);background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.gs-ic{width:32px;height:32px;flex:none}.gs-ic .a{fill:var(--lilac);opacity:.8}.gs-ic .i{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.gs-ic .s{fill:none;stroke:var(--lilac);stroke-width:4}.gs-ic .w{fill:none;stroke:var(--surface);stroke-width:2;stroke-linecap:round}
+.gs-txt{flex:1;min-width:0}.gs-txt b{display:block;font-size:14px}.gs-txt small{display:block;font-size:12px;color:var(--muted)}
+.gs-ck{width:22px;height:22px;border-radius:7px;border:2px solid var(--lilac);flex:none;display:grid;place-items:center}
+.gs-opt[aria-checked="true"] .gs-ck{background:var(--lilac)}.gs-opt[aria-checked="true"] .gs-ck:after{content:'';width:9px;height:5px;border:2.5px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.gs-done{display:block;margin:8px 0 2px auto;border:0;background:var(--ink);color:#fff;border-radius:12px;padding:8px 18px;font:inherit;font-size:14px;cursor:pointer}
 .eq-tile .i{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .eq-tile .a{fill:var(--lilac);opacity:.35}
 .eq-tile .s{fill:none;stroke:var(--lilac);stroke-width:4;stroke-linecap:round;opacity:.35}
@@ -1877,28 +1888,28 @@ Object.assign(EX,{
     cues:['Sandbag fest vor der Brust umarmen, aufrecht stehen.','Auf der Stelle oder im Raum marschieren, Knie bis Hüfthöhe.','Rumpf bleibt stabil, nicht nach hinten lehnen.'],
     kf:[{hip:[110,100],t:180,h:[128,74],f:[[120,140],[108,172]],d:.45},{hip:[110,100],t:180,h:[128,74],f:[[110,172],[120,140]],d:.45}]}),
   /* Ball (medicine, slam or wall ball) */
-  wallball:GS({name:'Wall Ball',muscles:'Ganzkörper · Beine · Schultern',region:'full',types:['hiit','ausdauer','kraft'],equip:['ball'],base:{kraft:12,ausdauer:20},secPerRep:2.4,props:[{t:'wall',x:192},...BALL],
+  wallball:GS({name:'Wall Ball',muscles:'Ganzkörper · Beine · Schultern',region:'full',types:['hiit','ausdauer','kraft'],equip:['ball'],equipAny:['ball','slamball'],base:{kraft:12,ausdauer:20},secPerRep:2.4,props:[{t:'wall',x:192},...BALL],
     cues:['Vor einer Wand stehen, Ball vor der Brust.','Tief in die Hocke, dann explosiv hoch und den Ball an die Wand werfen.','Ball fangen und direkt in die nächste Hocke.'],
     kf:[{hip:[90,134],t:150,h:[116,98],f:[110,172],d:.5,hold:.1},{hip:[110,96],t:180,h:[140,14],f:[110,168],d:.12},
         {hip:[110,96],t:180,h:[140,14],f:[110,168],ball:[181,-4],d:.3,hold:.05},{hip:[108,98],t:180,h:[138,22],f:[110,170],d:.4}]}),
-  ballslam:GS({name:'Ball Slam',muscles:'Ganzkörper · Core · Schultern',region:'full',types:['hiit','ausdauer'],equip:['ball'],base:{ausdauer:15},secPerRep:2,props:BALL,
-    cues:['Ball über den Kopf, auf die Zehenspitzen strecken.','Mit voller Kraft vor die Füße auf den Boden schmettern, dabei in die Hocke.','Ball aufheben und wieder hoch. Am besten mit einem Ball, der nicht springt.'],
+  ballslam:GS({name:'Ball Slam',muscles:'Ganzkörper · Core · Schultern',region:'full',types:['hiit','ausdauer'],equip:['slamball'],base:{ausdauer:15},secPerRep:2,props:BALL,
+    cues:['Ball über den Kopf, auf die Zehenspitzen strecken.','Mit voller Kraft vor die Füße auf den Boden schmettern, dabei in die Hocke.','Ball aufheben und wieder hoch. Ein Slam Ball springt nicht zurück.'],
     kf:[{hip:[110,96],t:182,h:[114,8],f:[110,168],d:.3,hold:.15},{hip:[92,126],t:124,h:[136,132],f:[110,172],d:.1},
         {hip:[92,126],t:124,h:[136,132],f:[110,172],ball:[152,166],d:.3,hold:.25},{hip:[86,132],t:108,h:[150,160],f:[110,172],d:.45,hold:.1},{hip:[100,112],t:150,h:[126,110],f:[110,172],d:.45}]}),
-  ballrussiantwist:GS({name:'Ball Russian Twist',muscles:'Schräge Bauchmuskeln',region:'core',types:['kraft','hiit','ausdauer'],equip:['ball'],base:{kraft:16,ausdauer:24},even:true,secPerRep:1.4,props:[{t:'ball',at:'hand0',depth:true}],
+  ballrussiantwist:GS({name:'Ball Russian Twist',muscles:'Schräge Bauchmuskeln',region:'core',types:['kraft','hiit','ausdauer'],equip:['ball'],equipAny:['ball','slamball'],base:{kraft:16,ausdauer:24},even:true,secPerRep:1.4,props:[{t:'ball',at:'hand0',depth:true}],
     cues:['Sitzen, Oberkörper zurücklehnen, Ball vor der Brust.','Den Ball abwechselnd neben die rechte und linke Hüfte drehen.','Rücken lang, Füße am Boden oder angehoben für mehr Schwierigkeit.'],
     kf:[{hip:[92,164],t:-148,h:[88,138],f:[152,136],d:.55},{hip:[92,164],t:-148,h:[94,150],f:[152,136],d:.55,hold:.2},{hip:[92,164],t:-148,h:[88,138],f:[152,136],d:.55},{hip:[92,164],t:-148,h:[78,152],f:[152,136],d:.55,hold:.2,back:true}]}),
-  ballsquatpress:GS({name:'Ball Squat to Press',muscles:'Beine · Schultern',region:'full',types:['kraft','hiit','ausdauer'],equip:['ball'],base:{kraft:12,ausdauer:18},secPerRep:2.6,props:BALL,
+  ballsquatpress:GS({name:'Ball Squat to Press',muscles:'Beine · Schultern',region:'full',types:['kraft','hiit','ausdauer'],equip:['ball'],equipAny:['ball','slamball'],base:{kraft:12,ausdauer:18},secPerRep:2.6,props:BALL,
     cues:['Ball vor der Brust halten.','Tief in die Hocke.','Kraftvoll hochdrücken und den Ball über den Kopf stoßen.'],
     kf:[{hip:[110,100],t:180,h:[124,66],f:[110,172],d:.5},{hip:[88,134],t:152,h:[118,100],f:[110,172],d:.6,hold:.1},{hip:[110,100],t:180,h:[113,8],f:[110,172],d:.6,hold:.15}]}),
-  ballwoodchop:{halo:true,name:'Ball Woodchop',muscles:'Schräge Bauchmuskeln · Schultern',region:'core',types:['kraft','hiit','ausdauer'],equip:['ball'],base:{kraft:10,ausdauer:14},even:true,
+  ballwoodchop:{halo:true,name:'Ball Woodchop',muscles:'Schräge Bauchmuskeln · Schultern',region:'core',types:['kraft','hiit','ausdauer'],equip:['ball'],equipAny:['ball','slamball'],base:{kraft:10,ausdauer:14},even:true,
     view:'front',arms:[1,-1],legs:[1,-1],straight:[true,true],secPerRep:2,props:[{t:'ball',at:'hand0',dx:3,dy:-2}],
     cues:['Breiter Stand, Ball mit beiden Händen schräg über dem Kopf.','Den Ball diagonal zur gegenüberliegenden Hüfte ziehen, in die Knie gehen und mitdrehen.','Kontrolliert zurück. Seiten wechseln.'],
     kf:[{hip:[108,100],t:186,h:[[64,16],[70,14]],f:[[92,171],[128,171]],d:.55,hold:.15},{hip:[112,112],t:172,h:[[146,118],[140,120]],f:[[92,171],[128,171]],d:.95,hold:.2}]},
-  ballsitup:GS({name:'Ball Sit-up',muscles:'Gerade Bauchmuskeln',region:'core',types:['kraft','ausdauer'],equip:['ball'],base:{kraft:12,ausdauer:18},secPerRep:2.2,props:BALL,arms:[-1,-1],
+  ballsitup:GS({name:'Ball Sit-up',muscles:'Gerade Bauchmuskeln',region:'core',types:['kraft','ausdauer'],equip:['ball'],equipAny:['ball','slamball'],base:{kraft:12,ausdauer:18},secPerRep:2.2,props:BALL,arms:[-1,-1],
     cues:['Rückenlage, Knie gebeugt, Ball mit gestreckten Armen über dem Kopf.','Mit Schwung der Arme aufrollen, Ball nach vorn oben führen.','Langsam Wirbel für Wirbel ablegen.'],
     kf:[{hip:[100,167],t:-92,h:[8,164],f:[138,172],d:.9,hold:.15},{hip:[100,167],t:-150,h:[104,88],f:[138,172],d:.9,hold:.15}]}),
-  ballvup:GS({name:'Ball V-up',muscles:'Bauchmuskeln · Hüftbeuger',region:'core',types:['kraft','ausdauer'],equip:['ball'],base:{kraft:10,ausdauer:14},secPerRep:2.4,props:BALL,
+  ballvup:GS({name:'Ball V-up',muscles:'Bauchmuskeln · Hüftbeuger',region:'core',types:['kraft','ausdauer'],equip:['ball'],equipAny:['ball','slamball'],base:{kraft:10,ausdauer:14},secPerRep:2.4,props:BALL,
     cues:['Rückenlage, Ball über dem Kopf, Beine gestreckt.','Gleichzeitig Oberkörper und Beine anheben, Ball Richtung Füße führen.','Kontrolliert ablegen, ohne ganz abzulegen.'],
     kf:[{hip:[100,168],t:-92,h:[8,164],f:[172,166],d:.9,hold:.15},{hip:[100,168],t:-150,h:[124,108],f:[148,118],d:.9,hold:.2}]}),
   ballchestpass:GS({name:'Ball Chest Pass',muscles:'Brust · Trizeps · Kreislauf',region:'upper',types:['hiit','ausdauer'],equip:['ball'],base:{ausdauer:20},secPerRep:1.2,props:[{t:'wall',x:192},...BALL],
@@ -1911,21 +1922,21 @@ Object.assign(EX,{
     easier:'Leichter: niedrigere Box oder Step-ups.',
     kf:[{hip:[96,100],t:180,h:[100,104],f:[96,172],d:.35,hold:.2},{hip:[82,130],t:148,h:[70,128],f:[98,172],d:.3},{hip:[124,58],t:172,h:[150,22],f:[[140,104],[136,106]],d:.3},
         {hip:[146,86],t:156,h:[176,64],f:[150,116],d:.25,hold:.1},{hip:[150,46],t:180,h:[154,50],f:[150,116],d:.4,hold:.3},{hip:[118,76],t:180,h:[122,80],f:[[140,116],[100,150]],d:.5},{hip:[96,100],t:180,h:[100,104],f:[96,172],d:.5}]}),
-  boxsquat:GS({name:'Box Squat',muscles:'Oberschenkel · Po',region:'lower',types:['kraft','ausdauer'],equip:['box'],base:{kraft:12,ausdauer:18},secPerRep:2.4,props:[{t:'box',x1:42,x2:86,y:136}],
+  boxsquat:GS({name:'Box Squat',muscles:'Oberschenkel · Po',region:'lower',types:['kraft','ausdauer'],equip:['box'],equipAny:['box','wbench'],base:{kraft:12,ausdauer:18},secPerRep:2.4,props:[{t:'box',x1:42,x2:86,y:136}],
     cues:['Mit dem Rücken vor der Box stehen, Füße schulterbreit.','Hüfte nach hinten, bis der Po die Box kurz berührt.','Ohne abzusitzen über die Fersen hochdrücken.'],
     kf:[{hip:[106,100],t:180,h:[108,104],f:[116,172],d:.9,hold:.15},{hip:[84,128],t:146,h:[150,96],f:[116,172],d:.9,hold:.25}]}),
-  boxpike:GS({name:'Box Pike Push-up',muscles:'Schultern · Trizeps',region:'upper',types:['kraft','ausdauer'],equip:['box'],base:{kraft:6,ausdauer:10},secPerRep:2.8,props:[{t:'box',x1:22,x2:72,y:118}],
+  boxpike:GS({name:'Box Pike Push-up',muscles:'Schultern · Trizeps',region:'upper',types:['kraft','ausdauer'],equip:['box'],equipAny:['box','wbench'],base:{kraft:6,ausdauer:10},secPerRep:2.8,props:[{t:'box',x1:22,x2:72,y:118}],
     cues:['Füße auf der Box, Hände am Boden, Hüfte hoch.','Den Kopf zwischen den Händen Richtung Boden senken.','Kraftvoll zurückdrücken, Hüfte bleibt oben.'],
     easier:'Leichter: normaler Pike Push-up mit Füßen am Boden.',
     kf:[{hip:[108,92],t:50,h:[148,170],f:[56,116],d:.9,hold:.15},{hip:[114,98],t:40,h:[148,170],f:[56,116],d:.9,hold:.15}]}),
-  boxkneedrive:GS({name:'Box Step-up & Knee Drive',muscles:'Oberschenkel · Po · Hüftbeuger',region:'lower',types:['kraft','hiit','ausdauer'],equip:['box'],base:{kraft:10,ausdauer:14},even:true,secPerRep:2.6,props:[HIBOX],
+  boxkneedrive:GS({name:'Box Step-up & Knee Drive',muscles:'Oberschenkel · Po · Hüftbeuger',region:'lower',types:['kraft','hiit','ausdauer'],equip:['box'],equipAny:['box','wbench'],base:{kraft:10,ausdauer:14},even:true,secPerRep:2.6,props:[HIBOX],
     cues:['Einen Fuß komplett auf die Box stellen.','Über das obere Bein hochdrücken und das andere Knie kraftvoll nach vorn oben ziehen.','Kontrolliert absteigen. Pro Bein die Hälfte.'],
     kf:[{hip:[102,106],t:180,h:[[118,94],[90,112]],f:[[132,116],[100,172]],d:.9,hold:.15},{hip:[136,50],t:180,h:[[122,64],[150,40]],f:[[138,116],[154,82]],d:.8,hold:.3}]}),
   boxpistoloff:GS({name:'Single-Leg Squat von der Box',muscles:'Oberschenkel · Po · Balance',region:'lower',types:['kraft','ausdauer'],equip:['box'],base:{kraft:6,ausdauer:10},even:true,secPerRep:3.2,props:[{t:'box',x1:40,x2:110,y:140}],
     cues:['Auf einem Bein an der Kante der Box stehen, das freie Bein hängt vorn über die Kante.','Langsam auf dem Standbein in die Hocke, Hüfte nach hinten, Arme nach vorn. Das freie Bein sinkt gestreckt unter die Boxkante.','Über die Ferse wieder hochdrücken. Pro Bein die Hälfte.'],
     easier:'Leichter: weniger tief oder an einer Wand festhalten.',
     kf:[{hip:[104,68],t:180,h:[154,38],f:[[104,140],[120,138]],d:1,hold:.15},{hip:[78,110],t:140,h:[156,78],f:[[104,140],[146,160]],d:1.2,hold:.25}]}),
-  boxpistolto:GS({name:'Single-Leg Squat auf die Box',muscles:'Oberschenkel · Po · Balance',region:'lower',types:['kraft','ausdauer'],equip:['box'],base:{kraft:6,ausdauer:10},even:true,secPerRep:3.2,props:[{t:'box',x1:38,x2:84,y:136}],
+  boxpistolto:GS({name:'Single-Leg Squat auf die Box',muscles:'Oberschenkel · Po · Balance',region:'lower',types:['kraft','ausdauer'],equip:['box'],equipAny:['box','wbench'],base:{kraft:6,ausdauer:10},even:true,secPerRep:3.2,props:[{t:'box',x1:38,x2:84,y:136}],
     cues:['Mit dem Rücken vor der Box auf einem Bein stehen, Arme nach vorn.','Langsam auf dem Standbein absenken, bis der Po die Box berührt. Das freie Bein bleibt gestreckt vorn.','Ohne abzusitzen über die Ferse hochdrücken. Pro Bein die Hälfte.'],
     easier:'Leichter: höhere Box oder kurz absitzen.',
     kf:[{hip:[104,100],t:180,h:[154,70],f:[[106,172],[124,170]],d:1,hold:.15},{hip:[80,128],t:150,h:[158,94],f:[[110,172],[168,134]],d:1.2,hold:.25}]}),
@@ -1934,14 +1945,14 @@ Object.assign(EX,{
     cues:['Vor dem Step stehen.','Rechts hoch, links hoch, rechts runter, links runter, zügig im Rhythmus.','Den ganzen Fuß aufsetzen, Arme schwingen mit.'],
     kf:[{hip:[106,100],t:180,h:[[118,96],[96,104]],f:[[110,172],[104,172]],d:.3},{hip:[118,90],t:180,h:[[100,100],[122,94]],f:[[134,146],[104,172]],d:.3},
         {hip:[132,76],t:180,h:[[146,72],[122,82]],f:[[136,146],[130,146]],d:.3},{hip:[118,90],t:180,h:[[100,100],[122,94]],f:[[110,172],[130,146]],d:.3}]}),
-  steplateral:{name:'Lateral Step-up',muscles:'Oberschenkel · Po · Hüfte',region:'lower',types:['kraft','ausdauer'],equip:['step'],base:{kraft:12,ausdauer:16},even:true,
+  steplateral:{name:'Lateral Step-up',muscles:'Oberschenkel · Po · Hüfte',region:'lower',types:['kraft','ausdauer'],equip:['step'],equipAny:['step','wbench'],base:{kraft:12,ausdauer:16},even:true,
     view:'front',arms:[1,-1],legs:[1,-1],secPerRep:2.4,props:[{t:'box',x1:118,x2:176,y:148}],
     cues:['Seitlich neben dem Step stehen, der nahe Fuß steht oben.','Über das obere Bein hochdrücken, das andere Bein kommt locker mit.','Langsam wieder absenken. Pro Seite die Hälfte.'],
     kf:[{hip:[110,104],t:180,h:[[96,104],[124,104]],f:[[96,172],[134,146]],d:.9,hold:.15},{hip:[134,78],t:180,h:[[120,78],[148,78]],f:[[122,140],[140,146]],d:.9,hold:.25}]},
-  stepinclinepush:GS({name:'Incline Push-up',muscles:'Brust · Trizeps · Schultern',region:'upper',types:['kraft','hiit','ausdauer'],equip:['step'],equipAny:['step','box'],base:{kraft:10,ausdauer:16},secPerRep:2.4,props:[{t:'box',x1:128,x2:176,y:148}],
+  stepinclinepush:GS({name:'Incline Push-up',muscles:'Brust · Trizeps · Schultern',region:'upper',types:['kraft','hiit','ausdauer'],equip:['step'],equipAny:['step','box','wbench'],base:{kraft:10,ausdauer:16},secPerRep:2.4,props:[{t:'box',x1:128,x2:176,y:148}],
     cues:['Hände etwas breiter als schulterbreit auf dem Step.','Körper als gerade Linie, Brust Richtung Kante senken.','Kraftvoll hochdrücken. Leichter als am Boden.'],
     kf:[{hip:[99,131],t:125,h:[148,146],f:[40,172],d:.9,hold:.2},{hip:[104,140],t:108,h:[148,146],f:[40,172],d:.9,hold:.12}]}),
-  stepdecline:GS({name:'Step Decline Push-up',muscles:'Obere Brust · Schultern',region:'upper',types:['kraft','ausdauer'],equip:['step'],equipAny:['step','box'],base:{kraft:8,ausdauer:12},secPerRep:2.6,props:[{t:'box',x1:12,x2:52,y:148}],
+  stepdecline:GS({name:'Step Decline Push-up',muscles:'Obere Brust · Schultern',region:'upper',types:['kraft','ausdauer'],equip:['step'],equipAny:['step','box','wbench'],base:{kraft:8,ausdauer:12},secPerRep:2.6,props:[{t:'box',x1:12,x2:52,y:148}],
     cues:['Füße auf dem Step, Hände am Boden unter den Schultern.','Körper bleibt gerade, Brust zum Boden senken.','Kraftvoll hochdrücken.'],
     kf:[{hip:[102,134],t:104,h:[150,172],f:[30,146],d:.9,hold:.2},{hip:[103,150],t:90,h:[150,172],f:[30,146],d:.9,hold:.12}]}),
   stepcalf:GS({name:'Step Calf Raise',muscles:'Waden',region:'lower',types:['kraft','ausdauer'],equip:['step'],equipAny:['step','box'],base:{kraft:15,ausdauer:20},secPerRep:2,props:[{t:'box',x1:96,x2:150,y:148},{t:'toe',at:'foot1',far:true},{t:'toe',at:'foot0'}],
@@ -2134,7 +2145,7 @@ Object.assign(EX,{
     easier:'Leichter: ohne Frontheben oder hinterer Fuß am Boden.',
     kf:[{hip:[110,92],t:180,h:[160,58],f:[[130,157],[60,127]],d:1,hold:.2},{hip:[110,92],t:180,h:[116,124],f:[[130,157],[60,127]],d:.6},
         {hip:[100,122],t:176,h:[106,152],f:[[130,157],[60,127]],d:.9,hold:.2},{hip:[110,92],t:180,h:[116,124],f:[[130,157],[60,127]],d:.9}]},
-  bosuballpress:{name:'Standwaage mit Ball auf dem BOSU',muscles:'Balance · Po · hintere Oberschenkel · Schultern',region:'full',types:['kraft','ausdauer'],equip:['ball'],equipAny:['ball','kettlebell','dumbbell'],needs:['bosu'],base:{kraft:8,ausdauer:12},even:true,
+  bosuballpress:{name:'Standwaage mit Ball auf dem BOSU',muscles:'Balance · Po · hintere Oberschenkel · Schultern',region:'full',types:['kraft','ausdauer'],equip:['ball'],equipAny:['ball','slamball','kettlebell','dumbbell'],needs:['bosu'],base:{kraft:8,ausdauer:12},even:true,
     view:'side',arms:[1,1],legs:[-1,-1],secPerRep:3.4,props:[DOME(110),{t:'ball',at:'hand0',r:14,dx:-2,dy:-12,under:true}],
     cues:['Auf einem Bein mittig auf der Kuppel, Ball mit beiden Händen.','Standwaage: Oberkörper nach vorn neigen, Ball Richtung Boden, freies Bein gestreckt nach hinten.','Aufrichten, Ball über den Kopf strecken und das freie Knie nach vorn auf Hüfthöhe ziehen. Pro Bein die Hälfte.'],
     easier:'Leichter: freier Fuß tippt auf die Kuppel, oder leichterer Ball.',
@@ -2543,7 +2554,7 @@ function phaseSteps(w){
   const act=opts.length?opts[Math.floor(r()*opts.length)]:['squat','bridge','birddog','deadbug'].find(k=>free(k)&&!warmMob.includes(k))||'squat';
   const acts=[act]; if(wl){const o2=opts.filter(k=>k!==act); if(o2.length)acts.push(o2[Math.floor(r()*o2.length)]);}
   /* ramp-up: light sets of the first strength exercise (normal 1, lang 2) */
-  const first=(w.items||[]).map(i=>i.ex).find(k=>EX[k]&&EX[k].region!=='mobility'&&!EX[k].timed&&(EX[k].equip||[]).some(e=>['dumbbell','kettlebell','barbell','sandbag','ball'].includes(e)));
+  const first=(w.items||[]).map(i=>i.ex).find(k=>EX[k]&&EX[k].region!=='mobility'&&!EX[k].timed&&(EX[k].equip||[]).some(e=>['dumbbell','kettlebell','barbell','sandbag','ball','slamball'].includes(e)));
   const ramp=w.type==='kraft'&&first?Array.from({length:wl},()=>({ex:first,sec:40,note:'Leichter Anlaufsatz'})):[];
   const cool=pickMobility(['quadstretch','forwardfold','childpose','hipflexor','shoulderstretch','hamstringlie','pigeon','figure4','seatedcalf','downdog','sidequad','supinetwist','foldedbutterfly','hurdler','seatedtwist','butterfly','kneestochest','happybaby','legsupwall','banana','legtoside','sphinx','openbook','threadneedle','seatedsidebend','neckstretch','straddlefold','shoelace','crossfold'].filter(free),need,[3,4,6][cl],seed+1);
   /* "Mit Ausrollen": two foam roller moves for the most worked muscles replace one stretch */
@@ -2555,9 +2566,9 @@ function phaseSteps(w){
 }
 const LEVELS={leicht:{f:.6,label:'Leicht',hiit:[30,10]},standard:{f:1,label:'Standard',hiit:[40,10]},hart:{f:1.4,label:'Hart',hiit:[45,10]}};
 const EQUIP=[{id:'none',label:'Bodyweight'},{id:'trx',label:'TRX'},{id:'band-short',label:'Band kurz'},{id:'band-long',label:'Band lang'},{id:'bar',label:'Klimmzugstange'},{id:'dumbbell',label:'Kurzhantel'},{id:'kettlebell',label:'Kettlebell'},
-  {id:'barbell',label:'Langhantel'},{id:'sandbag',label:'Sandbag'},{id:'ball',label:'Ball'},{id:'box',label:'Plyo-Box'},{id:'step',label:'Step'},{id:'bosu',label:'BOSU'},{id:'pad',label:'Balancekissen'},{id:'gymball',label:'Gymnastikball'},{id:'roller',label:'Faszienrolle'},{id:'slider',label:'Slider'}];
+  {id:'barbell',label:'Langhantel'},{id:'sandbag',label:'Sandbag'},{id:'ball',label:'Medizinball'},{id:'slamball',label:'Slam Ball'},{id:'box',label:'Plyo-Box'},{id:'step',label:'Step'},{id:'wbench',label:'Hantelbank'},{id:'bosu',label:'BOSU'},{id:'pad',label:'Balancekissen'},{id:'gymball',label:'Gymnastikball'},{id:'roller',label:'Faszienrolle'},{id:'slider',label:'Slider'}];
 /* Equipment grouped for the place editor */
-const EQ_GROUPS=[['Gewichte',['dumbbell','kettlebell','barbell','sandbag','ball']],['Bänder und Schlingen',['band-short','band-long','trx']],['Stange und Erhöhung',['bar','box','step']],['Balance und Boden',['bosu','pad','gymball','roller','slider']]];
+const EQ_GROUPS=[['Gewichte',['dumbbell','kettlebell','barbell','sandbag','ball','slamball']],['Bänder und Schlingen',['band-short','band-long','trx']],['Stange und Erhöhung',['bar','box','step','wbench']],['Balance und Boden',['bosu','pad','gymball','roller','slider']]];
 /* Equipment icons: line style like the figures, the defining part filled lilac (viewBox 0 0 40 40) */
 const EQ_ICON={
   none:'<circle class="a" cx="20" cy="8" r="4.5"/><path class="i" d="M20 13v12M11 17l9 4 9-4M14 35l6-10 6 10"/>',
@@ -2566,6 +2577,8 @@ const EQ_ICON={
   barbell:'<path class="i" d="M2 20h36"/><rect class="a" x="6" y="9" width="5" height="22" rx="2"/><rect class="a" x="29" y="9" width="5" height="22" rx="2"/>',
   sandbag:'<path class="i" d="M13 15v-4h4v4M23 15v-4h4v4"/><rect class="a" x="5" y="15" width="30" height="15" rx="7"/>',
   ball:'<circle class="a" cx="20" cy="20" r="14"/><path class="w" d="M6.5 17c9 3 18 3 27 0M20 6c-4 9-4 19 0 28"/>',
+  slamball:'<circle class="a" cx="20" cy="21" r="13"/><path class="w" d="M9 16h22M8 22h24M10 28h20"/>',
+  wbench:'<rect class="a" x="4" y="14" width="32" height="6" rx="3"/><path class="i" d="M11 20l-3 13M29 20l3 13M20 20v6"/>',
   /* short band: small wide ring · long band: tall narrow loop (loop band or Theraband, no handles) */
   'band-short':'<ellipse class="s" cx="20" cy="20" rx="9" ry="6"/>',
   'band-long':'<ellipse class="s" cx="20" cy="20" rx="7" ry="16"/>',
@@ -2578,17 +2591,21 @@ const EQ_ICON={
   gymball:'<circle class="a" cx="20" cy="19" r="14"/><path class="w" d="M12 12c3-3 7-4 10-3.5"/><path class="i" d="M8 35h24"/>',
   roller:'<rect class="a" x="6" y="15" width="28" height="12" rx="6"/><ellipse class="i" cx="30" cy="21" rx="3" ry="6"/>',
   slider:'<ellipse class="a" cx="12" cy="25" rx="8" ry="3.5"/><ellipse class="a" cx="28" cy="25" rx="8" ry="3.5"/><path class="i" d="M4 32h32"/><path class="i" d="M9 15l6 4M25 15l6 4" opacity=".55"/>'};
-/* Tile order: home gear first, studio gear last */
-const EQ_ORDER=['none','band-short','band-long','slider','kettlebell','trx','bar','roller','dumbbell','bosu','pad','gymball','step','ball','box','sandbag','barbell'];
-/* Exercise library filter: one balance symbol (BOSU shows everything for BOSU and balance pad) */
-const LIB_ORDER=EQ_ORDER.filter(x=>x!=='pad');
-/* Generator grid: devices only, 4 x 4; bodyweight is a switch below */
-const GEN_ORDER=['band-short','band-long','slider','trx','kettlebell','dumbbell','sandbag','ball','barbell','bar','box','step','bosu','pad','gymball','roller'];
+/* Display order of all devices */
+const EQ_ORDER=['none','band-short','band-long','trx','slider','bar','gymball','roller','dumbbell','kettlebell','sandbag','barbell','slamball','ball','bosu','pad','step','wbench','box'];
+/* Device groups: one tile that opens a choice (several may be ticked) */
+const EQ_GRP={balls:{label:'Bälle',icon:'ball',items:['slamball','ball']},bal:{label:'Balance',icon:'bosu',items:['bosu','pad']},raise:{label:'Step / Bank',icon:'step',items:['step','wbench']}};
+const grpItems=id=>id[0]==='@'?EQ_GRP[id.slice(1)].items:[id];
+const eqName=id=>id[0]==='@'?EQ_GRP[id.slice(1)].label:EQ_LABEL[id];
+/* Generator grid, 4 x 4, one kind per row: body and pull · small helpers · weights · fine-tuned groups (plus the box next to step / bench) */
+const GEN_ORDER=['none','band-short','band-long','trx','slider','bar','gymball','roller','dumbbell','kettlebell','sandbag','barbell','@balls','@bal','@raise','box'];
+/* Exercise library filter: same tiles, 2 x 8 */
+const LIB_ORDER=GEN_ORDER;
 const hasDevice=eq=>eq.some(x=>x!=='none');
 /* Readable equipment for an exercise: several devices joined ("BOSU oder Balancekissen") */
 const eqText=e=>(e.equipAny?e.equipAny.map(x=>EQ_LABEL[x]).join(' oder '):EQ_LABEL[sourceOf(e)])+(e.needs||[]).map(x=>' + '+EQ_LABEL[x]).join('');
-const EQ_SHORT={none:'Bodyweight',dumbbell:'Kurzhantel',kettlebell:'Kettlebell',barbell:'Langhantel',sandbag:'Sandbag',ball:'Ball','band-short':'Band kurz','band-long':'Band lang',trx:'TRX',bar:'Klimmzug',box:'Plyo-Box',step:'Step',bosu:'BOSU',pad:'Balancekissen',gymball:'Gym-Ball',roller:'Rolle',slider:'Slider'};
-/* An exercise may work with several devices (equipAny); a box also covers every step exercise */
+const EQ_SHORT={none:'Bodyweight',dumbbell:'Kurzhantel',kettlebell:'Kettlebell',barbell:'Langhantel',sandbag:'Sandbag',ball:'Medizinball',slamball:'Slam Ball',wbench:'Bank','band-short':'Band kurz','band-long':'Band lang',trx:'TRX',bar:'Klimmzug',box:'Plyo-Box',step:'Step',bosu:'BOSU',pad:'Balancekissen',gymball:'Gym-Ball',roller:'Rolle',slider:'Slider'};
+/* An exercise may work with several devices (equipAny) */
 const usesOf=e=>e.equipAny||e.equip;
 const canDo=(e,sel)=>(!e.equip.length?sel.includes('none'):usesOf(e).some(x=>sel.includes(x)))&&(e.needs||[]).every(x=>sel.includes(x));
 const srcIn=(e,sel)=>!e.equip.length?'none':(usesOf(e).find(x=>sel.includes(x))||e.equip[0]);
@@ -2639,6 +2656,8 @@ DB.equip=DB.equip.filter(id=>EQ_LABEL[id]); if(!DB.equip.length) DB.equip=['none
 /* Equipment is chosen directly before each workout. One-time: the foam roller joins the home set */
 function ensurePlaces(){DB.seeds=Array.isArray(DB.seeds)?DB.seeds:[];
   if(!DB.seeds.includes('eq-roller')){DB.seeds.push('eq-roller');if(!DB.equip.includes('roller'))DB.equip.push('roller');}
+  /* One-time: "Ball" became Medizinball plus Slam Ball; whoever had a ball keeps everything */
+  if(!DB.seeds.includes('eq-slamball')){DB.seeds.push('eq-slamball');if(DB.equip.includes('ball')&&!DB.equip.includes('slamball'))DB.equip.push('slamball');}
   DB.equip=EQUIP.map(e=>e.id).filter(id=>DB.equip.includes(id)); if(!DB.equip.length) DB.equip=['none'];}
 ensurePlaces();
 const placeEq=()=>DB.equip;
@@ -3125,7 +3144,7 @@ function renderHeute(){
   bindCommon();
 }
 /* Gear to lay out before starting: equipment plus helpers drawn in the animations (wall, bench) */
-const GEAR_ORDER=['trx','band-short','band-long','bar','dumbbell','kettlebell','barbell','sandbag','ball','box','step','bosu','pad','gymball','roller','slider','bench','wall','strap'];
+const GEAR_ORDER=['trx','band-short','band-long','bar','dumbbell','kettlebell','barbell','sandbag','slamball','ball','box','step','wbench','bosu','pad','gymball','roller','slider','bench','wall','strap'];
 const GEAR_LABEL={...EQ_LABEL,bench:'Stuhl oder Bank',wall:'Wand',strap:'Gurt oder Handtuch'};
 function gearOf(w){
   const keys=[...workoutKeys(w)];
@@ -3230,16 +3249,28 @@ function varyBlock(w){const cur=[5,4,3,2,1].includes(DB.gen.vary)?DB.gen.vary:3,
     <p class="note">${sum}. Gilt auch für das Workout des Tages.</p></div>`;}
 function placeBlock(){if(!hasDevice(DB.equip)&&!DB.equip.includes('none'))DB.equip=['none'];const eq=DB.equip, order=GEN_ORDER, dev=eq.filter(x=>x!=='none'&&x!=='roller'), devAny=hasDevice(eq);
   return `<div class="field"><div class="eyebrow">Equipment</div>
-    <div class="eq-tiles" role="group" aria-label="Equipment">${order.map(id=>`<button class="eq-tile" data-eq="${id}" aria-pressed="${eq.includes(id)}" aria-label="${EQ_LABEL[id]}"><svg viewBox="0 0 40 40" aria-hidden="true">${EQ_ICON[id]}</svg><span>${EQ_SHORT[id]}</span></button>`).join('')}</div>
-    <button class="toggle-row bw-row" data-bw="1" role="switch" aria-checked="${eq.includes('none')}" ${devAny?'':'aria-disabled="true"'}><svg class="tr-pic" viewBox="0 0 40 40" aria-hidden="true">${EQ_ICON.none}</svg><span class="tr-txt"><b>Bodyweight-Übungen dazu</b><small>${devAny?(eq.includes('none')?'Auch Übungen ohne Geräte':'Aus: nur Übungen mit deinen Geräten'):'Ohne Geräte nur Bodyweight'}</small></span><span class="sw" aria-hidden="true"></span></button>
+    <div class="eq-tiles" role="group" aria-label="Equipment">${order.map(id=>{if(id[0]!=='@')return `<button class="eq-tile" data-eq="${id}" aria-pressed="${eq.includes(id)}" aria-label="${EQ_LABEL[id]}"><svg viewBox="0 0 40 40" aria-hidden="true">${EQ_ICON[id]}</svg><span>${EQ_SHORT[id]}</span></button>`;
+      const g=EQ_GRP[id.slice(1)], on=g.items.filter(x=>eq.includes(x)), sub=!on.length?'wählen':on.length===g.items.length?'Beide':EQ_SHORT[on[0]];
+      return `<button class="eq-tile grp" data-grp="${id.slice(1)}" aria-pressed="${on.length>0}" aria-expanded="${openGrp===id.slice(1)}" aria-label="${g.label}: ${on.length?on.map(x=>EQ_LABEL[x]).join(' und '):'nichts gewählt'}"><svg viewBox="0 0 40 40" aria-hidden="true">${EQ_ICON[g.icon]}</svg><span>${g.label}</span><small class="grp-sub">${sub}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></small></button>`;}).join('')}</div>
+    ${openGrp?grpSheet(openGrp,eq):''}
     ${dev.length>1?`<label class="emph-row"><span>Schwerpunkt</span><select id="emph-sel">${[['mix','Ausgewogen'],...eq.filter(id=>id!=='roller').map(id=>[id,EQ_LABEL[id]])].map(([k,l])=>`<option value="${k}" ${DB.emph===k?'selected':''}>${l}</option>`).join('')}</select></label>`:''}
     ${BAND_KINDS.filter(([id])=>eq.includes(id)).map(([id,l])=>{const own=ownBands(id);return `<button class="bands-line" data-bandset="${id}">${own.length?`<span>${l}:</span>${own.map(c=>`<i style="background:${BAND_HEX[c]}" title="${c}"></i>`).join('')}<span class="bl-names">${own.join(' · ')}</span>`:`<span>${l} festlegen</span><span class="bl-names">Welche hast du, von leicht nach schwer?</span>`}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;}).join('')}
-    <p class="note">Nur was aktiv ist, kommt vor. Eine Plyo-Box deckt auch alle Step-Übungen ab, ein BOSU auch alle fürs Balancekissen. Gibt es für deine Auswahl zu wenige Übungen, ergänzt der Generator Bodyweight.</p></div>`;}
+    <p class="note">Nur was aktiv ist, kommt vor. Reicht es nicht, ergänzt der Generator Bodyweight.</p></div>`;}
+/* Choice sheet below the grid for a device group (several may be ticked) */
+let openGrp=null;
+const GRP_NOTE={slamball:'Weich, springt nicht. Für Slams und Würfe auf den Boden',ball:'Hart, springt zurück. Für Wandpässe und Würfe',bosu:'Halbkugel, auch umgedreht nutzbar',pad:'Flaches, weiches Kissen',step:'Etwa 10 bis 30 cm hoch',wbench:'Etwa 45 cm hoch, schmal und stabil'};
+function grpSheet(k,eq){const g=EQ_GRP[k];
+  return `<div class="grp-sheet" role="group" aria-label="${g.label}"><div class="gs-head"><b>${g.label}</b><span>Was hast du? Mehrfachauswahl möglich.</span></div>
+    ${g.items.map(x=>`<button class="gs-opt" data-eq="${x}" role="checkbox" aria-checked="${eq.includes(x)}"><svg class="gs-ic" viewBox="0 0 40 40" aria-hidden="true">${EQ_ICON[x]}</svg><span class="gs-txt"><b>${EQ_LABEL[x]}</b><small>${GRP_NOTE[x]||''}</small></span><span class="gs-ck" aria-hidden="true"></span></button>`).join('')}
+    <button class="gs-done" data-grpdone="1">Fertig</button></div>`;}
 function bindPlace(){
   view.querySelectorAll('[data-eq]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.eq;
     if(DB.equip.includes(id)) DB.equip=DB.equip.filter(x=>x!==id); else DB.equip=EQUIP.map(e=>e.id).filter(x=>x===id||DB.equip.includes(x));
     if(!hasDevice(DB.equip)) DB.equip=['none'];
-    if(!DB.equip.includes(DB.emph)) DB.emph='mix'; save(); renderBauen();}));
+    if(!DB.equip.includes(DB.emph)) DB.emph='mix'; save(); renderBauen(); const n=view.querySelector(`[data-eq="${id}"]`); if(n)n.focus();}));
+  view.querySelectorAll('[data-grp]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.grp;openGrp=openGrp===k?null:k;renderBauen();
+    const n=view.querySelector(openGrp?'.grp-sheet .gs-opt':`[data-grp="${k}"]`);if(n){n.focus();if(openGrp)view.querySelector('.grp-sheet').scrollIntoView({block:'nearest',behavior:'smooth'});}}));
+  view.querySelectorAll('[data-grpdone]').forEach(b=>b.addEventListener('click',()=>{const k=openGrp;openGrp=null;renderBauen();const n=view.querySelector(`[data-grp="${k}"]`);if(n)n.focus();}));
   view.querySelectorAll('[data-bw]').forEach(b=>b.addEventListener('click',()=>{if(!hasDevice(DB.equip))return;
     DB.equip=DB.equip.includes('none')?DB.equip.filter(x=>x!=='none'):EQUIP.map(e=>e.id).filter(x=>x==='none'||DB.equip.includes(x));
     if(!DB.equip.includes(DB.emph)) DB.emph='mix'; save(); renderBauen(); const n=view.querySelector('[data-bw]'); if(n)n.focus();}));
@@ -3493,7 +3524,7 @@ function libKeys(){
   Object.keys(EX).forEach(k=>{const e=EX[k];
     if(libFilter==='warmup'||libFilter==='stretch'){if(e.region!=='mobility'||!e.types.includes(libFilter==='warmup'?'warmup':'cooldown')) return;}
     else if(libFilter!=='all'&&e.region!==libFilter) return;
-    if(libEquip!=='all'&&!(libEquip==='none'?!e.equip.length:usesOf(e).includes(libEquip))) return;
+    if(libEquip!=='all'&&!(libEquip==='none'?!e.equip.length:[...usesOf(e),...(e.needs||[])].some(x=>grpItems(libEquip).includes(x)))) return;
     if(!terms.length){scored.push([k,0]);return;}
     const name=normQ(e.name), alias=normQ((DE_ALIAS[k]||'')+(e.equip.length?'':' körpergewicht ohne equipment ohne geräte')), rest=normQ([e.muscles,EQ_LABEL[sourceOf(e)],REGION_LABEL[e.region],e.types.map(t=>TYPE_LABEL[t]).join(' ')].join(' '));
     let score=0;
@@ -3523,8 +3554,8 @@ function renderUebungen(){
       <input type="search" id="lib-q" placeholder="Suchen: Name, Muskel oder Gerät" autocomplete="off" value="${esc(libQuery)}">
       <button class="btn ghost small" id="lib-clear" ${libQuery?'':'hidden'}>Löschen</button></div>
     <div class="chips" role="group" aria-label="Körperbereich">${[['all','Alle Bereiche'],...Object.entries(REGION_LABEL).filter(([k])=>k!=='mobility'),['warmup','Aufwärmen'],['stretch','Dehnen']].map(([k,l])=>`<button class="chip" data-filter="${k}" aria-pressed="${k===libFilter}">${l}</button>`).join('')}</div>
-    <div class="eq-mini" role="group" aria-label="Equipment-Filter">${LIB_ORDER.map(id=>`<button class="eq-tile mini" data-efilter="${id}" aria-pressed="${id===libEquip}" aria-label="${id==='bosu'?'Balance':EQ_LABEL[id]}" title="${id==='bosu'?'Balance':EQ_LABEL[id]}"><svg viewBox="0 0 40 40" aria-hidden="true">${EQ_ICON[id]}</svg></button>`).join('')}</div>
-    <p class="note eq-filter-note">${libEquip==='all'?'Tippe ein Symbol, um nach Equipment zu filtern.':`Filter: <b>${libEquip==='bosu'?'Balance':EQ_LABEL[libEquip]}</b> · nochmal tippen zum Zurücksetzen`}</p>
+    <div class="eq-mini" role="group" aria-label="Equipment-Filter">${LIB_ORDER.map(id=>`<button class="eq-tile mini" data-efilter="${id}" aria-pressed="${id===libEquip}" aria-label="${eqName(id)}" title="${eqName(id)}"><svg viewBox="0 0 40 40" aria-hidden="true">${EQ_ICON[id[0]==='@'?EQ_GRP[id.slice(1)].icon:id]}</svg></button>`).join('')}</div>
+    <p class="note eq-filter-note">${libEquip==='all'?'Tippe ein Symbol, um nach Equipment zu filtern.':`Filter: <b>${eqName(libEquip)}</b> · nochmal tippen zum Zurücksetzen`}</p>
     <p class="lib-count" id="lib-count" aria-live="polite"></p>
     <div id="lib-grid"></div>
     ${DB.missing.length?`<section class="result" aria-labelledby="miss-h" style="margin-top:12px">
@@ -4146,7 +4177,7 @@ $('p-ban').addEventListener('click',()=>{const k=banTarget;if(!k||!EX[k])return;
   else toast(`<span><b>${esc(EX[k].name)}</b> ist wieder dabei</span>`);});
 /* which exercise the weight badge belongs to: the current one, or in a pause the next one */
 /* equipment whose weight you enter in kg: in the sheet, in the player and after the workout */
-const KG_EQ=['dumbbell','kettlebell','barbell','sandbag','ball'];
+const KG_EQ=['dumbbell','kettlebell','barbell','sandbag','ball','slamball'];
 function loadKind(k){if(!EX[k])return null;const src=sourceOf(EX[k]);return isBandEx(k)?'band':KG_EQ.includes(src)?'kg':null;}
 function loadTarget(){if(!P)return null;const s=P.steps[P.i];
   if(s.type==='work'||s.type==='flow')return s.ex;
@@ -4511,5 +4542,5 @@ pairInit();
 route();
 syncInit();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612221900').catch(()=>{}));</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612222000').catch(()=>{}));</script>
 </html>

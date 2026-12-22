@@ -230,7 +230,7 @@ const TOOLS = [
       focus: { type: 'string', enum: ['upper', 'lower', 'full', 'core'] },
       type: { type: 'string', enum: ['kraft', 'hiit', 'ausdauer', 'stretch'] },
       minutes: { type: 'number', minimum: 5, maximum: 60, description: 'Hauptteil, HIIT höchstens 45' },
-      equipment: { type: 'array', items: { type: 'string', enum: ['none', 'trx', 'band-short', 'band-long', 'bar', 'dumbbell', 'kettlebell', 'barbell', 'sandbag', 'ball', 'box', 'step', 'bosu', 'pad', 'gymball', 'roller', 'slider'] }, description: 'Nur für Aufträge; sonst nimmt die App Alex’ Geräte' },
+      equipment: { type: 'array', items: { type: 'string', enum: ['none', 'trx', 'band-short', 'band-long', 'bar', 'dumbbell', 'kettlebell', 'barbell', 'sandbag', 'ball', 'slamball', 'box', 'step', 'wbench', 'bosu', 'pad', 'gymball', 'roller', 'slider']  }, description: 'Nur für Aufträge; sonst nimmt die App Alex’ Geräte' },
       exercises: { type: 'array', description: 'Für ein fertiges Workout', items: { type: 'object', required: ['exercise'], properties: {
         exercise: { type: 'string', description: 'Schlüssel oder Name' }, sets: { type: 'integer', minimum: 1, maximum: 10 }, reps: { type: 'integer' }, seconds: { type: 'integer' },
         weight: { type: ['number', 'string'], description: 'kg oder Bandfarbe' }, rest: { type: 'integer', description: 'Pause in s nach jedem Satz' }, per_side: { type: 'boolean' }, tip: { type: 'string' } } } },
