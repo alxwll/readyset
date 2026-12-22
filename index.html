@@ -4293,9 +4293,9 @@ function closePlayer(){if(P){clearInterval(P.timer);P=null;}releaseWake();$('pla
 $('p-main').addEventListener('click',()=>{if(P&&!P.paused)next('manual');});
 document.querySelectorAll('#d-rate [data-rate]').forEach(b=>b.addEventListener('click',()=>rate(b.dataset.rate)));
 let quitArmed=false, quitTimer=null;
-/* Top bar: running = [Pause] clock [Nächste]; paused = [Abbrechen] clock [Weiter] */
+/* Top bar: running = [Pause] clock [Nächste]; paused = [Abbrechen] clock [Weiter]. Abbrechen opens the end sheet (or drops short tries with an undo toast) */
 function updateTopButtons(){if(!P)return;
-  $('p-quit').textContent=P.paused?(quitArmed?'Wirklich?':'Abbrechen'):'Pause';
+  $('p-quit').textContent=P.paused?'Abbrechen':'Pause';
   $('p-pause').textContent=P.paused?'Weiter':'Nächste';}
 function togglePause(){if(!P)return;
   if(P.paused){const d=performance.now()-P.pauseAt;P.pausedTotal+=d;P.paused=false;live.forEach(f=>f.t0+=d);}
@@ -4307,8 +4307,7 @@ function skipStep(){if(!P)return;const s=P.steps[P.i];
   goTo(P.i+1);}
 $('p-quit').addEventListener('click',()=>{if(!P)return;
   if(!P.paused){guidePaused=false;togglePause();return;}
-  if(!quitArmed){quitArmed=true;updateTopButtons();clearTimeout(quitTimer);quitTimer=setTimeout(()=>{quitArmed=false;updateTopButtons();},3000);return;}
-  quitArmed=false;quitWorkout();});
+  quitWorkout();});
 $('p-pause').addEventListener('click',()=>{if(!P)return;
   if(P.paused){guidePaused=false;togglePause();} else skipStep();});
 $('p-guide').addEventListener('click',()=>{const ex=guideEx();if(!ex)return;if(P&&!P.paused){togglePause();guidePaused=true;}openSheet(ex);});
@@ -4322,5 +4321,5 @@ pairInit();
 route();
 syncInit();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612220630').catch(()=>{}));</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612220640').catch(()=>{}));</script>
 </html>
