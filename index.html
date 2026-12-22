@@ -118,6 +118,9 @@ button.day{background:none;border:0;padding:0;font-family:inherit;font-size:12px
 .field{display:flex;flex-direction:column;gap:8px}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface-2);border-radius:14px;padding:4px;gap:4px}
 .seg.four{grid-template-columns:repeat(4,1fr)}
+.bw-row{margin-top:10px}
+.bw-row[aria-disabled="true"]{opacity:.6;cursor:default}
+.toggle-row svg .a{fill:var(--lilac)}
 .ph-row{display:grid;grid-template-columns:92px 1fr;align-items:center;gap:10px;margin-top:8px}
 .ph-l{font-size:14px;font-weight:600;color:var(--ink)}
 @media (max-width:440px){.seg.four{grid-template-columns:repeat(2,1fr)}}
@@ -1945,25 +1948,25 @@ Object.assign(EX,{
     cues:['Auf dem Step stehen.','Mit einem Bein weit nach hinten auf den Boden steigen und tief absinken.','Über die vordere Ferse zurück auf den Step. Pro Bein die Hälfte.'],
     kf:[{hip:[118,76],t:180,h:[121,79],f:[[122,146],[116,146]],d:1,hold:.15},{hip:[104,114],t:178,h:[110,114],f:[[126,146],[62,172]],d:1,hold:.2}]}),
   /* Balance: BOSU or balance cushion (drawn as a neutral pad) */
-  bosusquat:GS({name:'Balance Squat',muscles:'Oberschenkel · Po · Balance',region:'lower',types:['kraft','hiit','ausdauer'],equip:['bosu'],base:{kraft:12,ausdauer:18},secPerRep:2.4,props:[{t:'pad',x:110}],
+  bosusquat:GS({name:'Balance Squat',muscles:'Oberschenkel · Po · Balance',region:'lower',types:['kraft','hiit','ausdauer'],equip:['bosu'],equipAny:['bosu','pad'],base:{kraft:12,ausdauer:18},secPerRep:2.4,props:[{t:'pad',x:110}],
     cues:['Mit beiden Füßen auf BOSU oder Balancekissen, etwa hüftbreit.','Langsam in die Hocke, Knie stabil über den Füßen.','Kontrolliert hochdrücken und das Gleichgewicht halten.'],
     kf:[{hip:[110,88],t:180,h:[112,90],f:[110,160],d:1,hold:.15},{hip:[90,120],t:148,h:[156,82],f:[110,160],d:1,hold:.25}]}),
-  bosupushup:GS({name:'Balance Push-up',muscles:'Brust · Trizeps · Core',region:'upper',types:['kraft','hiit','ausdauer'],equip:['bosu'],base:{kraft:8,ausdauer:12},secPerRep:2.6,props:[{t:'pad',x:150,w:26}],
+  bosupushup:GS({name:'Balance Push-up',muscles:'Brust · Trizeps · Core',region:'upper',types:['kraft','hiit','ausdauer'],equip:['bosu'],equipAny:['bosu','pad'],base:{kraft:8,ausdauer:12},secPerRep:2.6,props:[{t:'pad',x:150,w:26}],
     cues:['Beide Hände auf das Balancekissen oder auf den umgedrehten BOSU.','Körper als gerade Linie, Brust Richtung Polster senken.','Hochdrücken und die Wackelei mit dem Rumpf ausgleichen.'],
     kf:[{hip:[100,136],t:122,h:[150,160],f:[40,172],d:.9,hold:.2},{hip:[104,145],t:104,h:[150,160],f:[40,172],d:.9,hold:.12}]}),
-  bosulunge:GS({name:'Balance Lunge',muscles:'Oberschenkel · Po · Balance',region:'lower',types:['kraft','hiit','ausdauer'],equip:['bosu'],base:{kraft:10,ausdauer:14},even:true,secPerRep:2.6,props:[{t:'pad',x:140}],
+  bosulunge:GS({name:'Balance Lunge',muscles:'Oberschenkel · Po · Balance',region:'lower',types:['kraft','hiit','ausdauer'],equip:['bosu'],equipAny:['bosu','pad'],base:{kraft:10,ausdauer:14},even:true,secPerRep:2.6,props:[{t:'pad',x:140}],
     cues:['Vorderen Fuß mittig auf BOSU oder Kissen, hinteren Fuß weit hinten am Boden.','Gerade nach unten absinken, vorderes Knie stabil.','Hochdrücken. Pro Bein die Hälfte.'],
     kf:[{hip:[107,105],t:180,h:[112,107],f:[[140,160],[70,172]],d:1,hold:.15},{hip:[104,125],t:178,h:[110,125],f:[[140,160],[70,172]],d:1,hold:.2}]}),
-  bosuclimber:GS({name:'Balance Mountain Climber',muscles:'Core · Schultern · Kreislauf',region:'core',types:['hiit','ausdauer'],equip:['bosu'],base:{ausdauer:24},even:true,secPerRep:.7,props:[{t:'pad',x:150,w:26}],
+  bosuclimber:GS({name:'Balance Mountain Climber',muscles:'Core · Schultern · Kreislauf',region:'core',types:['hiit','ausdauer'],equip:['bosu'],equipAny:['bosu','pad'],base:{ausdauer:24},even:true,secPerRep:.7,props:[{t:'pad',x:150,w:26}],
     cues:['Hände auf Balancekissen oder umgedrehtem BOSU, hohe Plank.','Knie abwechselnd zügig zur Brust ziehen.','Polster ruhig halten, Hüfte tief.'],
     kf:[{hip:[100,136],t:122,h:[150,160],f:[[124,160],[40,172]],d:.32},{hip:[100,136],t:122,h:[150,160],f:[[40,172],[124,160]],d:.32}]}),
-  bosubalance:GS({name:'Balance Single-Leg Reach',muscles:'Balance · Po · Fußgelenk',region:'lower',types:['kraft','ausdauer'],equip:['bosu'],timed:true,base:{kraft:30},secPerRep:1,props:[{t:'pad',x:110}],
+  bosubalance:GS({name:'Balance Single-Leg Reach',muscles:'Balance · Po · Fußgelenk',region:'lower',types:['kraft','ausdauer'],equip:['bosu'],equipAny:['bosu','pad'],timed:true,base:{kraft:30},secPerRep:1,props:[{t:'pad',x:110}],
     cues:['Auf einem Bein mittig auf BOSU oder Kissen stehen.','Langsam nach vorn neigen, das freie Bein streckt sich nach hinten, eine Hand tippt Richtung Boden.','Kontrolliert aufrichten. Halbe Zeit pro Seite.'],
     kf:[{hip:[110,88],t:180,h:[113,92],f:[[110,160],[104,146]],d:1.4,hold:.3},{hip:[106,94],t:105,h:[150,136],f:[[110,160],[42,78]],d:1.4,hold:.6}]}),
-  bosubridge:GS({name:'Balance Glute Bridge',muscles:'Po · hintere Oberschenkel',region:'lower',types:['kraft','ausdauer'],equip:['bosu'],base:{kraft:12,ausdauer:18},secPerRep:2.2,props:[{t:'pad',x:142}],arms:[-1,-1],
+  bosubridge:GS({name:'Balance Glute Bridge',muscles:'Po · hintere Oberschenkel',region:'lower',types:['kraft','ausdauer'],equip:['bosu'],equipAny:['bosu','pad'],base:{kraft:12,ausdauer:18},secPerRep:2.2,props:[{t:'pad',x:142}],arms:[-1,-1],
     cues:['Rückenlage, Füße auf BOSU oder Balancekissen.','Hüfte hochdrücken, bis Schultern, Hüfte und Knie eine Linie bilden.','Oben Po anspannen, langsam absenken.'],
     kf:[{hip:[100,167],t:-92,h:[100,170],f:[140,160],d:.8,hold:.3},{hip:[96,139],t:-57,h:[100,170],f:[140,160],d:.8,hold:.6}]}),
-  bosuplank:GS({name:'Balance Plank',muscles:'Core · Schultern',region:'core',types:['kraft','hiit','ausdauer'],equip:['bosu'],timed:true,base:{kraft:40},secPerRep:1,grip:'unterarm',props:[{t:'pad',x:166}],
+  bosuplank:GS({name:'Balance Plank',muscles:'Core · Schultern',region:'core',types:['kraft','hiit','ausdauer'],equip:['bosu'],equipAny:['bosu','pad'],timed:true,base:{kraft:40},secPerRep:1,grip:'unterarm',props:[{t:'pad',x:166}],
     cues:['Unterarme auf BOSU oder Balancekissen, Füße hinten am Boden.','Körper als gerade Linie, Bauch und Po fest.','Ruhig atmen und die Wackelei ausgleichen.'],
     kf:[{hip:[108,150],t:108,h:[180,158],f:[40,172],d:1.6},{hip:[108,149],t:108,h:[180,158],f:[40,172],d:1.6}]}),
   /* Gym ball */
@@ -2474,9 +2477,9 @@ function phaseSteps(w){
 }
 const LEVELS={leicht:{f:.6,label:'Leicht',hiit:[30,10]},standard:{f:1,label:'Standard',hiit:[40,10]},hart:{f:1.4,label:'Hart',hiit:[45,10]}};
 const EQUIP=[{id:'none',label:'Bodyweight'},{id:'trx',label:'TRX'},{id:'band-short',label:'Band kurz'},{id:'band-long',label:'Band lang'},{id:'bar',label:'Klimmzugstange'},{id:'dumbbell',label:'Kurzhantel'},{id:'kettlebell',label:'Kettlebell'},
-  {id:'barbell',label:'Langhantel'},{id:'sandbag',label:'Sandbag'},{id:'ball',label:'Ball'},{id:'box',label:'Plyo-Box'},{id:'step',label:'Step'},{id:'bosu',label:'BOSU oder Balancekissen'},{id:'gymball',label:'Gymnastikball'},{id:'roller',label:'Faszienrolle'},{id:'slider',label:'Slider'}];
+  {id:'barbell',label:'Langhantel'},{id:'sandbag',label:'Sandbag'},{id:'ball',label:'Ball'},{id:'box',label:'Plyo-Box'},{id:'step',label:'Step'},{id:'bosu',label:'BOSU'},{id:'pad',label:'Balancekissen'},{id:'gymball',label:'Gymnastikball'},{id:'roller',label:'Faszienrolle'},{id:'slider',label:'Slider'}];
 /* Equipment grouped for the place editor */
-const EQ_GROUPS=[['Gewichte',['dumbbell','kettlebell','barbell','sandbag','ball']],['Bänder und Schlingen',['band-short','band-long','trx']],['Stange und Erhöhung',['bar','box','step']],['Balance und Boden',['bosu','gymball','roller','slider']]];
+const EQ_GROUPS=[['Gewichte',['dumbbell','kettlebell','barbell','sandbag','ball']],['Bänder und Schlingen',['band-short','band-long','trx']],['Stange und Erhöhung',['bar','box','step']],['Balance und Boden',['bosu','pad','gymball','roller','slider']]];
 /* Equipment icons: line style like the figures, the defining part filled lilac (viewBox 0 0 40 40) */
 const EQ_ICON={
   none:'<circle class="a" cx="20" cy="8" r="4.5"/><path class="i" d="M20 13v12M11 17l9 4 9-4M14 35l6-10 6 10"/>',
@@ -2493,12 +2496,20 @@ const EQ_ICON={
   box:'<path class="i" d="M8 14l6-6h18l-6 6M32 8v20l-6 6"/><rect class="a" x="8" y="14" width="18" height="20" rx="1.5"/>',
   step:'<rect class="a" x="5" y="20" width="30" height="7" rx="2"/><path class="i" d="M9 27v6M31 27v6"/>',
   bosu:'<path class="a" d="M5 31c0-9 6.5-15 15-15s15 6 15 15z"/><path class="i" d="M3 32.5h34"/>',
+  pad:'<path class="a" d="M6 25h28a3.5 3.5 0 0 1 0 7H6a3.5 3.5 0 0 1 0-7z"/><path class="i" d="M9 25c3-2.5 19-2.5 22 0"/>',
   gymball:'<circle class="a" cx="20" cy="19" r="14"/><path class="w" d="M12 12c3-3 7-4 10-3.5"/><path class="i" d="M8 35h24"/>',
   roller:'<rect class="a" x="6" y="15" width="28" height="12" rx="6"/><ellipse class="i" cx="30" cy="21" rx="3" ry="6"/>',
   slider:'<ellipse class="a" cx="12" cy="25" rx="8" ry="3.5"/><ellipse class="a" cx="28" cy="25" rx="8" ry="3.5"/><path class="i" d="M4 32h32"/><path class="i" d="M9 15l6 4M25 15l6 4" opacity=".55"/>'};
 /* Tile order: home gear first, studio gear last */
-const EQ_ORDER=['none','band-short','band-long','slider','kettlebell','trx','bar','roller','dumbbell','bosu','gymball','step','ball','box','sandbag','barbell'];
-const EQ_SHORT={none:'Bodyweight',dumbbell:'Kurzhantel',kettlebell:'Kettlebell',barbell:'Langhantel',sandbag:'Sandbag',ball:'Ball','band-short':'Band kurz','band-long':'Band lang',trx:'TRX',bar:'Klimmzug',box:'Plyo-Box',step:'Step',bosu:'Balance',gymball:'Gym-Ball',roller:'Rolle',slider:'Slider'};
+const EQ_ORDER=['none','band-short','band-long','slider','kettlebell','trx','bar','roller','dumbbell','bosu','pad','gymball','step','ball','box','sandbag','barbell'];
+/* Exercise library filter: one balance symbol (BOSU shows everything for BOSU and balance pad) */
+const LIB_ORDER=EQ_ORDER.filter(x=>x!=='pad');
+/* Generator grid: devices only, 4 x 4; bodyweight is a switch below */
+const GEN_ORDER=['band-short','band-long','slider','trx','kettlebell','dumbbell','sandbag','ball','barbell','bar','box','step','bosu','pad','gymball','roller'];
+const hasDevice=eq=>eq.some(x=>x!=='none');
+/* Readable equipment for an exercise: several devices joined ("BOSU oder Balancekissen") */
+const eqText=e=>e.equipAny?e.equipAny.map(x=>EQ_LABEL[x]).join(' oder '):EQ_LABEL[sourceOf(e)];
+const EQ_SHORT={none:'Bodyweight',dumbbell:'Kurzhantel',kettlebell:'Kettlebell',barbell:'Langhantel',sandbag:'Sandbag',ball:'Ball','band-short':'Band kurz','band-long':'Band lang',trx:'TRX',bar:'Klimmzug',box:'Plyo-Box',step:'Step',bosu:'BOSU',pad:'Balancekissen',gymball:'Gym-Ball',roller:'Rolle',slider:'Slider'};
 /* An exercise may work with several devices (equipAny); a box also covers every step exercise */
 const usesOf=e=>e.equipAny||e.equip;
 const canDo=(e,sel)=>(!e.equip.length?sel.includes('none'):usesOf(e).some(x=>sel.includes(x)))&&(e.needs||[]).every(x=>sel.includes(x));
@@ -3036,7 +3047,7 @@ function renderHeute(){
   bindCommon();
 }
 /* Gear to lay out before starting: equipment plus helpers drawn in the animations (wall, bench) */
-const GEAR_ORDER=['trx','band-short','band-long','bar','dumbbell','kettlebell','barbell','sandbag','ball','box','step','bosu','gymball','roller','slider','bench','wall','strap'];
+const GEAR_ORDER=['trx','band-short','band-long','bar','dumbbell','kettlebell','barbell','sandbag','ball','box','step','bosu','pad','gymball','roller','slider','bench','wall','strap'];
 const GEAR_LABEL={...EQ_LABEL,bench:'Stuhl oder Bank',wall:'Wand',strap:'Gurt oder Handtuch'};
 function gearOf(w){
   const keys=[...workoutKeys(w)];
@@ -3138,16 +3149,21 @@ function varyBlock(w){const cur=[5,4,3,2,1].includes(DB.gen.vary)?DB.gen.vary:3,
     <input type="range" id="vary" min="0" max="4" step="1" value="${idx}" aria-valuetext="${VARY[idx].label}">
     <div class="vary-ends"><span>Mehr Runden</span><span>Jede Übung einmal</span></div>
     <p class="note">${sum}. Gilt auch für das Workout des Tages.</p></div>`;}
-function placeBlock(){const eq=DB.equip, order=EQ_ORDER, dev=eq.filter(x=>x!=='none'&&x!=='roller');
+function placeBlock(){if(!hasDevice(DB.equip)&&!DB.equip.includes('none'))DB.equip=['none'];const eq=DB.equip, order=GEN_ORDER, dev=eq.filter(x=>x!=='none'&&x!=='roller'), devAny=hasDevice(eq);
   return `<div class="field"><div class="eyebrow">Equipment</div>
     <div class="eq-tiles" role="group" aria-label="Equipment">${order.map(id=>`<button class="eq-tile" data-eq="${id}" aria-pressed="${eq.includes(id)}" aria-label="${EQ_LABEL[id]}"><svg viewBox="0 0 40 40" aria-hidden="true">${EQ_ICON[id]}</svg><span>${EQ_SHORT[id]}</span></button>`).join('')}</div>
+    <button class="toggle-row bw-row" data-bw="1" role="switch" aria-checked="${eq.includes('none')}" ${devAny?'':'aria-disabled="true"'}><svg class="tr-pic" viewBox="0 0 40 40" aria-hidden="true">${EQ_ICON.none}</svg><span class="tr-txt"><b>Bodyweight-Übungen dazu</b><small>${devAny?(eq.includes('none')?'Auch Übungen ohne Geräte':'Aus: nur Übungen mit deinen Geräten'):'Ohne Geräte nur Bodyweight'}</small></span><span class="sw" aria-hidden="true"></span></button>
     ${dev.length>1?`<label class="emph-row"><span>Schwerpunkt</span><select id="emph-sel">${[['mix','Ausgewogen'],...eq.filter(id=>id!=='roller').map(id=>[id,EQ_LABEL[id]])].map(([k,l])=>`<option value="${k}" ${DB.emph===k?'selected':''}>${l}</option>`).join('')}</select></label>`:''}
     ${BAND_KINDS.filter(([id])=>eq.includes(id)).map(([id,l])=>{const own=ownBands(id);return `<button class="bands-line" data-bandset="${id}">${own.length?`<span>${l}:</span>${own.map(c=>`<i style="background:${BAND_HEX[c]}" title="${c}"></i>`).join('')}<span class="bl-names">${own.join(' · ')}</span>`:`<span>${l} festlegen</span><span class="bl-names">Welche hast du, von leicht nach schwer?</span>`}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;}).join('')}
-    <p class="note">${eq.includes('none')?'Nur was aktiv ist, kommt vor.':'Ohne Bodyweight: nur Übungen mit deinen Geräten.'} Eine Plyo-Box deckt auch alle Step-Übungen ab.</p></div>`;}
+    <p class="note">Nur was aktiv ist, kommt vor. Eine Plyo-Box deckt auch alle Step-Übungen ab, ein BOSU auch alle fürs Balancekissen. Gibt es für deine Auswahl zu wenige Übungen, ergänzt der Generator Bodyweight.</p></div>`;}
 function bindPlace(){
   view.querySelectorAll('[data-eq]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.eq;
-    if(DB.equip.includes(id)){if(DB.equip.length===1)return; DB.equip=DB.equip.filter(x=>x!==id);} else DB.equip=EQUIP.map(e=>e.id).filter(x=>x===id||DB.equip.includes(x));
+    if(DB.equip.includes(id)) DB.equip=DB.equip.filter(x=>x!==id); else DB.equip=EQUIP.map(e=>e.id).filter(x=>x===id||DB.equip.includes(x));
+    if(!hasDevice(DB.equip)) DB.equip=['none'];
     if(!DB.equip.includes(DB.emph)) DB.emph='mix'; save(); renderBauen();}));
+  view.querySelectorAll('[data-bw]').forEach(b=>b.addEventListener('click',()=>{if(!hasDevice(DB.equip))return;
+    DB.equip=DB.equip.includes('none')?DB.equip.filter(x=>x!=='none'):EQUIP.map(e=>e.id).filter(x=>x==='none'||DB.equip.includes(x));
+    if(!DB.equip.includes(DB.emph)) DB.emph='mix'; save(); renderBauen(); const n=view.querySelector('[data-bw]'); if(n)n.focus();}));
   const es=document.getElementById('emph-sel'); if(es) es.addEventListener('change',()=>{DB.emph=es.value;save();renderBauen();});}
 function renderBauen(){
   if(genMode==='import'&&TEXT_ON) return renderImport();
@@ -3414,7 +3430,7 @@ function renderLibGrid(){
   const keys=libKeys(), box=$('lib-grid');
   const all=Object.keys(EX).length, filtered=libFilter!=='all'||libEquip!=='all'||libQuery.trim();
   $('lib-count').innerHTML=filtered?`<b>${keys.length}</b> von ${all} Übungen`:`<b>${all}</b> Übungen`;
-  box.innerHTML=keys.length?`<div class="grid">${keys.map(k=>{const e=EX[k];return `<button class="excard" data-ex="${k}"><div class="figbox" data-fig="${k}"></div><span class="n">${e.name}</span><span class="m">${e.muscles}<br>${EQ_LABEL[sourceOf(e)]} · ${e.types.map(t=>TYPE_LABEL[t]).join(', ')}</span></button>`;}).join('')}</div>`
+  box.innerHTML=keys.length?`<div class="grid">${keys.map(k=>{const e=EX[k];return `<button class="excard" data-ex="${k}"><div class="figbox" data-fig="${k}"></div><span class="n">${e.name}</span><span class="m">${e.muscles}<br>${eqText(e)} · ${e.types.map(t=>TYPE_LABEL[t]).join(', ')}</span></button>`;}).join('')}</div>`
     :`<div class="empty"><b>Keine Übung gefunden</b>${libQuery.trim()?'Versuch einen anderen Begriff, zum Beispiel einen Muskel wie „Po“ oder ein Gerät wie „TRX“.':'Wähle einen anderen Bereich oder ein anderes Equipment.'}</div>`;
   box.querySelectorAll('[data-fig]').forEach(b=>b.appendChild(figure(b.dataset.fig,1)));
   box.querySelectorAll('[data-ex]').forEach(b=>b.addEventListener('click',()=>openSheet(b.dataset.ex)));
@@ -3428,8 +3444,8 @@ function renderUebungen(){
       <input type="search" id="lib-q" placeholder="Suchen: Name, Muskel oder Gerät" autocomplete="off" value="${esc(libQuery)}">
       <button class="btn ghost small" id="lib-clear" ${libQuery?'':'hidden'}>Löschen</button></div>
     <div class="chips" role="group" aria-label="Körperbereich">${[['all','Alle Bereiche'],...Object.entries(REGION_LABEL).filter(([k])=>k!=='mobility'),['warmup','Aufwärmen'],['stretch','Dehnen']].map(([k,l])=>`<button class="chip" data-filter="${k}" aria-pressed="${k===libFilter}">${l}</button>`).join('')}</div>
-    <div class="eq-mini" role="group" aria-label="Equipment-Filter">${EQ_ORDER.map(id=>`<button class="eq-tile mini" data-efilter="${id}" aria-pressed="${id===libEquip}" aria-label="${EQ_LABEL[id]}" title="${EQ_LABEL[id]}"><svg viewBox="0 0 40 40" aria-hidden="true">${EQ_ICON[id]}</svg></button>`).join('')}</div>
-    <p class="note eq-filter-note">${libEquip==='all'?'Tippe ein Symbol, um nach Equipment zu filtern.':`Filter: <b>${EQ_LABEL[libEquip]}</b> · nochmal tippen zum Zurücksetzen`}</p>
+    <div class="eq-mini" role="group" aria-label="Equipment-Filter">${LIB_ORDER.map(id=>`<button class="eq-tile mini" data-efilter="${id}" aria-pressed="${id===libEquip}" aria-label="${id==='bosu'?'Balance':EQ_LABEL[id]}" title="${id==='bosu'?'Balance':EQ_LABEL[id]}"><svg viewBox="0 0 40 40" aria-hidden="true">${EQ_ICON[id]}</svg></button>`).join('')}</div>
+    <p class="note eq-filter-note">${libEquip==='all'?'Tippe ein Symbol, um nach Equipment zu filtern.':`Filter: <b>${libEquip==='bosu'?'Balance':EQ_LABEL[libEquip]}</b> · nochmal tippen zum Zurücksetzen`}</p>
     <p class="lib-count" id="lib-count" aria-live="polite"></p>
     <div id="lib-grid"></div>
     ${DB.missing.length?`<section class="result" aria-labelledby="miss-h" style="margin-top:12px">
@@ -3809,7 +3825,7 @@ function extLink(key){const e=EX[key];
 function openSheet(key){const e=EX[key];
   document.getElementById('sheet-title').textContent=e.name;
   const pg=progOf(key);
-  document.getElementById('sheet-muscles').textContent=e.muscles+' · '+EQ_LABEL[sourceOf(e)]+(DB.load&&DB.load[key]?` · Zuletzt ${DB.load[key]}`:'')+(e.region!=='mobility'&&pg!==1?` · Dein Stand ${Math.round(pg*100)} %`:'');
+  document.getElementById('sheet-muscles').textContent=e.muscles+' · '+eqText(e)+(DB.load&&DB.load[key]?` · Zuletzt ${DB.load[key]}`:'')+(e.region!=='mobility'&&pg!==1?` · Dein Stand ${Math.round(pg*100)} %`:'');
   document.getElementById('sheet-cues').innerHTML=e.cues.map(c=>`<li>${c}</li>`).join('');
   const ez=document.getElementById('sheet-easier'); ez.hidden=!e.easier; ez.textContent=e.easier||'';
   const xl=extLink(key), xa=document.getElementById('sheet-ext'); xa.href=xl.href; xa.textContent=xl.label;
@@ -4416,5 +4432,5 @@ pairInit();
 route();
 syncInit();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612221600').catch(()=>{}));</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612221700').catch(()=>{}));</script>
 </html>
