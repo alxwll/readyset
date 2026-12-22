@@ -1986,6 +1986,11 @@ Object.assign(EX,{
     cues:['Am Ende der Bank sitzen, Hände hinter dem Po an der Bank, Oberkörper leicht zurücklehnen.','Die Beine nach vorn strecken, bis Körper und Beine fast eine Linie bilden.','Die Knie zur Brust ziehen und den Oberkörper dabei etwas aufrichten.'],
     easier:'Leichter: Füße zwischendurch kurz absetzen.',
     kf:[{hip:[144,130],t:210,h:[[118,134],[118,134]],el:[[120,112],[120,112]],f:[[210,112],[210,113]],kn:[[178,122],[178,123]],d:.8},{hip:[144,130],t:200,h:[[118,134],[118,134]],el:[[123,110],[123,110]],f:[[172,124],[173,124]],kn:[[166,96],[167,96]],d:.8,hold:.15}]}),
+  /* Bälle (Auswahl Dezember 2026) */
+  ballrotslam:{name:'Seitlicher Rotations-Slam',muscles:'Schräge Bauchmuskeln · Schultern · Kreislauf',region:'full',types:['hiit','ausdauer'],equip:['slamball'],base:{ausdauer:12},even:true,secPerRep:2.2,cues:['x'],kf:[{hip:[110,96],t:180,h:[110,20],f:[110,172],d:.5}]},
+  ballrotwall:{name:'Seitlicher Wandwurf aus der Drehung',muscles:'Schräge Bauchmuskeln · Schultern',region:'core',types:['hiit','kraft'],equip:['ball'],base:{kraft:8},secPerRep:2,cues:['x'],kf:[{hip:[110,96],t:180,h:[110,20],f:[110,172],d:.5}]},
+  balllungerot:{name:'Ausfallschritt mit Rotation',muscles:'Beine · Po · Rumpf',region:'lower',types:['kraft'],equip:['ball'],equipAny:['ball','slamball'],base:{kraft:10},even:true,secPerRep:3,cues:['x'],kf:[{hip:[110,96],t:180,h:[110,20],f:[110,172],d:.5}]},
+  ballpushroll:{name:'Push-up mit Ballrollen',muscles:'Brust · Schultern · Rumpf',region:'upper',types:['kraft'],equip:['ball'],base:{kraft:8},even:true,secPerRep:3,cues:['x'],kf:[{hip:[110,96],t:180,h:[110,20],f:[110,172],d:.5}]},
   /* Plyo-Box (Auswahl Dezember 2026) */
   boxtoetap:GS({name:'Box Toe Taps',muscles:'Waden · Kreislauf · Koordination',region:'lower',types:['hiit','ausdauer'],equip:['box'],timed:true,base:{ausdauer:30},secPerRep:.7,props:[{t:'box',x1:120,x2:172,y:140}],
     cues:['Vor der Box stehen, ein Fußballen tippt auf die Kante.','Im schnellen Wechsel die Füße tauschen, wie Laufen auf der Stelle, Arme schwingen mit.','Leicht und federnd auf den Fußballen bleiben.'],
@@ -2436,7 +2441,8 @@ function blend(a,b,t){
     if(isT(A)&&isT(B))return {to:lerpV(A.to,B.to,t),bend:lerpV(A.bend,B.bend,t)};
     return [L(A[0],B[0]),L(A[1],B[1])];};
   return {hip:lerpV(a.hip,b.hip,t),torso:L(a.torso,b.torso),twist:(a.twist||0)+((b.twist||0)-(a.twist||0))*t,
-    arms:[side(a,b,'arms',0),side(a,b,'arms',1)],legs:[side(a,b,'legs',0),side(a,b,'legs',1)]};}
+    arms:[side(a,b,'arms',0),side(a,b,'arms',1)],legs:[side(a,b,'legs',0),side(a,b,'legs',1)],
+    ...(a.ball&&b.ball?{ball:lerpV(a.ball,b.ball,t)}:{})};}
 /* keyframes: [pose, seconds to move to the next one], eased */
 function pose3(d,t){const k=d.kf;let u=((t%d.total)+d.total)%d.total;
   for(let i=0;i<k.length;i++){const s=k[i][1];if(u<=s){const e=u/s,f=e*e*(3-2*e);return blend(k[i][0],k[(i+1)%k.length][0],f);}u-=s;}
@@ -2452,7 +2458,7 @@ function render(svg,d,cam,t){
   /* framing from every pose of the exercise, so the picture stays still while the limbs move. From the side the
      feet stand on the ground line; looking down, the figure is centred. The whole movement stays inside the stage
      (zooming out if needed), and a flat, lying figure sits towards the middle instead of on the lower edge */
-  if(!d._pts){d._pts=[];d.kf.forEach(([p])=>{const q=joints(p);d._pts.push(q.hip,q.sc,q.head,...q.arms.flat(),...q.legs.flat());});
+  if(!d._pts){d._pts=[];d.kf.forEach(([p])=>{const q=joints(p);d._pts.push(q.hip,q.sc,q.head,...q.arms.flat(),...q.legs.flat());if(p.ball)d._pts.push(p.ball);});
     if(d.mat){const [x0,x1,zw]=d.mat;d._pts.push([x0,-1,-zw],[x1,-1,-zw],[x1,-1,zw],[x0,-1,zw]);}
     if(d.box){const [x0,x1,z0,z1,bh]=d.box;[x0,x1].forEach(x=>[z0,z1].forEach(z=>d._pts.push([x,0,z],[x,bh,z])));}
     d._mid=[(j.hip[0]+j.sc[0])/2,0,0];
@@ -2480,6 +2486,8 @@ function render(svg,d,cam,t){
   const s0=P(j.arms[0][0]),s1=P(j.arms[1][0]),sw=Math.hypot(s0.x-s1.x,s0.y-s1.y);
   parts.push({d:depth([j.hip,j.sc]),torso:Math.min(21,11+sw/2),pts:[j.hip,j.sc]});
   const h=P(j.head); parts.push({d:h.d,head:true});
+  /* a ball (slam ball, medicine ball): where the pose puts it, else between the hands */
+  if(d.ball){const bp=pose3(d,t).ball||lerpV(j.arms[0][2],j.arms[1][2],.5);parts.push({d:P(bp).d+.2,ball:P(bp)});}
   parts.sort((a,b)=>a.d-b.d);
   let out=d.mat?'':`<polygon class="f-shadow" points="${disc.map(P).map(p=>f1(p.x)+','+f1(p.y)).join(' ')}" opacity="${(k*.9).toFixed(2)}"/>`;
   /* lying exercises: a mat under the body shows the figure lies on the floor, also from above */
@@ -2493,6 +2501,7 @@ function render(svg,d,cam,t){
     F.map(f=>({f,d:depth(f)})).sort((a,b)=>a.d-b.d).forEach(({f})=>{out+=`<polygon class="f-box" points="${poly(f)}"/>`;});}
   parts.forEach(pt=>{
     if(pt.head){out+=`<circle class="f-head" cx="${f1(h.x)}" cy="${f1(h.y)}" r="${HEAD}"/>`;return;}
+    if(pt.ball){out+=`<circle class="f-ball" cx="${f1(pt.ball.x)}" cy="${f1(pt.ball.y)}" r="${d.ball}"/>`;return;}
     const pl=poly(pt.pts);
     if(pt.torso){out+=`<polyline class="f-torso" points="${pl}" style="stroke-width:${pt.torso.toFixed(1)}"/>`;return;}
     if(!pt.far)out+=`<polyline class="f-halo" points="${pl}"/>`;
@@ -2550,9 +2559,33 @@ const fsd=k=>k?{hip:[-6,65,0],torso:[.4,.92,0],arms:[[[.95,-.15,.05],[1,.05,0]]]
 const lsd=k=>k?{hip:[-7,70,-1],torso:[.36,.93,0],arms:[[[.95,-.15,.05],[1,.05,0]]],legs:[{to:[4,1,12],bend:[1,0,.2]},{to:[2,36,-7],bend:[1,0,0]}]}
   :{hip:[0,107,0],torso:[0,1,0],arms:[[[.15,-1,.05],[.35,-.95,0]]],legs:[{to:[6,42,12],bend:[1,0,.1]},{to:[0,36,-7],bend:[1,0,0]}]};
 const cph=low=>({hip:[0,39,0],torso:[1,.02,0],twist:90,arms:[[[0,-1,0],[0,-.04,-1]],[[0,1,-.08],[0,1,-.08]]],legs:[low,[[-1,0,0],[-1,-.02,0]]]});
+/* ball exercises (Dezember 2026). s = 1 for the left side, -1 for the right (z mirrored, twist flipped) */
+const Z=(v,s)=>[v[0],v[1],v[2]*s];
+const HB=(ball,s,bend)=>[{to:add(ball,[-3,0,4]),bend:Z(bend,1)},{to:add(ball,[-3,0,-4]),bend:Z(bend,-1)}];
+const wideLegs=(h=1)=>[{to:[2,h,14],bend:[1,0,.25]},{to:[2,h,-14],bend:[1,0,-.25]}];
+/* rotational slam: ball over one shoulder, then slammed with a turn beside the opposite foot */
+const rsUp=s=>({hip:[0,70,0],torso:[0,1,0],twist:22*s,ball:[-4,154,-13*s],arms:HB([-4,148,-13*s],s,[-.4,.2,1]),legs:wideLegs()});
+const rsDown=s=>({hip:[-14,44,0],torso:[.74,.67,0],twist:-34*s,ball:[30,9,20*s],arms:HB([30,32,17*s],s,[0,-.2,1]),legs:wideLegs()});
+/* rotational wall throw: standing side-on to a wall on the left, the ball is loaded at the right hip and thrown from the turn */
+const rwLoad={hip:[0,64,0],torso:[.08,1,0],twist:55,ball:[6,72,-22],arms:HB([6,72,-22],1,[.2,-.3,1]),legs:wideLegs()};
+const rwThrow={hip:[0,70,0],torso:[0,1,0],twist:-28,ball:[6,112,46],arms:HB([6,110,32],1,[.2,-.2,1]),legs:wideLegs()};
+const rwCatch={hip:[0,68,0],torso:[0,1,0],twist:-20,ball:[6,108,30],arms:HB([6,106,28],1,[.2,-.3,1]),legs:wideLegs()};
+/* lunge with rotation: step forward with the left leg, turn the straight arms with the ball over the front knee */
+const lrStand={hip:[0,72,0],torso:[0,1,0],ball:[20,108,0],arms:HB([16,106,0],1,[0,-1,.4]),legs:[{to:[0,1,7],bend:[1,0,0]},{to:[0,1,-7],bend:[1,0,0]}]};
+const lrLow=(s,turn)=>({hip:[-3,40,0],torso:[.02,1,0],twist:turn?-55*s:0,ball:turn?[20,84,30*s]:[34,84,0],arms:turn?HB([18,82,26*s],1,[0,-.4,1]):HB([30,84,0],1,[0,-.6,1]),
+  legs:s>0?[{to:[30,1,8],bend:[1,0,0]},{to:[-36,3,-8],bend:[.2,-1,0]}]:[{to:[-36,3,8],bend:[.2,-1,0]},{to:[30,1,-8],bend:[1,0,0]}]});
+/* push-up with one hand on the ball, the ball rolls across to the other hand between reps */
+const pp=(low,ballZ,lHand,rHand)=>{const dir=low?N([.984,.178,0]):N([.92,.39,0]),hip=add([-102,1,0],dir,72);
+  return {hip,torso:dir,ball:[10,11,ballZ],arms:[{to:lHand,bend:[-.3,0,1]},{to:rHand,bend:[-.3,0,-1]}],legs:[{to:[-102,1,5],bend:[0,-1,0]},{to:[-102,1,-5],bend:[0,-1,0]}]};};
+const PL=[[10,22,18],[10,1,-17]], PR=[[10,1,17],[10,22,-18]];
 const wi=[0.6,...Array(13).fill(.28),1.2,...Array(13).fill(.22)];
 const wo=[...WGS_M.keys(),...[...WGS_M.keys()].slice(1,-1).reverse()];
 return {figure,viewButtons,DATA:{
+  ballrotslam:make({ball:9,cam:{yaw:62,pitch:10,zoom:1.1},still:.5,kf:[[rsUp(-1),.5],[rsUp(-1),.25],[rsDown(-1),.5],[rsDown(-1),.35],[rsUp(1),.5],[rsUp(1),.25],[rsDown(1),.5],[rsDown(1),.35]]}),
+  ballrotwall:make({ball:9,box:[-60,60,55,59,150],cam:{yaw:28,pitch:14,zoom:1.1},still:.6,kf:[[rwLoad,.4],[rwLoad,.2],[rwThrow,.3],[rwThrow,.25],[rwCatch,.3]]}),
+  balllungerot:make({ball:9,cam:{yaw:55,pitch:12,zoom:1.1},still:1.4,kf:[[lrStand,.6],[lrLow(1,0),.5],[lrLow(1,1),.5],[lrLow(1,1),.3],[lrLow(1,0),.6],[lrStand,.6],[lrLow(-1,0),.5],[lrLow(-1,1),.5],[lrLow(-1,1),.3],[lrLow(-1,0),.6]]}),
+  ballpushroll:make({ball:11,cam:{yaw:32,pitch:24,zoom:1.1},still:.4,kf:[[pp(0,18,...PL),.7],[pp(1,18,...PL),.7],[pp(0,18,...PL),.4],[pp(0,0,[10,22,2],[10,1,-17]),.4],[pp(0,-18,...PR),.7],[pp(1,-18,...PR),.7],[pp(0,-18,...PR),.4],[pp(0,0,[10,1,17],[10,22,-2]),.4]]}),
+
   yraise:raise([[.72,.2,.7],[.74,.2,.68]]),traise:raise([[.04,.36,1],[.04,.34,1]]),wraise:raise([[-.5,.22,.84],[.68,.18,.72]]),
   russiantwist:make({mat:[-60,64,28],cam:{yaw:40,pitch:22,zoom:1.3},still:.3,kf:[[rt(-42),.25],[rt(-42),.55],[rt(42),.25],[rt(42),.55]]}),
   /* Copenhagen Plank: side plank on the left forearm (twist 90 turns the left shoulder down), the right leg lies on the box,
