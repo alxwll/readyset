@@ -1325,6 +1325,11 @@ Object.assign(EX,{
     cues:['Rückenlage, Arme gestreckt über dem Kopf.','Schultern und gestreckte Beine leicht vom Boden heben.','Unterer Rücken bleibt fest am Boden, Körper wie eine flache Schale.'],
     easier:'Leichter: Knie anziehen oder Arme neben den Körper.',
     kf:[{hip:[100,166],t:-100,h:[8,150],f:[170,150],d:1.6},{hip:[100,166],t:-101,h:[9,148],f:[170,148],d:1.6}]},
+  copenhagen:{name:'Copenhagen Plank',muscles:'Adduktoren · seitlicher Core',region:'core',types:['kraft','ausdauer'],equip:['box'],equipAny:['box','wbench'],timed:true,base:{kraft:20,ausdauer:30},even:true,
+    view:'side',arms:[1,1],legs:[-1,-1],secPerRep:1,props:[{t:'box',x1:6,x2:56,y:122}],
+    cues:['Seitstütz auf dem Unterarm, Ellbogen unter der Schulter. Das obere Bein liegt mit der Innenseite von Knöchel bis Knie auf der Box.','Becken hochdrücken, bis der Körper eine Linie bildet. Das untere Bein hängt frei.','Das untere Bein an die Box heranziehen und wieder senken, oder einfach halten. Nach der Hälfte der Zeit Seite wechseln.'],
+    easier:'Leichter: Knie statt Knöchel auf die Box legen.',
+    kf:[{hip:[106,136],t:80,h:[[160,172],[112,128]],f:[[40,122],[66,166]],kn:[[73,129],[84,150]],d:1,hold:.4},{hip:[106,132],t:80,h:[[160,172],[112,124]],f:[[40,122],[44,128]],kn:[[73,127],[76,129]],d:1,hold:.4}]},
   russiantwist:{name:'Russian Twist',muscles:'Schräge Bauchmuskeln',region:'core',types:['kraft','hiit','ausdauer'],equip:[],base:{kraft:20,ausdauer:30},even:true,
     view:'side',arms:[1,1],legs:[-1,-1],secPerRep:1.4,props:[{t:'fist',at:'hand0'}],
     cues:['Sitzen, Oberkörper leicht zurücklehnen, Füße vom Boden heben.','Hände vor der Brust falten.','Oberkörper abwechselnd nach rechts und links drehen, die Hände tippen neben die Hüfte. Jede Seite zählt.'],
@@ -2371,7 +2376,9 @@ function render(svg,d,cam,t){
      (zooming out if needed), and a flat, lying figure sits towards the middle instead of on the lower edge */
   if(!d._pts){d._pts=[];d.kf.forEach(([p])=>{const q=joints(p);d._pts.push(q.hip,q.sc,q.head,...q.arms.flat(),...q.legs.flat());});
     if(d.mat){const [x0,x1,zw]=d.mat;d._pts.push([x0,-1,-zw],[x1,-1,-zw],[x1,-1,zw],[x0,-1,zw]);}
-    d._mid=[(j.hip[0]+j.sc[0])/2,0,0];}
+    if(d.box){const [x0,x1,z0,z1,bh]=d.box;[x0,x1].forEach(x=>[z0,z1].forEach(z=>d._pts.push([x,0,z],[x,bh,z])));}
+    d._mid=[(j.hip[0]+j.sc[0])/2,0,0];
+    if(d.box){const xs=d._pts.map(v=>v[0]);d._mid=[(Math.min(...xs)+Math.max(...xs))/2,0,0];}}
   const disc=[...Array(24)].map((_,i)=>add(d._mid,[Math.cos(i/24*2*Math.PI),0,Math.sin(i/24*2*Math.PI)],78));
   const box=pts=>{const r=pts.map(v=>project(v,{...cam,dx:0,dy:0,zoom:1}));
     return [Math.min(...r.map(p=>p.x)),Math.max(...r.map(p=>p.x)),Math.min(...r.map(p=>p.y)),Math.max(...r.map(p=>p.y))];};
@@ -2401,6 +2408,11 @@ function render(svg,d,cam,t){
   if(d.mat){const [x0,x1,zw]=d.mat;out+=`<polygon class="f-mat" stroke-linejoin="round" points="${poly([[x0,-1,-zw],[x1,-1,-zw],[x1,-1,zw],[x0,-1,zw]])}"/>`;}
   const gy=P(d._mid).y+5;
   out+=`<line class="f-ground" x1="14" x2="206" y1="${f1(gy)}" y2="${f1(gy)}" opacity="${(1-k).toFixed(2)}"/>`;
+  /* a box or bench (e.g. Copenhagen Plank): its faces drawn back to front, behind the figure */
+  if(d.box){const [x0,x1,z0,z1,bh]=d.box,c=(x,y,z)=>[x,y,z];
+    const F=[[c(x0,0,z0),c(x1,0,z0),c(x1,bh,z0),c(x0,bh,z0)],[c(x0,0,z1),c(x1,0,z1),c(x1,bh,z1),c(x0,bh,z1)],
+      [c(x0,0,z0),c(x0,0,z1),c(x0,bh,z1),c(x0,bh,z0)],[c(x1,0,z0),c(x1,0,z1),c(x1,bh,z1),c(x1,bh,z0)],[c(x0,bh,z0),c(x1,bh,z0),c(x1,bh,z1),c(x0,bh,z1)]];
+    F.map(f=>({f,d:depth(f)})).sort((a,b)=>a.d-b.d).forEach(({f})=>{out+=`<polygon class="f-box" points="${poly(f)}"/>`;});}
   parts.forEach(pt=>{
     if(pt.head){out+=`<circle class="f-head" cx="${f1(h.x)}" cy="${f1(h.y)}" r="${HEAD}"/>`;return;}
     const pl=poly(pt.pts);
@@ -2455,11 +2467,15 @@ const rt=tw=>({hip:[0,6,0],torso:[-.55,.84,0],twist:tw,
    smoothed and turned into this rig; feet and the planted left hand stay on the floor, the right arm opens up.
    Depth was corrected by hand: the planted hand sits under the shoulder, inside the front foot */
 const WGS_M=[{"hip": [6.6, 26.4, -7.4], "torso": [0.82, -0.014, 0.572], "twist": -5.1, "arms": [{"to": [26, 1.5, 2], "bend": [-0.82, -0.29, 0.49]}, {"to": [50.7, 1.5, 28.5], "bend": [-0.44, -0.67, -0.6]}], "legs": [{"to": [-89.4, 1.5, 7], "bend": [0, -1, 0.1]}, {"to": [23.5, 1.5, -12], "bend": [0.6, 0.8, -0.15]}]}, {"hip": [3.7, 26.3, -8.3], "torso": [0.822, -0.012, 0.569], "twist": -8.2, "arms": [{"to": [26, 1.5, 2], "bend": [-0.78, -0.33, 0.54]}, {"to": [48.3, 1.5, 36.5], "bend": [-0.53, -0.73, -0.44]}], "legs": [{"to": [-89.4, 1.5, 7], "bend": [0, -1, 0.1]}, {"to": [23.5, 1.5, -12], "bend": [0.6, 0.8, -0.15]}]}, {"hip": [3.4, 26.1, -7.2], "torso": [0.824, -0.011, 0.566], "twist": -7.6, "arms": [{"to": [26, 1.5, 2], "bend": [-0.78, -0.32, 0.53]}, {"to": [44.7, 1.5, 34.8], "bend": [-0.59, -0.67, -0.45]}], "legs": [{"to": [-89.4, 1.5, 7], "bend": [0, -1, 0.1]}, {"to": [23.5, 1.5, -12], "bend": [0.6, 0.8, -0.15]}]}, {"hip": [3.8, 25.3, -7.3], "torso": [0.826, -0.015, 0.563], "twist": -7.8, "arms": [{"to": [26, 1.5, 2], "bend": [-0.78, -0.31, 0.54]}, {"to": [45.0, 1.5, 34.1], "bend": [-0.58, -0.65, -0.5]}], "legs": [{"to": [-89.4, 1.5, 7], "bend": [0, -1, 0.1]}, {"to": [23.5, 1.5, -12], "bend": [0.6, 0.8, -0.15]}]}, {"hip": [2.3, 26.8, -9.2], "torso": [0.84, -0.022, 0.542], "twist": -7.9, "arms": [{"to": [26, 1.5, 2], "bend": [-0.76, -0.41, 0.51]}, {"to": [37.8, 1.5, 36.3], "bend": [-0.52, -0.7, -0.49]}], "legs": [{"to": [-89.4, 1.5, 7], "bend": [0, -1, 0.1]}, {"to": [23.5, 1.5, -12], "bend": [0.6, 0.8, -0.15]}]}, {"hip": [-5.2, 32.4, -18.2], "torso": [0.839, 0.056, 0.541], "twist": -5.6, "arms": [{"to": [26, 1.5, 2], "bend": [-0.6, -0.65, 0.47]}, {"to": [34.7, 3.0, 25.6], "bend": [-0.1, -0.74, -0.67]}], "legs": [{"to": [-89.4, 1.5, 7], "bend": [0, -1, 0.1]}, {"to": [23.5, 1.5, -12], "bend": [0.6, 0.8, -0.15]}]}, {"hip": [-11.4, 36.5, -21.1], "torso": [0.832, 0.206, 0.515], "twist": 5.6, "arms": [{"to": [26, 1.5, 2], "bend": [-0.41, -0.82, 0.41]}, {"to": [37.0, 4.0, -15.9], "bend": [0.29, 0.15, -0.94]}], "legs": [{"to": [-89.4, 1.5, 7], "bend": [0, -1, 0.1]}, {"to": [23.5, 1.5, -12], "bend": [0.6, 0.8, -0.15]}]}, {"hip": [-10.5, 40.3, -13.5], "torso": [0.818, 0.385, 0.428], "twist": 18.8, "arms": [{"to": [26, 1.5, 2], "bend": [-0.64, -0.63, 0.43]}, {"to": [38.0, 40.1, -39.8], "bend": [-0.0, 0.82, -0.57]}], "legs": [{"to": [-89.4, 1.5, 7], "bend": [0, -1, 0.1]}, {"to": [23.5, 1.5, -12], "bend": [0.6, 0.8, -0.15]}]}, {"hip": [-9.6, 36.6, -8.1], "torso": [0.798, 0.532, 0.283], "twist": 30.7, "arms": [{"to": [26, 1.5, 2], "bend": [-0.78, -0.46, 0.42]}, {"to": [44.5, 72.7, -46.2], "bend": [-0.52, 0.82, -0.26]}], "legs": [{"to": [-89.4, 1.5, 7], "bend": [0, -1, 0.1]}, {"to": [23.5, 1.5, -12], "bend": [0.6, 0.8, -0.15]}]}, {"hip": [-10.1, 30.6, -7.7], "torso": [0.783, 0.596, 0.176], "twist": 55.8, "arms": [{"to": [26, 1.5, 2], "bend": [-0.62, -0.77, 0.17]}, {"to": [40.6, 102.4, -28.5], "bend": [-0.8, 0.57, -0.22]}], "legs": [{"to": [-89.4, 1.5, 7], "bend": [0, -1, 0.1]}, {"to": [23.5, 1.5, -12], "bend": [0.6, 0.8, -0.15]}]}, {"hip": [-12.5, 28.6, -8.8], "torso": [0.764, 0.616, 0.19], "twist": 61.7, "arms": [{"to": [26, 1.5, 2], "bend": [-0.55, -0.83, 0.14]}, {"to": [28.2, 109.2, -19.2], "bend": [-0.79, 0.61, 0.1]}], "legs": [{"to": [-89.4, 1.5, 7], "bend": [0, -1, 0.1]}, {"to": [23.5, 1.5, -12], "bend": [0.6, 0.8, -0.15]}]}, {"hip": [-13.8, 28.1, -7.3], "torso": [0.753, 0.626, 0.202], "twist": 61.8, "arms": [{"to": [26, 1.5, 2], "bend": [-0.48, -0.86, 0.18]}, {"to": [15.2, 111.4, -13.3], "bend": [-0.94, 0.34, -0.01]}], "legs": [{"to": [-89.4, 1.5, 7], "bend": [0, -1, 0.1]}, {"to": [23.5, 1.5, -12], "bend": [0.6, 0.8, -0.15]}]}, {"hip": [-15.0, 28.8, -5.6], "torso": [0.76, 0.624, 0.181], "twist": 65.7, "arms": [{"to": [26, 1.5, 2], "bend": [-0.43, -0.86, 0.29]}, {"to": [5.5, 112.1, -6.8], "bend": [-0.99, 0.08, 0.13]}], "legs": [{"to": [-89.4, 1.5, 7], "bend": [0, -1, 0.1]}, {"to": [23.5, 1.5, -12], "bend": [0.6, 0.8, -0.15]}]}, {"hip": [-14.5, 29.9, -3.6], "torso": [0.758, 0.632, 0.16], "twist": 74.8, "arms": [{"to": [26, 1.5, 2], "bend": [-0.24, -0.93, 0.29]}, {"to": [0.2, 112.8, 2.7], "bend": [-0.96, -0.05, 0.29]}], "legs": [{"to": [-89.4, 1.5, 7], "bend": [0, -1, 0.1]}, {"to": [23.5, 1.5, -12], "bend": [0.6, 0.8, -0.15]}]}, {"hip": [-16.3, 32.3, -2.4], "torso": [0.776, 0.619, 0.125], "twist": 80.3, "arms": [{"to": [26, 1.5, 2], "bend": [-0.2, -0.93, 0.31]}, {"to": [-5.7, 113.4, 6.1], "bend": [-0.95, -0.14, 0.26]}], "legs": [{"to": [-89.4, 1.5, 7], "bend": [0, -1, 0.1]}, {"to": [23.5, 1.5, -12], "bend": [0.6, 0.8, -0.15]}]}];
+const cph=low=>({hip:[0,39,0],torso:[1,.02,0],twist:90,arms:[[[0,-1,0],[0,-.04,-1]],[[0,1,-.08],[0,1,-.08]]],legs:[low,[[-1,0,0],[-1,-.02,0]]]});
 const wi=[0.6,...Array(13).fill(.28),1.2,...Array(13).fill(.22)];
 const wo=[...WGS_M.keys(),...[...WGS_M.keys()].slice(1,-1).reverse()];
 return {figure,viewButtons,DATA:{
   yraise:raise([[.72,.2,.7],[.74,.2,.68]]),traise:raise([[.04,.36,1],[.04,.34,1]]),wraise:raise([[-.5,.22,.84],[.68,.18,.72]]),
   russiantwist:make({mat:[-60,64,28],cam:{yaw:40,pitch:22,zoom:1.3},still:.3,kf:[[rt(-42),.25],[rt(-42),.55],[rt(42),.25],[rt(42),.55]]}),
+  /* Copenhagen Plank: side plank on the left forearm (twist 90 turns the left shoulder down), the right leg lies on the box,
+     the lower leg hangs and is drawn up to the box */
+  copenhagen:make({box:[-94,-60,-22,14,38],cam:{yaw:165,pitch:8,zoom:1.2},still:1.6,kf:[[cph({to:[-50,2,10],bend:[0,0,-1]}),1],[cph({to:[-50,2,10],bend:[0,0,-1]}),.4],[cph({to:[-58,30,6],bend:[0,0,-1]}),1],[cph({to:[-58,30,6],bend:[0,0,-1]}),.6]]}),
   wgs:make({mat:[-100,70,40],cam:{yaw:150,pitch:14,zoom:1.35},still:4.4,kf:wo.map((i,n)=>[WGS_M[i],wi[n]])})}};
 })();
 Object.entries(F3.DATA).forEach(([k,d])=>{EX[k].fig3d=d;});
