@@ -4036,9 +4036,9 @@ const SEARCH_TERM={trxyraise:'TRX Y fly',banana:'bananasana yoga pose',shoelace:
   kneehug:'standing knee hug warm up',anklecircle:'ankle circles exercise',buttkicks:'butt kicks exercise',lungereach:'lunge with overhead reach'};
 /* exercises built from a reference video Alex picked: link that video directly */
 const VIDEO_LINK={bosuhop:'https://www.youtube.com/shorts/RFxf4kzdda8',bosujumpover:'https://www.youtube.com/watch?v=vEGpyuTh3zw',
-  bosubulgarian:'https://www.instagram.com/share/FiYp2EscG',bosuballpress:'https://www.instagram.com/share/FQLSSkqB7'};
+  bosubulgarian:'https://alxwll.github.io/readyset/videos/bosu-bulgarian.mp4',bosuballpress:'https://alxwll.github.io/readyset/videos/bosu-standwaage.mp4'};
 function extLink(key){const e=EX[key];
-  if(VIDEO_LINK[key]) return {href:VIDEO_LINK[key],label:/instagram/.test(VIDEO_LINK[key])?'Video bei Instagram ↗':'Video bei YouTube ↗'};
+  if(VIDEO_LINK[key]) return {href:VIDEO_LINK[key],label:/instagram/.test(VIDEO_LINK[key])?'Video bei Instagram ↗':/youtube/.test(VIDEO_LINK[key])?'Video bei YouTube ↗':'Video ansehen ↗'};
   if(MUSCLEWIKI[key]) return {href:`https://musclewiki.com/de-de/exercise/${MUSCLEWIKI[key]}?model=f`,label:'Video-Loop bei MuscleWiki ↗'};
   const term=SEARCH_TERM[key]||(e.region==='mobility'&&!/stretch|pose/i.test(e.name)&&e.types.includes('cooldown')?e.name+' stretch':e.name+' exercise');
   return {href:'https://www.google.com/search?tbm=isch&tbs=itp:animated&q='+encodeURIComponent(term),label:'Bilder und GIFs im Netz ↗'};}
@@ -4652,7 +4652,7 @@ pairInit();
 route();
 syncInit();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612230010').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612230020').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
    Every sheet that opens adds a history entry; closing it with its own button takes that entry back off. */
 (()=>{const CLOSE={sheet:()=>closeSheet(),wsheet:()=>closeList(),bsheet:()=>closeBands(),'q-sheet':()=>quitClose()};
   const stack=[];let skip=0;
