@@ -1958,6 +1958,34 @@ Object.assign(EX,{
     cues:['Mit dem Rücken vor der Box auf einem Bein stehen, Arme nach vorn.','Langsam auf dem Standbein absenken, bis der Po die Box berührt. Das freie Bein bleibt gestreckt vorn.','Ohne abzusitzen über die Ferse hochdrücken. Pro Bein die Hälfte.'],
     easier:'Leichter: höhere Box oder kurz absitzen.',
     kf:[{hip:[104,100],t:180,h:[154,70],f:[[106,172],[124,170]],d:1,hold:.15},{hip:[80,128],t:150,h:[158,94],f:[[110,172],[168,134]],d:1.2,hold:.25}]}),
+  /* Hantelbank (Auswahl Dezember 2026) */
+  dbbenchpress:GS({name:'Kurzhantel-Bankdrücken',muscles:'Brust · Schultern · Trizeps',region:'upper',types:['kraft','ausdauer'],equip:['dumbbell'],needs:['wbench'],base:{kraft:10,ausdauer:15},secPerRep:2.4,props:[{t:'bench',x1:60,x2:165,y:136},...DB2],
+    cues:['Rücken auf der Bank, Füße fest am Boden, Hanteln über der Brust.','Kontrolliert seitlich neben die Brust absenken, Ellbogen etwa 45 Grad vom Körper.','Kraftvoll nach oben drücken, Schulterblätter bleiben auf der Bank.'],
+    easier:'Leichter: leichtere Hanteln oder Floor Press am Boden.',
+    kf:[{hip:[74,130],t:90,h:[[120,82],[120,82]],el:[[120,106],[120,106]],f:[[46,172],[50,172]],kn:[[42,142],[46,140]],d:1,hold:.15},{hip:[74,130],t:90,h:[[118,118],[118,118]],el:[[106,142],[106,142]],f:[[46,172],[50,172]],kn:[[42,142],[46,140]],d:1,hold:.15}]}),
+  benchhipthrust:GS({name:'Hip Thrust an der Bank',muscles:'Po · hintere Oberschenkel',region:'lower',types:['kraft','ausdauer'],equip:['dumbbell'],equipAny:['dumbbell','kettlebell','sandbag','barbell'],needs:['wbench'],base:{kraft:10,ausdauer:15},secPerRep:2.6,props:[{t:'bench',x1:20,x2:80,y:136},{t:'db',at:'hand1'}],
+    cues:['Schulterblätter an die Bankkante, Füße hüftbreit, Gewicht auf der Hüfte festhalten.','Über die Fersen das Becken hochdrücken, bis Schultern, Hüfte und Knie eine Linie bilden.','Oben den Po anspannen, kurz halten, kontrolliert absenken.'],
+    easier:'Leichter: ohne Gewicht.',
+    kf:[{hip:[106,160],t:-141,tl:.9,h:[[106,152],[106,152]],f:[150,172],d:1,hold:.2},{hip:[126,128],t:-90,tl:.95,h:[[124,122],[124,122]],f:[150,172],d:1,hold:.4}]}),
+  dbbulgarian:{...clone(EX.bulgarian),name:'Bulgarian Split Squat mit Kurzhanteln',equip:['dumbbell'],equipAny:['dumbbell','kettlebell'],types:['kraft','ausdauer'],base:{kraft:8,ausdauer:12},props:[{t:'bench',x1:30,x2:74,y:140},...DB2],
+    cues:['Hinteren Fuß mit dem Spann auf die Bank legen, in jeder Hand eine Hantel.','Vorderes Knie beugen, das hintere Knie sinkt Richtung Boden, Oberkörper aufrecht.','Über die vordere Ferse hochdrücken. Pro Seite die Hälfte der Wiederholungen.'],
+    easier:'Leichter: ohne Gewicht.'},
+  dbpullover:GS({name:'Kurzhantel-Pullover',muscles:'Brust · Latissimus · Core',region:'upper',types:['kraft','ausdauer'],equip:['dumbbell'],equipAny:['dumbbell','kettlebell'],needs:['wbench'],base:{kraft:10,ausdauer:15},secPerRep:2.8,props:[{t:'bench',x1:60,x2:165,y:136},{t:'db',at:'hand1'}],
+    cues:['Rücken auf der Bank, Füße am Boden, eine Hantel mit beiden Händen über der Brust.','Mit fast gestreckten Armen langsam hinter den Kopf absenken, bis die Arme etwa waagerecht sind.','Mit derselben Bewegung zurück über die Brust ziehen, der Rücken bleibt auf der Bank.'],
+    easier:'Leichter: weniger weit absenken.',
+    kf:[{hip:[74,130],t:90,h:[[120,82],[120,82]],el:[[120,106],[120,106]],f:[[46,172],[50,172]],kn:[[42,142],[46,140]],d:1.1,hold:.15},{hip:[74,130],t:90,h:[[168,146],[168,146]],el:[[144,140],[144,140]],f:[[46,172],[50,172]],kn:[[42,142],[46,140]],d:1.1,hold:.2}]}),
+  dbskull:GS({name:'Skull Crusher mit Kurzhanteln',muscles:'Trizeps',region:'upper',types:['kraft','ausdauer'],equip:['dumbbell'],needs:['wbench'],base:{kraft:10,ausdauer:15},secPerRep:2.2,props:[{t:'bench',x1:60,x2:165,y:136},...DB2],
+    cues:['Rücken auf der Bank, Hanteln mit gestreckten Armen über der Brust.','Nur die Unterarme beugen, bis die Hanteln neben dem Kopf sind. Die Oberarme bleiben senkrecht.','Die Arme wieder strecken.'],
+    easier:'Leichter: leichtere Hanteln.',
+    kf:[{hip:[74,130],t:90,h:[[120,82],[120,82]],el:[[120,106],[120,106]],f:[[46,172],[50,172]],kn:[[42,142],[46,140]],d:.9,hold:.15},{hip:[74,130],t:90,h:[[142,114],[142,114]],el:[[122,106],[122,106]],f:[[46,172],[50,172]],kn:[[42,142],[46,140]],d:.9,hold:.2}]}),
+  benchlegraise:GS({name:'Liegendes Beinheben auf der Bank',muscles:'Bauch · Hüftbeuger',region:'core',types:['kraft','ausdauer'],equip:['wbench'],base:{kraft:10,ausdauer:15},secPerRep:2.6,arms:[-1,-1],props:[{t:'bench',x1:82,x2:190,y:136}],
+    cues:['Rücken auf der Bank, Po an der Bankkante, Hände greifen hinter dem Kopf die Bank.','Die gestreckten Beine bis senkrecht heben, der untere Rücken bleibt auf der Bank.','Langsam absenken, ohne den Boden zu berühren.'],
+    easier:'Leichter: Knie angewinkelt.',
+    kf:[{hip:[96,130],t:90,h:[[176,134],[176,134]],el:[[162,112],[162,112]],f:[[26,138],[26,140]],kn:[[61,134],[61,135]],d:1,hold:.2},{hip:[96,130],t:90,h:[[176,134],[176,134]],el:[[162,112],[162,112]],f:[[96,58],[97,58]],kn:[[96,94],[97,94]],d:1,hold:.3}]}),
+  benchkneetuck:GS({name:'Sitzende Knee Tucks auf der Bank',muscles:'Bauch · Hüftbeuger',region:'core',types:['kraft','hiit','ausdauer'],equip:['wbench'],base:{kraft:12,ausdauer:20},secPerRep:1.8,props:[{t:'bench',x1:40,x2:150,y:136}],
+    cues:['Am Ende der Bank sitzen, Hände hinter dem Po an der Bank, Oberkörper leicht zurücklehnen.','Die Beine nach vorn strecken, bis Körper und Beine fast eine Linie bilden.','Die Knie zur Brust ziehen und den Oberkörper dabei etwas aufrichten.'],
+    easier:'Leichter: Füße zwischendurch kurz absetzen.',
+    kf:[{hip:[144,130],t:210,h:[[118,134],[118,134]],el:[[120,112],[120,112]],f:[[210,112],[210,113]],kn:[[178,122],[178,123]],d:.8},{hip:[144,130],t:200,h:[[118,134],[118,134]],el:[[123,110],[123,110]],f:[[172,124],[173,124]],kn:[[166,96],[167,96]],d:.8,hold:.15}]}),
   /* Plyo-Box (Auswahl Dezember 2026) */
   boxtoetap:GS({name:'Box Toe Taps',muscles:'Waden · Kreislauf · Koordination',region:'lower',types:['hiit','ausdauer'],equip:['box'],timed:true,base:{ausdauer:30},secPerRep:.7,props:[{t:'box',x1:120,x2:172,y:140}],
     cues:['Vor der Box stehen, ein Fußballen tippt auf die Kante.','Im schnellen Wechsel die Füße tauschen, wie Laufen auf der Stelle, Arme schwingen mit.','Leicht und federnd auf den Fußballen bleiben.'],
@@ -2595,7 +2623,7 @@ const WARM_ACT={quads:['squat','reverselunge','sidelunge'],glutes:['bridge','rev
   calves:['calfraise','squat'],chest:['kneepushup','pushup'],shoulders:['shouldertaps','highplank','kneepushup'],arms:['kneepushup','pushup'],
   back:['superman','goodmorning','birddog'],core:['deadbug','highplank','climber'],side:['deadbug','shouldertaps'],neck:['shouldertaps','superman']};
 /* Exercises done one side at a time: the player runs them as two steps, left and right, with a short switch in between */
-const SIDED=new Set(['boxweightstepup','boxlatjump','boxelbridge','copenhagen','boxstepdown','boxlatstepdown','boxpistoloff','boxpistolto','bosuhop','bosusldl','bosurevlunge','bosubulgarian','bosuballpress','bosuplankrow','minikick','stepup','singlebridge','bulgarian','sldl','glutekickback','trxpistol','standkickback','standabduction','clamshell','bandsplitsquat',
+const SIDED=new Set(['dbbulgarian','boxweightstepup','boxlatjump','boxelbridge','copenhagen','boxstepdown','boxlatstepdown','boxpistoloff','boxpistolto','bosuhop','bosusldl','bosurevlunge','bosubulgarian','bosuballpress','bosuplankrow','minikick','stepup','singlebridge','bulgarian','sldl','glutekickback','trxpistol','standkickback','standabduction','clamshell','bandsplitsquat',
   'pallof','woodchop','kbclean','kbsldl','kbfloorpress','kbpress','trxonearmrow','trxkneedrive','trxsinglehamcurl','trxsidetuck','trxlungefly','dbstepup','trxlunge',
   'sideplank','legswing','quadstretch','hipflexor','shoulderstretch','hamstringlie','pigeon','figure4','seatedcalf','sidequad','supinetwist','hurdler','seatedtwist',
   'wgs','banana','legtoside','openbook','threadneedle','shoelace','tspine','anklecircle','crossfold',
@@ -4620,7 +4648,7 @@ pairInit();
 route();
 syncInit();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612222340').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612222350').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
    Every sheet that opens adds a history entry; closing it with its own button takes that entry back off. */
 (()=>{const CLOSE={sheet:()=>closeSheet(),wsheet:()=>closeList(),bsheet:()=>closeBands(),'q-sheet':()=>quitClose()};
   const stack=[];let skip=0;
