@@ -229,11 +229,13 @@ const TOOLS = [
       note: { type: 'string', description: 'Hinweis für Alex, ein Satz' },
       focus: { type: 'string', enum: ['upper', 'lower', 'full', 'core'] },
       type: { type: 'string', enum: ['kraft', 'hiit', 'ausdauer', 'stretch'] },
-      minutes: { type: 'number', minimum: 5, maximum: 90 },
+      minutes: { type: 'number', minimum: 5, maximum: 60, description: 'Hauptteil, HIIT höchstens 45' },
       equipment: { type: 'array', items: { type: 'string', enum: ['none', 'trx', 'band-short', 'band-long', 'bar', 'dumbbell', 'kettlebell', 'barbell', 'sandbag', 'ball', 'box', 'step', 'bosu', 'gymball', 'roller', 'slider'] }, description: 'Nur für Aufträge; sonst nimmt die App Alex’ Geräte' },
       exercises: { type: 'array', description: 'Für ein fertiges Workout', items: { type: 'object', required: ['exercise'], properties: {
         exercise: { type: 'string', description: 'Schlüssel oder Name' }, sets: { type: 'integer', minimum: 1, maximum: 10 }, reps: { type: 'integer' }, seconds: { type: 'integer' },
         weight: { type: ['number', 'string'], description: 'kg oder Bandfarbe' }, rest: { type: 'integer', description: 'Pause in s nach jedem Satz' }, per_side: { type: 'boolean' }, tip: { type: 'string' } } } },
+      warm_up: { type: 'string', enum: ['kurz', 'normal', 'lang'], description: 'Länge Aufwärmen (ca. 2 / 5 / 8 Min); lang z. B. bei schweren Beinen oder vor schwerem Krafttraining. Ohne Angabe gilt Alex’ Einstellung' },
+      cool_down: { type: 'string', enum: ['kurz', 'normal', 'lang'], description: 'Länge Cool-down (ca. 2 / 4 / 6 Min)' },
       replace: { type: 'boolean', default: false, description: 'Andere offene Pläne an diesem Tag ersetzen' },
     } },
     async run(a, env) {
@@ -242,7 +244,8 @@ const TOOLS = [
       if (a.title) p.title = String(a.title).slice(0, 40);
       if (a.note) p.note = String(a.note).slice(0, 240);
       if (a.focus) p.focus = a.focus; if (a.type) p.type = a.type;
-      if (a.minutes) p.dur = Math.round(a.minutes);
+      if (a.minutes) p.dur = Math.min(a.type === 'hiit' ? 45 : 60, Math.round(a.minutes));
+      if (a.warm_up) p.warm = a.warm_up; if (a.cool_down) p.cool = a.cool_down;
       if (a.equipment && a.equipment.length) p.equip = a.equipment;
       if (a.exercises && a.exercises.length) {
         p.items = a.exercises.map(e => { const k = resolveEx(N, e.exercise), it = { ex: k, name: nm(N, k), sets: e.sets || 3 };

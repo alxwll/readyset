@@ -118,6 +118,8 @@ button.day{background:none;border:0;padding:0;font-family:inherit;font-size:12px
 .field{display:flex;flex-direction:column;gap:8px}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface-2);border-radius:14px;padding:4px;gap:4px}
 .seg.four{grid-template-columns:repeat(4,1fr)}
+.ph-row{display:grid;grid-template-columns:92px 1fr;align-items:center;gap:10px;margin-top:8px}
+.ph-l{font-size:14px;font-weight:600;color:var(--ink)}
 @media (max-width:440px){.seg.four{grid-template-columns:repeat(2,1fr)}}
 .seg button{border:0;background:transparent;border-radius:10px;padding:9px 6px;font-weight:600;font-size:14px;color:var(--muted);display:flex;flex-direction:column;align-items:center;line-height:1.2;text-align:center}
 .seg button small{font-weight:500;font-size:11px;opacity:.85;margin-top:2px}
@@ -2434,12 +2436,18 @@ const SIDED=new Set(['minikick','stepup','singlebridge','bulgarian','sldl','glut
   'bosulunge','bosubalance','sliderreverselunge','slidersidelunge','steplateral','boxkneedrive','stepdeficitlunge','ballwoodchop','rollcalf','rollhamstring','rollquad','rollitband','rollglute','rolllat','seatedsidebend','neckstretch','kbrow']);
 /* A pure stretching or mobility session needs no extra warm-up or cool-down */
 const onlyMobility=w=>{const ks=(w.blocks&&w.blocks.length?w.blocks.flatMap(b=>b.items):w.items).map(i=>i.ex).filter(Boolean);return ks.length>0&&ks.every(k=>EX[k]&&EX[k].region==='mobility');};
+/* Warm-up and cool-down length: kurz (about 2 min, the original), normal (about 5 / 4 min), lang (about 8 / 6 min).
+   Longer warm-ups add mobility, activation and, before strength work, light ramp-up sets of the first exercise; longer cool-downs add stretches and rolling. */
+const PH_LEN=['kurz','normal','lang'], PH_LABEL={kurz:'Kurz',normal:'Normal',lang:'Lang'};
+const phLen=(w,k)=>{const v=(w&&w[k])||DB[k==='warm'?'wlen':'clen'];return PH_LEN.includes(v)?PH_LEN.indexOf(v):0;};
+function phaseMin(w){try{const ph=phaseSteps(w),sec=[...ph.warm,...ph.cool].reduce((a,x)=>a+x.sec+5,0);return Math.max(1,Math.round(sec/60));}catch(e){return 4;}}
 function phaseSteps(w){
-  const focus=w.focus||'full', need=partsNeed(w);
+  const focus=w.focus||'full', need=partsNeed(w), wl=phLen(w,'warm'), cl=phLen(w,'cool');
   if(!Object.keys(need).length){
     const used=new Set(workoutKeys(w)), free=k=>!used.has(k)&&!isBanned(k);
     const cardio=((w.items.some(i=>EX[i.ex]&&EX[i.ex].region==='upper')||focus==='upper')?['jack','stepjacks','highknees']:['highknees','stepjacks','jack']).find(free)||'stepjacks';
-    return {warm:[cardio,...WARMUP[focus].filter(free)].map(ex=>({ex,sec:30})),cool:COOLDOWN[focus].filter(free).map(ex=>({ex,sec:40}))};
+    const wf=[1,1.5,2.2][wl], cf=[1,1.6,2.4][cl];
+    return {warm:[cardio,...WARMUP[focus].filter(free)].map((ex,i)=>({ex,sec:Math.round((i?30*wf:[30,60,90][wl])/5)*5})),cool:COOLDOWN[focus].filter(free).map(ex=>({ex,sec:Math.round(40*cf/5)*5}))};
   }
   const sum=ps=>ps.reduce((a,p)=>a+(need[p]||0),0);
   const upperLoad=sum(['shoulders','chest','arms','back']), lowerLoad=sum(['quads','glutes','hamstrings','hips','calves']);
@@ -2448,14 +2456,21 @@ function phaseSteps(w){
   const used=new Set(workoutKeys(w)), free=k=>!used.has(k)&&EX[k]&&!isBanned(k);
   const cOpts=WARM_CARDIO[upperLoad>lowerLoad?'upper':'lower'].filter(free);
   const cardio=cOpts.length?cOpts[Math.floor(r()*cOpts.length)]:'stepjacks';
-  const warmMob=pickMobility(WARM_MOB.filter(free),need,2,seed);
+  const warmMob=pickMobility(WARM_MOB.filter(free),need,[2,3,4][wl],seed);
   const top=Object.entries(need).sort((a,b)=>b[1]-a[1])[0][0];
   const opts=(WARM_ACT[top]||WARM_ACT.quads).filter(k=>free(k)&&!warmMob.includes(k));
   const act=opts.length?opts[Math.floor(r()*opts.length)]:['squat','bridge','birddog','deadbug'].find(k=>free(k)&&!warmMob.includes(k))||'squat';
-  const cool=pickMobility(['quadstretch','forwardfold','childpose','hipflexor','shoulderstretch','hamstringlie','pigeon','figure4','seatedcalf','downdog','sidequad','supinetwist','foldedbutterfly','hurdler','seatedtwist','butterfly','kneestochest','happybaby','legsupwall','banana','legtoside','sphinx','openbook','threadneedle','seatedsidebend','neckstretch','straddlefold','shoelace','crossfold'].filter(free),need,3,seed+1);
+  const acts=[act]; if(wl){const o2=opts.filter(k=>k!==act); if(o2.length)acts.push(o2[Math.floor(r()*o2.length)]);}
+  /* ramp-up: light sets of the first strength exercise (normal 1, lang 2) */
+  const first=(w.items||[]).map(i=>i.ex).find(k=>EX[k]&&EX[k].region!=='mobility'&&!EX[k].timed&&(EX[k].equip||[]).some(e=>['dumbbell','kettlebell','barbell','sandbag','ball'].includes(e)));
+  const ramp=w.type==='kraft'&&first?Array.from({length:wl},()=>({ex:first,sec:40,note:'Leichter Anlaufsatz'})):[];
+  const cool=pickMobility(['quadstretch','forwardfold','childpose','hipflexor','shoulderstretch','hamstringlie','pigeon','figure4','seatedcalf','downdog','sidequad','supinetwist','foldedbutterfly','hurdler','seatedtwist','butterfly','kneestochest','happybaby','legsupwall','banana','legtoside','sphinx','openbook','threadneedle','seatedsidebend','neckstretch','straddlefold','shoelace','crossfold'].filter(free),need,[3,4,6][cl],seed+1);
   /* "Mit Ausrollen": two foam roller moves for the most worked muscles replace one stretch */
-  const rolls=DB.foam===true?pickMobility(['rollcalf','rollhamstring','rollquad','rollitband','rollglute','rollthoracic','rolllat'].filter(free),need,2,seed+2):[];
-  return {warm:[cardio,...warmMob,act].map(ex=>({ex,sec:30})),cool:[...rolls.map(ex=>({ex,sec:30})),...cool.slice(0,rolls.length?2:3).map(ex=>({ex,sec:40}))]};
+  const roll=DB.foam===true||(cl===2&&(DB.equip||[]).includes('roller'));
+  const rolls=roll?pickMobility(['rollcalf','rollhamstring','rollquad','rollitband','rollglute','rollthoracic','rolllat'].filter(free),need,cl===2?3:2,seed+2):[];
+  const nC=[3,4,6][cl]-(rolls.length?1:0), cs=[40,50,55][cl], rs=[30,40,45][cl], ws=[30,35,40][wl], as=[30,40,45][wl];
+  return {warm:[{ex:cardio,sec:[30,60,90][wl]},...warmMob.map(ex=>({ex,sec:ws})),...acts.map(ex=>({ex,sec:as})),...ramp],
+    cool:[...rolls.map(ex=>({ex,sec:rs})),...cool.slice(0,nC).map(ex=>({ex,sec:cs}))]};
 }
 const LEVELS={leicht:{f:.6,label:'Leicht',hiit:[30,10]},standard:{f:1,label:'Standard',hiit:[40,10]},hart:{f:1.4,label:'Hart',hiit:[45,10]}};
 const EQUIP=[{id:'none',label:'Bodyweight'},{id:'trx',label:'TRX'},{id:'band-short',label:'Band kurz'},{id:'band-long',label:'Band lang'},{id:'bar',label:'Klimmzugstange'},{id:'dumbbell',label:'Kurzhantel'},{id:'kettlebell',label:'Kettlebell'},
@@ -2525,7 +2540,7 @@ function load(){try{return JSON.parse(localStorage.getItem(KEY))||{};}catch(e){r
 function saveLocal(){if(window.RS_PEEK)return;try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){}}
 function save(){const ch=PAIR&&typeof pairTrack==='function'?pairTrack():false;saveLocal();remoteSaveSettings();if(ch)pairSoon();}
 const stored=load();
-const DB=Object.assign({sessions:[],level:'standard',favs:[],equip:['none'],emph:'mix',roll:{},prog:{},wucd:true,seeds:[],missing:[],load:{},voice:true,ban:[],plans:[]},stored);
+const DB=Object.assign({sessions:[],level:'standard',favs:[],equip:['none'],emph:'mix',roll:{},prog:{},wucd:true,wlen:'kurz',clen:'kurz',seeds:[],missing:[],load:{},voice:true,ban:[],plans:[]},stored);
 if(!Array.isArray(DB.plans))DB.plans=[];
 if(!Array.isArray(DB.ban))DB.ban=[];
 (DB.favs||[]).forEach(w=>migratePerSide(w));
@@ -2548,7 +2563,7 @@ const SYNC={state:'connecting',profile:null,sessions:null};
 const plain=x=>JSON.parse(JSON.stringify(x));
 function settingsDoc(){
   const roll={}; Object.keys(DB.roll).sort().slice(-14).forEach(k=>roll[k]=DB.roll[k]); DB.roll=roll;
-  return plain({level:DB.level,favs:DB.favs,equip:DB.equip,emph:DB.emph,gen:DB.gen,roll,prog:DB.prog,lvlSnooze:DB.lvlSnooze||0,ban:DB.ban,tempo:DB.tempo||{},lift:DB.lift||{},bands:DB.bands||{},wucd:DB.wucd,load:DB.load,voice:DB.voice,foam:DB.foam,seeds:DB.seeds,missing:DB.missing,updatedAt:Date.now()});
+  return plain({level:DB.level,favs:DB.favs,equip:DB.equip,emph:DB.emph,gen:DB.gen,roll,prog:DB.prog,lvlSnooze:DB.lvlSnooze||0,ban:DB.ban,tempo:DB.tempo||{},lift:DB.lift||{},bands:DB.bands||{},wucd:DB.wucd,wlen:DB.wlen,clen:DB.clen,load:DB.load,voice:DB.voice,foam:DB.foam,seeds:DB.seeds,missing:DB.missing,updatedAt:Date.now()});
 }
 let wTimer=null, writing=false, again=false;
 function remoteSaveSettings(){if(SYNC.state!=='cloud')return;clearTimeout(wTimer);wTimer=setTimeout(flushSettings,400);}
@@ -2606,6 +2621,7 @@ async function syncInit(){
       if(d.lift&&typeof d.lift==='object')DB.lift=clone(d.lift);
       if(d.bands&&typeof d.bands==='object')DB.bands=clone(d.bands);
       if(typeof d.wucd==='boolean')DB.wucd=d.wucd;
+      if(PH_LEN.includes(d.wlen))DB.wlen=d.wlen; if(PH_LEN.includes(d.clen))DB.clen=d.clen;
       if(typeof d.voice==='boolean')DB.voice=d.voice;
       if(typeof d.foam==='boolean')DB.foam=d.foam;
       ensurePlaces();
@@ -2777,6 +2793,7 @@ function generateStretch({focus,dur,level,equip,seed}){
 function generate({focus,type,dur,level,equip,emph,seed,vary}){
   if(type==='stretch') return generateStretch({focus,dur,level,equip,seed});
   vary=[1,2,3,4,5].includes(vary)?vary:3;
+  dur=Math.min(type==='hiit'?45:60,Math.max(5,Number(dur)||20));
   const r=rng(seed), lv=LEVELS[level];
   let sel=equip&&equip.length?equip:['none'];
   const [work,pause]=lv.hiit;
@@ -2840,7 +2857,8 @@ let WEEK_OPEN=null;
 const plansOn=k=>(DB.plans||[]).filter(p=>p&&p.date===k);
 const planDone=p=>DB.sessions.some(s=>s.plan===p.id);
 function todayPlan(){const k=dayKey(Date.now());return PLAN_OFF.has(k)?null:plansOn(k).find(p=>!planDone(p))||null;}
-function planWorkout(p,roll){
+function planWorkout(p,roll){const w=planWorkout0(p,roll);if(w){if(PH_LEN.includes(p.warm))w.warm=p.warm;if(PH_LEN.includes(p.cool))w.cool=p.cool;}return w;}
+function planWorkout0(p,roll){
   if(Array.isArray(p.items)&&p.items.length){
     const w=buildImported({mode:'create',title:p.title||'Geplantes Workout',focus:p.focus,note:p.note,
       items:p.items.map(it=>({...it,tip:[it.weight?(typeof it.weight==='number'?it.weight+' kg':String(it.weight)):'',it.tip||''].filter(Boolean).join(' · ')}))});
@@ -2983,7 +3001,7 @@ function renderHeute(){
         <div>
           <div class="eyebrow">${tp?'Geplant':'Workout des Tages'} · ${df.format(new Date())}</div>
           <h1 id="wod-name">${w.name}</h1>
-          <p class="meta">ca. ${estMin(w)} Min · ${w.items.length} Übungen · ${roundsLabel(w)} · ${LEVELS[w.level].label}${DB.wucd!==false?' · plus 4 Min Auf- und Abwärmen':''}</p>
+          <p class="meta">ca. ${estMin(w)} Min · ${w.items.length} Übungen · ${roundsLabel(w)} · ${LEVELS[w.level].label}${DB.wucd!==false&&!w.noPhases&&!onlyMobility(w)?` · plus ${phaseMin(w)} Min Auf- und Abwärmen`:''}</p>
           ${gearLine(w)}
           ${tp&&tp.note?`<p class="plan-note">${esc(tp.note)}</p>`:''}
         </div>
@@ -3143,12 +3161,13 @@ function renderBauen(){
     <div class="field"><div class="eyebrow">Fokus</div>${picSeg('Fokus',['full','upper','core','lower'].map(k=>[k,FOCUS[k],'',FOCUS_PIC[k]]),g.focus,4)}</div>
     <div class="field"><div class="eyebrow">Trainingsart</div>${picSeg('Trainingsart',Object.entries(TYPES).map(([k,v])=>[k,v.label,'',TYPE_PIC[k]]),g.type,4)}<p class="note type-hint">${TYPES[g.type].hint}</p></div>
     <div class="field"><label class="eyebrow" for="dur">Dauer</label>
-      <div class="range-row">${g.type==='stretch'?`<input type="range" id="dur" min="0" max="${SDUR.length-1}" step="1" value="${SDUR.indexOf(stretchDur())}" aria-valuetext="${stretchDur()} Minuten"><span class="range-val" id="dur-val">${stretchDur()} Min</span>`:`<input type="range" id="dur" min="10" max="45" step="5" value="${g.dur}"><span class="range-val" id="dur-val">${g.dur} Min</span>`}</div>
-      <p class="note">${g.type==='stretch'?'Eigene Dauer fürs Dehnen, 5 bis 30 Minuten.':'Diese Dauer nutzt auch das Workout des Tages.'}</p></div>
+      <div class="range-row">${g.type==='stretch'?`<input type="range" id="dur" min="0" max="${SDUR.length-1}" step="1" value="${SDUR.indexOf(stretchDur())}" aria-valuetext="${stretchDur()} Minuten"><span class="range-val" id="dur-val">${stretchDur()} Min</span>`:`<input type="range" id="dur" min="10" max="${g.type==='hiit'?45:60}" step="5" value="${Math.min(g.dur,g.type==='hiit'?45:60)}"><span class="range-val" id="dur-val">${Math.min(g.dur,g.type==='hiit'?45:60)} Min</span>`}</div>
+      <p class="note">${g.type==='stretch'?'Eigene Dauer fürs Dehnen, 5 bis 30 Minuten.':(g.type==='hiit'?'HIIT geht bis 45 Minuten. ':'')+'Diese Dauer nutzt auch das Workout des Tages.'}</p></div>
     ${g.type==='stretch'?'':varyBlock(w)}
     <div class="field"><div class="eyebrow">Intensität</div>${picSeg('Intensität',Object.keys(LEVELS).map((k,i)=>[k,LEVELS[k].label,g.type==='stretch'?HOLD[k]+' s halten':'',levelPic(i+1)]),DB.level,3,'lv')}</div>
     <div class="field"><div class="eyebrow">Extras</div>
-      ${g.type==='stretch'?'':toggleRow('wucd',DB.wucd!==false,EXTRA_PIC.warm,'Aufwärmen & Cool-down','Je ca. 2 Min, passend zum Fokus. Zählt nicht zur Workout-Zeit.')}
+      ${g.type==='stretch'?'':toggleRow('wucd',DB.wucd!==false,EXTRA_PIC.warm,'Aufwärmen & Cool-down',`Zusammen ca. ${phaseMin(w)} Min, passend zum Fokus. Zählt nicht zur Workout-Zeit.`)}
+      ${g.type==='stretch'||DB.wucd===false?'':[['wlen','Aufwärmen',{kurz:'ca. 2 Min',normal:'ca. 5 Min',lang:'ca. 8 Min'}],['clen','Cool-down',{kurz:'ca. 2 Min',normal:'ca. 4 Min',lang:'ca. 6 Min'}]].map(([k,l,sub])=>`<div class="ph-row"><span class="ph-l">${l}</span><div class="seg ph" role="group" aria-label="${l}">${PH_LEN.map(v=>`<button data-ph="${k}" data-v="${v}" aria-pressed="${(DB[k]||'kurz')===v}">${PH_LABEL[v]}<small>${sub[v]}</small></button>`).join('')}</div></div>`).join('')}
       ${toggleRow('foam',DB.foam===true,EXTRA_PIC.roll,'Ausrollen',g.type==='stretch'?foamTxt(stretchDur()):'2 Übungen mit der Faszienrolle im Cool-down')}
       <p class="note">Gilt auch für das Workout des Tages und deine Favoriten.</p></div>
 
@@ -3184,6 +3203,7 @@ function renderBauen(){
   bindPlace();
   view.querySelectorAll('[data-toggle]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.toggle,on=b.getAttribute('aria-checked')!=='true';
     if(k==='wucd')DB.wucd=on; else DB.foam=on; save(); renderBauen(); const n=view.querySelector(`[data-toggle="${k}"]`); if(n)n.focus();}));
+  view.querySelectorAll('[data-ph]').forEach(b=>b.addEventListener('click',()=>{DB[b.dataset.ph]=b.dataset.v;save();renderBauen();const n=view.querySelector(`[data-ph="${b.dataset.ph}"][data-v="${b.dataset.v}"]`);if(n)n.focus();}));
   view.querySelectorAll('[data-emph]').forEach(b=>b.addEventListener('click',()=>{DB.emph=b.dataset.emph;save();renderBauen();}));
   document.getElementById('gen-roll').addEventListener('click',()=>{genSeed=hashStr(String(genSeed)+'x');renderBauen();});
   document.getElementById('gen-fav').addEventListener('click',()=>{
@@ -3434,7 +3454,7 @@ function renderUebungen(){
 }
 
 /* Backup: export all personal data as text, import it into another copy of the app. Import merges: sessions and favourites are added, settings and saved loads are taken over */
-const BK_KEYS=['level','equip','emph','gen','prog','lvlSnooze','ban','tempo','lift','bands','wucd','load','foam','seeds','missing','roll','plans'];
+const BK_KEYS=['level','equip','emph','gen','prog','lvlSnooze','ban','tempo','lift','bands','wucd','wlen','clen','load','foam','seeds','missing','roll','plans'];
 function exportData(){return JSON.stringify({app:'ready-set',v:1,at:new Date().toISOString(),sessions:DB.sessions,favs:DB.favs,settings:Object.fromEntries(BK_KEYS.map(k=>[k,DB[k]]))});}
 function importData(txt){
   let d; try{d=JSON.parse(String(txt).trim());}catch(e){return {ok:false,msg:'Das ist kein gültiger Datensatz. Nimm die Backup-Datei oder den vollständigen Text aus „Daten kopieren“.'};}
@@ -3888,7 +3908,7 @@ function startWorkout(w){
     steps.push({type:'rest',phase:base.phase,kind:'side',sec:5,round:base.round,rounds:base.rounds,block:base.block,blocks:base.blocks});
     steps.push({...base,...per,side:'Rechte Seite'});};
   if(withWU){ph.warm.forEach((x,i)=>{if(i)steps.push({type:'rest',phase:'warm',kind:'flow',sec:5});
-      pushWork({type:'flow',phase:'warm',ex:x.ex,idx:i+1,of:ph.warm.length},{sec:x.sec});});
+      pushWork({type:'flow',phase:'warm',ex:x.ex,idx:i+1,of:ph.warm.length,...(x.note?{note:x.note,tip:'Etwa die Hälfte deines Arbeitsgewichts, locker und sauber.'}:{})},{sec:x.sec});});
     steps.push({type:'rest',phase:'gatepre',kind:'gate',label:'Aufwärmen geschafft'});}
   if(w.format==='sets') w.items.forEach((it,i)=>{for(let k=1;k<=it.sets;k++){
     const v=it.sec?{sec:it.sec}:{reps:it.reps};
@@ -4396,5 +4416,5 @@ pairInit();
 route();
 syncInit();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612221300').catch(()=>{}));</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612221600').catch(()=>{}));</script>
 </html>
