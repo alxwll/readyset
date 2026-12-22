@@ -2117,10 +2117,10 @@ Object.assign(EX,{
     kf:[{hip:[110,92],t:180,h:[160,58],f:[[130,157],[60,127]],d:1,hold:.2},{hip:[110,92],t:180,h:[116,124],f:[[130,157],[60,127]],d:.6},
         {hip:[100,122],t:176,h:[106,152],f:[[130,157],[60,127]],d:.9,hold:.2},{hip:[110,92],t:180,h:[116,124],f:[[130,157],[60,127]],d:.9}]},
   bosuballpress:{name:'Standwaage mit Ball auf dem BOSU',muscles:'Balance · Po · hintere Oberschenkel · Schultern',region:'full',types:['kraft','ausdauer'],equip:['ball'],equipAny:['ball','kettlebell','dumbbell'],needs:['bosu'],base:{kraft:8,ausdauer:12},even:true,
-    view:'side',arms:[1,1],legs:[-1,-1],secPerRep:3.4,props:[DOME(110),...BALL],
+    view:'side',arms:[1,1],legs:[-1,-1],secPerRep:3.4,props:[DOME(110),{t:'ball',at:'hand0',r:14,dx:-2,dy:-12,under:true}],
     cues:['Auf einem Bein mittig auf der Kuppel, Ball mit beiden Händen.','Standwaage: Oberkörper nach vorn neigen, Ball Richtung Boden, freies Bein gestreckt nach hinten.','Aufrichten, Ball über den Kopf strecken und das freie Knie nach vorn auf Hüfthöhe ziehen. Pro Bein die Hälfte.'],
     easier:'Leichter: freier Fuß tippt auf die Kuppel, oder leichterer Ball.',
-    kf:[{hip:[110,85],t:180,h:[113,-7],f:[[110,157],[128,115]],d:.8,hold:.25},{hip:[106,87],t:153,h:[140,66],f:[[110,157],[92,138]],d:.8},{hip:[106,92],t:116,h:[144,130],f:[[110,157],[40,108]],d:.8,hold:.3},{hip:[106,87],t:153,h:[140,66],f:[[110,157],[92,138]],d:.8}]},
+    kf:[{hip:[110,85],t:180,h:[116,10],f:[[110,157],[128,115]],d:.8,hold:.25},{hip:[106,87],t:153,h:[152,62],f:[[110,157],[92,138]],d:.8},{hip:[106,92],t:116,h:[168,104],f:[[110,157],[40,108]],d:.8,hold:.3},{hip:[106,87],t:153,h:[152,62],f:[[110,157],[92,138]],d:.8}]},
 });
 
 function prep(ex){
@@ -2188,7 +2188,8 @@ function figure(key,speed=1){
   const el={}, props=ex.props||[], back=[], front=[], depth=[];
   props.forEach(pr=>{if(pr.t==='fist'){const c=mk('circle','f-fist back');c.setAttribute('r',6.5);depth.push([pr,c,true]);}
     else if(pr.t==='kb'&&pr.depth){const g=document.createElementNS(NS,'g');g.setAttribute('class','f-kb back');g.innerHTML='<path class="f-kbh"/><circle r="7.5"/>';svg.appendChild(g);depth.push([pr,g,true]);}
-    else if(pr.t==='ball'&&pr.depth){const c=mk('circle','f-ball back');c.setAttribute('r',pr.r||10);depth.push([pr,c,true]);}});
+    else if(pr.t==='ball'&&pr.depth){const c=mk('circle','f-ball back');c.setAttribute('r',pr.r||10);depth.push([pr,c,true]);}
+    else if(pr.t==='ball'&&pr.under){const c=mk('circle','f-ball');c.setAttribute('r',pr.r||10);front.push([pr,c]);}});
   props.forEach(pr=>{
     if(pr.t==='bar'){const b=mk('line','f-bar');b.setAttribute('x1',50);b.setAttribute('x2',170);b.setAttribute('y1',pr.y);b.setAttribute('y2',pr.y);}
     else if(pr.t==='bench'){const b=mk('polyline','f-furn');b.setAttribute('points',`${pr.x1},${GROUND+5} ${pr.x1},${pr.y} ${pr.x2},${pr.y} ${pr.x2},${GROUND+5}`);}
@@ -2218,7 +2219,7 @@ function figure(key,speed=1){
     else if(pr.t==='kb'){const g=document.createElementNS(NS,'g');g.setAttribute('class','f-kb');g.innerHTML='<path class="f-kbh"/><circle r="7.5"/>';svg.appendChild(g);if(pr.depth)depth.push([pr,g,false]);else front.push([pr,g]);}
     else if(pr.t==='plate'){const c=mk('circle','f-plate');c.setAttribute('r',13);front.push([pr,c]);}
     else if(pr.t==='bag'){const c=mk('rect','f-bag');c.setAttribute('width',32);c.setAttribute('height',16);c.setAttribute('rx',7);front.push([pr,c]);}
-    else if(pr.t==='ball'){const c=mk('circle','f-ball');c.setAttribute('r',pr.r||10);if(pr.depth)depth.push([pr,c,false]);else front.push([pr,c]);}
+    else if(pr.t==='ball'&&!pr.under){const c=mk('circle','f-ball');c.setAttribute('r',pr.r||10);if(pr.depth)depth.push([pr,c,false]);else front.push([pr,c]);}
     else if(pr.t==='roller'&&pr.at){const c=mk('circle','f-roller');c.setAttribute('r',8);front.push([pr,c]);}
     else if(pr.t==='disc'){const c=mk('ellipse','f-disc');c.setAttribute('rx',9);c.setAttribute('ry',3);front.push([pr,c]);}});
   if(ex.grip){const g=document.createElementNS(NS,'g');g.setAttribute('class','f-grip');
