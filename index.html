@@ -1986,6 +1986,37 @@ Object.assign(EX,{
     cues:['Am Ende der Bank sitzen, Hände hinter dem Po an der Bank, Oberkörper leicht zurücklehnen.','Die Beine nach vorn strecken, bis Körper und Beine fast eine Linie bilden.','Die Knie zur Brust ziehen und den Oberkörper dabei etwas aufrichten.'],
     easier:'Leichter: Füße zwischendurch kurz absetzen.',
     kf:[{hip:[144,130],t:210,h:[[118,134],[118,134]],el:[[120,112],[120,112]],f:[[210,112],[210,113]],kn:[[178,122],[178,123]],d:.8},{hip:[144,130],t:200,h:[[118,134],[118,134]],el:[[123,110],[123,110]],f:[[172,124],[173,124]],kn:[[166,96],[167,96]],d:.8,hold:.15}]}),
+  /* Bälle (Auswahl Dezember 2026); the turning ones have a 3D figure (F3), the kf here is the flat fallback */
+  ballrotslam:{name:'Seitlicher Rotations-Slam',muscles:'Schräge Bauchmuskeln · Schultern · Kreislauf',region:'full',types:['hiit','ausdauer'],equip:['slamball'],base:{ausdauer:12},even:true,
+    view:'front',arms:[-1,1],legs:[1,-1],secPerRep:2.2,props:BALL,
+    cues:['Hüftbreit stehen, den Ball über eine Schulter heben.','Oberkörper drehen und den Ball kraftvoll neben den gegenüberliegenden Fuß auf den Boden schlagen.','Ball aufheben, über die andere Schulter heben und zur anderen Seite schlagen.'],
+    easier:'Leichter: leichterer Ball oder ohne Sprung aus den Knien, nur mit Drehung schlagen.',
+    kf:[{hip:[110,98],t:176,h:[[124,22],[134,26]],f:[[96,172],[124,172]],ball:[130,14],d:.4,hold:.1},{hip:[104,124],t:204,tl:.85,h:[[72,152],[80,152]],f:[[96,172],[124,172]],ball:[74,160],d:.25,hold:.2}]},
+  slamburpee:GS({name:'Slam Ball Burpee',muscles:'Ganzkörper · Kreislauf',region:'full',types:['hiit','ausdauer'],equip:['slamball'],base:{ausdauer:8},secPerRep:4.5,props:BALL,
+    cues:['Ball über den Kopf heben und mit voller Kraft auf den Boden schlagen.','Hände neben den Ball, in den Liegestütz springen und einen Liegestütz machen.','Füße zurück zum Ball springen, Ball aufheben und wieder über den Kopf strecken.'],
+    easier:'Leichter: in den Liegestütz und zurück steigen statt springen, Liegestütz auf den Knien.',
+    kf:[{hip:[110,96],t:182,h:[114,8],f:[110,168],ball:[114,2],d:.3,hold:.1},{hip:[92,126],t:124,h:[136,150],f:[110,172],ball:[140,162],d:.15},{hip:[72,142],t:114.8,h:[114,172],f:[8,172],ball:[140,162],d:.3},{hip:[72,156],t:101,h:[114,172],f:[8,172],ball:[140,162],d:.35,hold:.1},{hip:[72,142],t:114.8,h:[114,172],f:[8,172],ball:[140,162],d:.35},{hip:[90,140],t:125,h:[128,162],f:[100,172],ball:[134,158],d:.3},{hip:[110,96],t:180,h:[116,60],f:[110,172],ball:[122,58],d:.4}]}),
+  ballrotwall:{name:'Seitlicher Wandwurf aus der Drehung',muscles:'Schräge Bauchmuskeln · Schultern · Explosivkraft',region:'core',types:['hiit','kraft'],equip:['ball'],base:{kraft:10,ausdauer:14},secPerRep:2,
+    view:'front',arms:[-1,1],legs:[1,-1],props:[{t:'wall',x:204},...BALL],
+    cues:['Seitlich zur Wand stehen, gut einen Meter entfernt, Knie leicht gebeugt.','Ball zur hinteren Hüfte drehen, dann aus Hüfte und Rumpf explosiv gegen die Wand werfen.','Ball fangen, mit der Drehung abbremsen und direkt wieder werfen. Danach Seite wechseln.'],
+    easier:'Leichter: näher an die Wand, leichterer Ball, weniger Schwung.',
+    kf:[{hip:[100,108],t:186,tl:.92,h:[[74,122],[84,124]],f:[[84,172],[116,172]],ball:[76,130],d:.4,hold:.15},{hip:[106,102],t:172,h:[[146,74],[152,78]],f:[[84,172],[116,172]],ball:[150,68],d:.15},{hip:[106,102],t:172,h:[[146,74],[152,78]],f:[[84,172],[116,172]],ball:[194,64],d:.25,hold:.15}]},
+  balloverheadwall:GS({name:'Wurf über Kopf gegen die Wand',muscles:'Schultern · Bauch · Latissimus',region:'upper',types:['hiit','kraft'],equip:['ball'],base:{kraft:10,ausdauer:15},secPerRep:1.8,props:[{t:'wall',x:192},...BALL],
+    cues:['Frontal zur Wand, Schrittstellung, Ball mit beiden Händen hinter dem Kopf.','Bauch anspannen und den Ball mit Armen und Rumpf kräftig gegen die Wand werfen.','Ball fangen, über den Kopf zurückführen und wieder werfen.'],
+    easier:'Leichter: leichterer Ball, näher an der Wand.',
+    kf:[{hip:[104,100],t:188,h:[96,18],f:[[112,172],[94,172]],ball:[90,10],d:.4,hold:.1},{hip:[110,100],t:172,h:[156,44],f:[[112,172],[94,172]],ball:[156,40],d:.12},{hip:[110,100],t:172,h:[156,44],f:[[112,172],[94,172]],ball:[178,38],d:.2,hold:.15}]}),
+  wallballsitup:GS({name:'Wall Ball Sit-up',muscles:'Gerade Bauchmuskeln · Hüftbeuger',region:'core',types:['kraft','ausdauer'],equip:['ball'],base:{kraft:12,ausdauer:18},secPerRep:2.6,arms:[-1,-1],props:[{t:'wall',x:196},...BALL],
+    cues:['Rückenlage, Füße flach vor einer Wand, Ball mit gestreckten Armen über dem Kopf.','Mit dem Ball aufrollen und ihn oben gegen die Wand werfen.','Ball fangen und langsam Wirbel für Wirbel zurück ablegen.'],
+    easier:'Leichter: Ball nur zur Wand führen statt werfen, oder weiter weg von der Wand.',
+    kf:[{hip:[106,167],t:-92,h:[20,164],f:[160,172],ball:[14,164],d:.9,hold:.1},{hip:[106,167],t:-148,h:[134,84],f:[160,172],ball:[140,78],d:.25},{hip:[106,167],t:-150,h:[136,86],f:[160,172],ball:[184,80],d:.3,hold:.15}]}),
+  balllungerot:GS({name:'Ausfallschritt mit Rotation',muscles:'Beine · Po · Rumpf',region:'lower',types:['kraft'],equip:['ball'],equipAny:['ball','slamball'],base:{kraft:10},even:true,secPerRep:3.5,props:BALL,
+    cues:['Aufrecht stehen, Ball mit beiden Händen vor der Brust.','Großer Schritt nach vorn, tief gehen und den Ball mit gestreckten Armen über das vordere Knie drehen.','Zurück zur Mitte drehen, hochdrücken und mit dem anderen Bein wiederholen.'],
+    easier:'Leichter: Ball nah am Körper halten, weniger tief gehen.',
+    kf:[{hip:[104,100],t:180,h:[128,70],f:[[108,172],[100,172]],ball:[134,66],d:.6,hold:.1},{hip:[100,132],t:178,h:[124,112],f:[[136,172],[62,168]],ball:[130,116],d:.6},{hip:[100,132],t:178,h:[92,118],f:[[136,172],[62,168]],ball:[88,122],d:.5,hold:.2}]}),
+  ballpushroll:GS({name:'Push-up mit Ballrollen',muscles:'Brust · Schultern · Trizeps · Rumpf',region:'upper',types:['kraft'],equip:['ball'],equipAny:['ball','slamball'],base:{kraft:8},even:true,secPerRep:3.5,props:[{t:'ball',at:'hand0',r:12}],
+    cues:['Liegestütz, eine Hand oben auf dem Ball, die andere am Boden.','Einen Liegestütz machen, Körper bleibt in einer Linie.','Oben den Ball zur anderen Hand rollen, Hände tauschen und wiederholen.'],
+    easier:'Leichter: auf den Knien, oder ohne Liegestütz nur den Ball hin und her rollen.',
+    kf:[{hip:[105,141],t:114.8,h:[[150,148],[144,172]],f:[40,172],ball:[150,160],d:.8,hold:.1},{hip:[105,154],t:102,h:[[150,148],[144,172]],f:[40,172],ball:[150,160],d:.8,hold:.1}]}),
   /* Plyo-Box (Auswahl Dezember 2026) */
   boxtoetap:GS({name:'Box Toe Taps',muscles:'Waden · Kreislauf · Koordination',region:'lower',types:['hiit','ausdauer'],equip:['box'],timed:true,base:{ausdauer:30},secPerRep:.7,props:[{t:'box',x1:120,x2:172,y:140}],
     cues:['Vor der Box stehen, ein Fußballen tippt auf die Kante.','Im schnellen Wechsel die Füße tauschen, wie Laufen auf der Stelle, Arme schwingen mit.','Leicht und federnd auf den Fußballen bleiben.'],
@@ -2436,7 +2467,8 @@ function blend(a,b,t){
     if(isT(A)&&isT(B))return {to:lerpV(A.to,B.to,t),bend:lerpV(A.bend,B.bend,t)};
     return [L(A[0],B[0]),L(A[1],B[1])];};
   return {hip:lerpV(a.hip,b.hip,t),torso:L(a.torso,b.torso),twist:(a.twist||0)+((b.twist||0)-(a.twist||0))*t,
-    arms:[side(a,b,'arms',0),side(a,b,'arms',1)],legs:[side(a,b,'legs',0),side(a,b,'legs',1)]};}
+    arms:[side(a,b,'arms',0),side(a,b,'arms',1)],legs:[side(a,b,'legs',0),side(a,b,'legs',1)],
+    ...(a.ball&&b.ball?{ball:lerpV(a.ball,b.ball,t)}:{})};}
 /* keyframes: [pose, seconds to move to the next one], eased */
 function pose3(d,t){const k=d.kf;let u=((t%d.total)+d.total)%d.total;
   for(let i=0;i<k.length;i++){const s=k[i][1];if(u<=s){const e=u/s,f=e*e*(3-2*e);return blend(k[i][0],k[(i+1)%k.length][0],f);}u-=s;}
@@ -2452,7 +2484,7 @@ function render(svg,d,cam,t){
   /* framing from every pose of the exercise, so the picture stays still while the limbs move. From the side the
      feet stand on the ground line; looking down, the figure is centred. The whole movement stays inside the stage
      (zooming out if needed), and a flat, lying figure sits towards the middle instead of on the lower edge */
-  if(!d._pts){d._pts=[];d.kf.forEach(([p])=>{const q=joints(p);d._pts.push(q.hip,q.sc,q.head,...q.arms.flat(),...q.legs.flat());});
+  if(!d._pts){d._pts=[];d.kf.forEach(([p])=>{const q=joints(p);d._pts.push(q.hip,q.sc,q.head,...q.arms.flat(),...q.legs.flat());if(p.ball)d._pts.push(p.ball);});
     if(d.mat){const [x0,x1,zw]=d.mat;d._pts.push([x0,-1,-zw],[x1,-1,-zw],[x1,-1,zw],[x0,-1,zw]);}
     if(d.box){const [x0,x1,z0,z1,bh]=d.box;[x0,x1].forEach(x=>[z0,z1].forEach(z=>d._pts.push([x,0,z],[x,bh,z])));}
     d._mid=[(j.hip[0]+j.sc[0])/2,0,0];
@@ -2480,6 +2512,8 @@ function render(svg,d,cam,t){
   const s0=P(j.arms[0][0]),s1=P(j.arms[1][0]),sw=Math.hypot(s0.x-s1.x,s0.y-s1.y);
   parts.push({d:depth([j.hip,j.sc]),torso:Math.min(21,11+sw/2),pts:[j.hip,j.sc]});
   const h=P(j.head); parts.push({d:h.d,head:true});
+  /* a ball (slam ball, medicine ball): where the pose puts it, else between the hands */
+  if(d.ball){const bp=pose3(d,t).ball||lerpV(j.arms[0][2],j.arms[1][2],.5);parts.push({d:P(bp).d+.2,ball:P(bp)});}
   parts.sort((a,b)=>a.d-b.d);
   let out=d.mat?'':`<polygon class="f-shadow" points="${disc.map(P).map(p=>f1(p.x)+','+f1(p.y)).join(' ')}" opacity="${(k*.9).toFixed(2)}"/>`;
   /* lying exercises: a mat under the body shows the figure lies on the floor, also from above */
@@ -2493,6 +2527,7 @@ function render(svg,d,cam,t){
     F.map(f=>({f,d:depth(f)})).sort((a,b)=>a.d-b.d).forEach(({f})=>{out+=`<polygon class="f-box" points="${poly(f)}"/>`;});}
   parts.forEach(pt=>{
     if(pt.head){out+=`<circle class="f-head" cx="${f1(h.x)}" cy="${f1(h.y)}" r="${HEAD}"/>`;return;}
+    if(pt.ball){out+=`<circle class="f-ball" cx="${f1(pt.ball.x)}" cy="${f1(pt.ball.y)}" r="${d.ball}"/>`;return;}
     const pl=poly(pt.pts);
     if(pt.torso){out+=`<polyline class="f-torso" points="${pl}" style="stroke-width:${pt.torso.toFixed(1)}"/>`;return;}
     if(!pt.far)out+=`<polyline class="f-halo" points="${pl}"/>`;
@@ -2550,9 +2585,34 @@ const fsd=k=>k?{hip:[-6,65,0],torso:[.4,.92,0],arms:[[[.95,-.15,.05],[1,.05,0]]]
 const lsd=k=>k?{hip:[-7,70,-1],torso:[.36,.93,0],arms:[[[.95,-.15,.05],[1,.05,0]]],legs:[{to:[4,1,12],bend:[1,0,.2]},{to:[2,36,-7],bend:[1,0,0]}]}
   :{hip:[0,107,0],torso:[0,1,0],arms:[[[.15,-1,.05],[.35,-.95,0]]],legs:[{to:[6,42,12],bend:[1,0,.1]},{to:[0,36,-7],bend:[1,0,0]}]};
 const cph=low=>({hip:[0,39,0],torso:[1,.02,0],twist:90,arms:[[[0,-1,0],[0,-.04,-1]],[[0,1,-.08],[0,1,-.08]]],legs:[low,[[-1,0,0],[-1,-.02,0]]]});
+/* ball exercises (Dezember 2026). s = 1 for the left side, -1 for the right (z mirrored, twist flipped) */
+const Z=(v,s)=>[v[0],v[1],v[2]*s];
+const HB=(ball,s,bend)=>[{to:add(ball,[-3,0,4]),bend:Z(bend,1)},{to:add(ball,[-3,0,-4]),bend:Z(bend,-1)}];
+const wideLegs=(h=1)=>[{to:[2,h,14],bend:[1,0,.25]},{to:[2,h,-14],bend:[1,0,-.25]}];
+/* rotational slam: ball over one shoulder, then slammed with a turn beside the opposite foot */
+const rsUp=s=>({hip:[0,70,0],torso:[0,1,0],twist:22*s,ball:[-4,154,-13*s],arms:HB([-4,148,-13*s],s,[-.4,.2,1]),legs:wideLegs()});
+const rsDown=s=>({hip:[-14,44,0],torso:[.74,.67,0],twist:-34*s,ball:[30,9,20*s],arms:HB([30,32,17*s],s,[0,-.2,1]),legs:wideLegs()});
+/* rotational wall throw: standing side-on to a wall on the left, the ball is loaded at the right hip and thrown from the turn */
+const rwLoad={hip:[0,64,0],torso:[.08,1,0],twist:55,ball:[6,72,-22],arms:HB([6,72,-22],1,[.2,-.3,1]),legs:wideLegs()};
+const rwThrow={hip:[0,70,0],torso:[0,1,0],twist:-28,ball:[6,112,46],arms:HB([6,110,32],1,[.2,-.2,1]),legs:wideLegs()};
+const rwWall={...rwThrow,ball:[6,114,71]};
+const rwCatch={hip:[0,68,0],torso:[0,1,0],twist:-20,ball:[6,108,30],arms:HB([6,106,28],1,[.2,-.3,1]),legs:wideLegs()};
+/* lunge with rotation: step forward with the left leg, turn the straight arms with the ball over the front knee */
+const lrStand={hip:[0,72,0],torso:[0,1,0],ball:[20,108,0],arms:HB([16,106,0],1,[0,-1,.4]),legs:[{to:[0,1,7],bend:[1,0,0]},{to:[0,1,-7],bend:[1,0,0]}]};
+const lrLow=(s,turn)=>({hip:[-3,40,0],torso:[.02,1,0],twist:turn?-55*s:0,ball:turn?[20,84,30*s]:[34,84,0],arms:turn?HB([18,82,26*s],1,[0,-.4,1]):HB([30,84,0],1,[0,-.6,1]),
+  legs:s>0?[{to:[30,1,8],bend:[1,0,0]},{to:[-36,3,-8],bend:[.2,-1,0]}]:[{to:[-36,3,8],bend:[.2,-1,0]},{to:[30,1,-8],bend:[1,0,0]}]});
+/* push-up with one hand on the ball, the ball rolls across to the other hand between reps */
+const pp=(low,ballZ,lHand,rHand)=>{const dir=low?N([.984,.178,0]):N([.92,.39,0]),hip=add([-102,1,0],dir,72);
+  return {hip,torso:dir,ball:[10,11,ballZ],arms:[{to:lHand,bend:[-.3,0,1]},{to:rHand,bend:[-.3,0,-1]}],legs:[{to:[-102,1,5],bend:[0,-1,0]},{to:[-102,1,-5],bend:[0,-1,0]}]};};
+const PL=[[10,22,18],[10,1,-17]], PR=[[10,1,17],[10,22,-18]];
 const wi=[0.6,...Array(13).fill(.28),1.2,...Array(13).fill(.22)];
 const wo=[...WGS_M.keys(),...[...WGS_M.keys()].slice(1,-1).reverse()];
 return {figure,viewButtons,DATA:{
+  ballrotslam:make({ball:9,cam:{yaw:62,pitch:10,zoom:1.1},still:.5,kf:[[rsUp(-1),.5],[rsUp(-1),.25],[rsDown(-1),.5],[rsDown(-1),.35],[rsUp(1),.5],[rsUp(1),.25],[rsDown(1),.5],[rsDown(1),.35]]}),
+  ballrotwall:make({ball:9,box:[-60,60,80,84,150],cam:{yaw:128,pitch:14,zoom:1.1},still:.6,kf:[[rwLoad,.4],[rwLoad,.2],[rwThrow,.2],[rwWall,.25],[rwWall,.25],[rwCatch,.3]]}),
+  balllungerot:make({ball:9,cam:{yaw:55,pitch:12,zoom:1.1},still:1.4,kf:[[lrStand,.6],[lrLow(1,0),.5],[lrLow(1,1),.5],[lrLow(1,1),.3],[lrLow(1,0),.6],[lrStand,.6],[lrLow(-1,0),.5],[lrLow(-1,1),.5],[lrLow(-1,1),.3],[lrLow(-1,0),.6]]}),
+  ballpushroll:make({ball:11,cam:{yaw:32,pitch:24,zoom:1.1},still:.4,kf:[[pp(0,18,...PL),.7],[pp(1,18,...PL),.7],[pp(0,18,...PL),.4],[pp(0,0,[10,22,2],[10,1,-17]),.4],[pp(0,-18,...PR),.7],[pp(1,-18,...PR),.7],[pp(0,-18,...PR),.4],[pp(0,0,[10,1,17],[10,22,-2]),.4]]}),
+
   yraise:raise([[.72,.2,.7],[.74,.2,.68]]),traise:raise([[.04,.36,1],[.04,.34,1]]),wraise:raise([[-.5,.22,.84],[.68,.18,.72]]),
   russiantwist:make({mat:[-60,64,28],cam:{yaw:40,pitch:22,zoom:1.3},still:.3,kf:[[rt(-42),.25],[rt(-42),.55],[rt(42),.25],[rt(42),.55]]}),
   /* Copenhagen Plank: side plank on the left forearm (twist 90 turns the left shoulder down), the right leg lies on the box,
@@ -2623,7 +2683,7 @@ const WARM_ACT={quads:['squat','reverselunge','sidelunge'],glutes:['bridge','rev
   calves:['calfraise','squat'],chest:['kneepushup','pushup'],shoulders:['shouldertaps','highplank','kneepushup'],arms:['kneepushup','pushup'],
   back:['superman','goodmorning','birddog'],core:['deadbug','highplank','climber'],side:['deadbug','shouldertaps'],neck:['shouldertaps','superman']};
 /* Exercises done one side at a time: the player runs them as two steps, left and right, with a short switch in between */
-const SIDED=new Set(['dbbulgarian','boxweightstepup','boxlatjump','boxelbridge','copenhagen','boxstepdown','boxlatstepdown','boxpistoloff','boxpistolto','bosuhop','bosusldl','bosurevlunge','bosubulgarian','bosuballpress','bosuplankrow','minikick','stepup','singlebridge','bulgarian','sldl','glutekickback','trxpistol','standkickback','standabduction','clamshell','bandsplitsquat',
+const SIDED=new Set(['ballrotwall','dbbulgarian','boxweightstepup','boxlatjump','boxelbridge','copenhagen','boxstepdown','boxlatstepdown','boxpistoloff','boxpistolto','bosuhop','bosusldl','bosurevlunge','bosubulgarian','bosuballpress','bosuplankrow','minikick','stepup','singlebridge','bulgarian','sldl','glutekickback','trxpistol','standkickback','standabduction','clamshell','bandsplitsquat',
   'pallof','woodchop','kbclean','kbsldl','kbfloorpress','kbpress','trxonearmrow','trxkneedrive','trxsinglehamcurl','trxsidetuck','trxlungefly','dbstepup','trxlunge',
   'sideplank','legswing','quadstretch','hipflexor','shoulderstretch','hamstringlie','pigeon','figure4','seatedcalf','sidequad','supinetwist','hurdler','seatedtwist',
   'wgs','banana','legtoside','openbook','threadneedle','shoelace','tspine','anklecircle','crossfold',
@@ -2895,7 +2955,7 @@ function bestOf(w){const lv=w.fixed?w.level:DB.level;const xs=DB.sessions.filter
 /* ---------- Generator ---------- */
 const WEIGHTS={upper:{upper:4,core:1.5,full:1,lower:0},lower:{lower:4,core:1.5,full:1,upper:0},core:{core:5,full:.8,upper:.25,lower:.25},full:{full:2,upper:2,lower:2,core:2}};
 /* Difficulty families: easier to harder. The level shifts the odds, ratings move you up or down a step */
-const FAMILIES=[['squatthrust','burpee','fullburpee'],['stepinclinepush','kneepushup','pushup','declinepushup','stepdecline'],['bridge','singlebridge','boxelbridge'],['squat','squatjump','tuckjump'],['sidelunge','dbsidelunge'],
+const FAMILIES=[['squatthrust','burpee','fullburpee','slamburpee'],['ballsitup','wallballsitup'],['stepinclinepush','kneepushup','pushup','declinepushup','stepdecline'],['bridge','singlebridge','boxelbridge'],['squat','squatjump','tuckjump'],['sidelunge','dbsidelunge'],
   ['lunge','bulgarian','dbbulgarian'],['reverselunge','jumplunge'],['highplank','plank'],['reversecrunch','legraiselie','benchlegraise','vup'],['stepjacks','jack'],['wallsit','squathold'],['bandpullup','negpullup','pullup'],['wraise','traise','yraise'],
   /* variants of one movement with different equipment: never twice in one workout */
   ['stepup','boxkneedrive','dbstepup','boxweightstepup'],['dbfloorpress','dbbenchpress'],['boxstepdown','boxlatstepdown']];
@@ -3613,7 +3673,7 @@ const DE_ALIAS={yraise:'Y Raise Y-Heben Bauchlage Schulterblätter oberer Rücke
   kbdeadlift:'Kreuzheben',kbswing:'Schwung',trxrow:'Rudern',bandrow:'Rudern',dbrow:'Rudern',kbrow:'Rudern',bandpress:'Schulterdrücken',dbpress:'Schulterdrücken',
   kbpress:'Schulterdrücken',bandcurl:'Bizeps',dbcurl:'Bizeps',trxcurl:'Bizeps',dblateral:'Seitheben',bandfacepull:'Face Pull',woodchop:'Holzhacker',widepushup:'Breiter Liegestütz weit',kneepushup:'Liegestütz auf Knien Knieliegestütz',highplank:'Hohe Plank Stütz',diamondpushup:'Enger Liegestütz Diamant',wgs:'Weltbeste Dehnung Ausfallschritt Rotation',catcow:'Katze Kuh Katzenbuckel',bbdeadlift:'Kreuzheben Langhantel',bbrdl:'Rumänisches Kreuzheben Langhantel',bbrow:'Rudern Langhantel vorgebeugt',bbhangclean:'Umsetzen Langhantel',bbpress:'Schulterdrücken Langhantel',bbfrontsquat:'Frontkniebeuge Langhantel',bbthruster:'Thruster Langhantel',bbhipthrust:'Hüftstoß Langhantel Beckenheben',
   sbdeadlift:'Kreuzheben Sandsack',sbclean:'Umsetzen Sandsack',sbsquat:'Kniebeuge Sandsack umarmen',sbshoulder:'Sandsack auf die Schulter',sbreverselunge:'Ausfallschritt Sandsack',sbrow:'Rudern Sandsack',sbpress:'Schulterdrücken Sandsack',sbcarry:'Marschieren Sandsack tragen',
-  wallball:'Wandball Medizinball',ballslam:'Ball werfen Slam Medizinball',ballrussiantwist:'Russische Drehung Medizinball',ballsquatpress:'Kniebeuge Drücken Medizinball',ballwoodchop:'Holzhacker Medizinball',ballsitup:'Sit-up Medizinball',ballvup:'Klappmesser Medizinball',ballchestpass:'Brustpass Wand Medizinball',
+  wallball:'Wandball Medizinball',ballslam:'Ball werfen Slam Medizinball',ballrussiantwist:'Russische Drehung Medizinball',ballsquatpress:'Kniebeuge Drücken Medizinball',ballwoodchop:'Holzhacker Medizinball',ballsitup:'Sit-up Medizinball',ballvup:'Klappmesser Medizinball',ballchestpass:'Brustpass Wand Medizinball',ballrotslam:'Rotation Slam seitlich Drehung',slamburpee:'Burpee Slam Ball',ballrotwall:'Wandwurf seitlich Drehung Rotation Medizinball',balloverheadwall:'Überkopfwurf Wand Medizinball',wallballsitup:'Sit-up Wandwurf Medizinball',balllungerot:'Ausfallschritt Drehung Rotation Ball',ballpushroll:'Liegestütz Ball rollen Medizinball',
   boxjump:'Kastensprung Box Sprung',boxsquat:'Kniebeuge auf Box',boxpike:'Pike Liegestütz Füße erhöht',boxkneedrive:'Aufsteiger Box Knieheben',stepbasic:'Grundschritt Stepper Aerobic',steplateral:'Seitlicher Aufsteiger Step',stepinclinepush:'Liegestütz erhöht Hände Step',stepdecline:'Liegestütz Füße erhöht Step',stepcalf:'Wadenheben Step Kante',stepover:'Übersteiger Step seitlich',stepdeficitlunge:'Ausfallschritt rückwärts Step Defizit',
   bosusquat:'Kniebeuge BOSU Balancekissen',bosupushup:'Liegestütz BOSU Balancekissen',bosulunge:'Ausfallschritt BOSU Balancekissen',bosuclimber:'Bergsteiger BOSU Balancekissen',bosubalance:'Einbeinig Balance BOSU Balancekissen',bosubridge:'Beckenheben BOSU Balancekissen',bosuplank:'Unterarmstütz BOSU Balancekissen',
   sliderclimber:'Bergsteiger Slider Gleitscheiben',sliderreverselunge:'Ausfallschritt rückwärts Slider Gleitscheiben',slidersidelunge:'Seitlicher Ausfallschritt Slider Gleitscheiben',sliderhamcurl:'Beinbeuger Slider Gleitscheiben',sliderpike:'Pike Slider Gleitscheiben',sliderbodysaw:'Body Saw Slider Gleitscheiben',sliderkneetuck:'Knie zur Brust Slider Gleitscheiben',
@@ -4036,7 +4096,8 @@ const SEARCH_TERM={trxyraise:'TRX Y fly',banana:'bananasana yoga pose',shoelace:
   kneehug:'standing knee hug warm up',anklecircle:'ankle circles exercise',buttkicks:'butt kicks exercise',lungereach:'lunge with overhead reach'};
 /* exercises built from a reference video Alex picked: link that video directly */
 const VIDEO_LINK={bosuhop:'https://www.youtube.com/shorts/RFxf4kzdda8',bosujumpover:'https://www.youtube.com/watch?v=vEGpyuTh3zw',
-  bosubulgarian:'https://alxwll.github.io/readyset/videos/bosu-bulgarian.mp4',bosuballpress:'https://alxwll.github.io/readyset/videos/bosu-standwaage.mp4'};
+  bosubulgarian:'https://alxwll.github.io/readyset/videos/bosu-bulgarian.mp4',bosuballpress:'https://alxwll.github.io/readyset/videos/bosu-standwaage.mp4',
+  ballpushroll:'https://alxwll.github.io/readyset/videos/ball-pushup-rollen.mp4'};
 function extLink(key){const e=EX[key];
   if(VIDEO_LINK[key]) return {href:VIDEO_LINK[key],label:/instagram/.test(VIDEO_LINK[key])?'Video bei Instagram ↗':/youtube/.test(VIDEO_LINK[key])?'Video bei YouTube ↗':'Video ansehen ↗'};
   if(MUSCLEWIKI[key]) return {href:`https://musclewiki.com/de-de/exercise/${MUSCLEWIKI[key]}?model=f`,label:'Video-Loop bei MuscleWiki ↗'};
@@ -4652,7 +4713,7 @@ pairInit();
 route();
 syncInit();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612230020').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612230030').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
    Every sheet that opens adds a history entry; closing it with its own button takes that entry back off. */
 (()=>{const CLOSE={sheet:()=>closeSheet(),wsheet:()=>closeList(),bsheet:()=>closeBands(),'q-sheet':()=>quitClose()};
   const stack=[];let skip=0;
