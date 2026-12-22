@@ -992,7 +992,7 @@ Object.assign(EX,{
     cues:['Bauchlage, Arme nach vorn gestreckt.','Arme, Brust und Beine gleichzeitig leicht anheben.','Kurz halten, Blick zum Boden, langsam ablegen.'],
     easier:'Leichter: abwechselnd nur einen Arm und das gegenüberliegende Bein heben.',
     kf:[{hip:[100,166],t:90,h:[196,166],f:[26,167],d:.9,hold:.15},{hip:[100,165],t:110,h:[186,122],f:[36,130],d:.9,hold:.45}]},
-  dips:{name:'Trizeps-Dips',muscles:'Trizeps · Schultern',region:'upper',types:['kraft','hiit','ausdauer'],equip:[],base:{kraft:10,ausdauer:15},
+  dips:{name:'Trizeps-Dips',muscles:'Trizeps · Schultern',region:'upper',types:['kraft','hiit','ausdauer'],equip:[],alsoWith:['wbench','box'],base:{kraft:10,ausdauer:15},
     view:'side',arms:[1,1],legs:[-1,-1],secPerRep:2.2,props:[{t:'bench',x1:56,x2:100,y:124}],
     cues:['Hände hinter dir auf eine Stuhl- oder Bankkante.','Ellbogen nach hinten beugen, bis die Oberarme waagerecht sind.','Über die Handballen kraftvoll hochdrücken.'],
     easier:'Leichter: Füße näher an den Stuhl stellen.',
@@ -1212,7 +1212,7 @@ Object.assign(EX,{
     cues:['Rückenlage, Knie angewinkelt, Kettlebell vor der Brust.','Mit dem Gewicht an der Brust aufrollen.','Langsam ablegen.'],
     easier:'Leichter: ohne Gewicht.',
     kf:[{hip:[100,167],t:-92,h:[64,160],f:[138,172],d:.9,hold:.15},{hip:[100,167],t:-150,h:[88,128],f:[138,172],d:.9,hold:.15}]},
-  stepup:{name:'Step-up',muscles:'Oberschenkel · Po',region:'lower',types:['kraft','hiit','ausdauer'],equip:[],base:{kraft:12,ausdauer:20},even:true,
+  stepup:{name:'Step-up',muscles:'Oberschenkel · Po',region:'lower',types:['kraft','hiit','ausdauer'],equip:[],alsoWith:['wbench','box','step'],base:{kraft:12,ausdauer:20},even:true,
     view:'side',arms:[1,1],legs:[-1,-1],secPerRep:2.4,props:[{t:'bench',x1:118,x2:172,y:140}],
     cues:['Einen Fuß komplett auf eine Bank oder Box stellen.','Über die Ferse des oberen Beins hochdrücken, nicht vom unteren abstoßen.','Kontrolliert wieder absteigen. Pro Bein die Hälfte der Wiederholungen.'],
     easier:'Leichter: niedrigere Stufe.',
@@ -1254,7 +1254,7 @@ Object.assign(EX,{
     cues:['In die tiefe Kniebeuge gehen, Oberschenkel mindestens waagerecht.','Arme nach vorn, Brust aufrecht, Gewicht in den Fersen.','Position halten und ruhig weiteratmen.'],
     easier:'Leichter: etwas höher halten oder als Wall Sit an der Wand.',
     kf:[{hip:[88,134],t:145,h:[160,92],f:[110,172],d:1.6},{hip:[88,133],t:146,h:[160,91],f:[110,172],d:1.6}]},
-  bulgarian:{name:'Bulgarian Split Squat',muscles:'Oberschenkel · Po',region:'lower',types:['kraft','hiit','ausdauer'],equip:[],base:{kraft:10,ausdauer:16},even:true,
+  bulgarian:{name:'Bulgarian Split Squat',muscles:'Oberschenkel · Po',region:'lower',types:['kraft','hiit','ausdauer'],equip:[],alsoWith:['wbench','box'],base:{kraft:10,ausdauer:16},even:true,
     view:'side',arms:[1,1],legs:[-1,-1],secPerRep:2.8,props:[{t:'bench',x1:30,x2:74,y:140}],
     cues:['Hinteren Fuß mit dem Spann auf eine Bank oder einen Stuhl legen.','Vorderes Knie beugen, das hintere Knie sinkt Richtung Boden, Oberkörper aufrecht.','Über die vordere Ferse hochdrücken. Pro Seite die Hälfte der Wiederholungen.'],
     easier:'Leichter: niedrigere Ablage oder als normaler Lunge.',
@@ -1276,7 +1276,7 @@ Object.assign(EX,{
     cues:['Start im herabschauenden Hund, Hüfte hoch.','Brust in einem flachen Bogen dicht über dem Boden nach vorn schieben.','Oben in den heraufschauenden Hund strecken, dann zurück in den Hund.'],
     easier:'Leichter: den Bogen kleiner machen und die Knie ablegen.',
     kf:[{hip:[78,110],t:49.8,h:[151,172],f:[40,172],d:.8,hold:.2},{hip:[96,148],t:80,h:[151,172],f:[40,172],d:.5},{hip:[110,158],t:128,h:[151,172],f:[40,172],d:.8,hold:.3}]},
-  declinepushup:{name:'Decline Push-up',muscles:'Obere Brust · Schultern',region:'upper',types:['kraft','ausdauer'],equip:[],base:{kraft:8,ausdauer:12},
+  declinepushup:{name:'Decline Push-up',muscles:'Obere Brust · Schultern',region:'upper',types:['kraft','ausdauer'],equip:[],alsoWith:['wbench','box','step'],base:{kraft:8,ausdauer:12},
     view:'side',arms:[1,1],legs:[-1,-1],secPerRep:2.6,props:[{t:'bench',x1:12,x2:50,y:142}],
     cues:['Füße auf eine Bank oder einen Stuhl, Hände am Boden.','Körper als gerade Linie, Bauch fest.','Brust zum Boden senken und hochdrücken.'],
     easier:'Leichter: als normaler Push-up.',
@@ -2709,8 +2709,8 @@ const eqText=e=>(e.equipAny?e.equipAny.map(x=>EQ_LABEL[x]).join(' oder '):EQ_LAB
 const EQ_SHORT={none:'Bodyweight',dumbbell:'Kurzhantel',kettlebell:'Kettlebell',barbell:'Langhantel',sandbag:'Sandbag',ball:'Medizinball',slamball:'Slam Ball',wbench:'Bank','band-short':'Band kurz','band-long':'Band lang',trx:'TRX',bar:'Klimmzug',box:'Plyo-Box',step:'Step',bosu:'BOSU',pad:'Balancekissen',gymball:'Gym-Ball',roller:'Rolle',slider:'Slider'};
 /* An exercise may work with several devices (equipAny) */
 const usesOf=e=>e.equipAny||e.equip;
-const canDo=(e,sel)=>(!e.equip.length?sel.includes('none'):usesOf(e).some(x=>sel.includes(x)))&&(e.needs||[]).every(x=>sel.includes(x))&&(!e.needsAny||e.needsAny.some(x=>sel.includes(x)));
-const srcIn=(e,sel)=>!e.equip.length?'none':(usesOf(e).find(x=>sel.includes(x))||e.equip[0]);
+const canDo=(e,sel)=>(!e.equip.length?sel.includes('none')||(e.alsoWith||[]).some(x=>sel.includes(x)):usesOf(e).some(x=>sel.includes(x)))&&(e.needs||[]).every(x=>sel.includes(x))&&(!e.needsAny||e.needsAny.some(x=>sel.includes(x)));
+const srcIn=(e,sel)=>!e.equip.length?(sel.includes('none')?'none':(e.alsoWith||[]).find(x=>sel.includes(x))||'none'):(usesOf(e).find(x=>sel.includes(x))||e.equip[0]);
 const EQ_LABEL=Object.fromEntries(EQUIP.map(e=>[e.id,e.label]));
 const sourceOf=e=>e.equip.length?e.equip[0]:'none';
 
@@ -3626,7 +3626,7 @@ function libKeys(){
   Object.keys(EX).forEach(k=>{const e=EX[k];
     if(libFilter==='warmup'||libFilter==='stretch'){if(e.region!=='mobility'||!e.types.includes(libFilter==='warmup'?'warmup':'cooldown')) return;}
     else if(libFilter!=='all'&&e.region!==libFilter) return;
-    if(libEquip!=='all'&&!(libEquip==='none'?!e.equip.length:[...usesOf(e),...(e.needs||[]),...(e.needsAny||[])].some(x=>grpItems(libEquip).includes(x)))) return;
+    if(libEquip!=='all'&&!(libEquip==='none'?!e.equip.length:[...usesOf(e),...(e.needs||[]),...(e.needsAny||[]),...(e.alsoWith||[])].some(x=>grpItems(libEquip).includes(x)))) return;
     if(!terms.length){scored.push([k,0]);return;}
     const name=normQ(e.name), alias=normQ((DE_ALIAS[k]||'')+(e.equip.length?'':' körpergewicht ohne equipment ohne geräte')), rest=normQ([e.muscles,EQ_LABEL[sourceOf(e)],REGION_LABEL[e.region],e.types.map(t=>TYPE_LABEL[t]).join(' ')].join(' '));
     let score=0;
@@ -4648,7 +4648,7 @@ pairInit();
 route();
 syncInit();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612222350').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612230000').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
    Every sheet that opens adds a history entry; closing it with its own button takes that entry back off. */
 (()=>{const CLOSE={sheet:()=>closeSheet(),wsheet:()=>closeList(),bsheet:()=>closeBands(),'q-sheet':()=>quitClose()};
   const stack=[];let skip=0;
