@@ -2092,27 +2092,27 @@ Object.assign(EX,{
   stepdeficitlunge:GS({name:'Deficit Reverse Lunge',muscles:'Oberschenkel · Po',region:'lower',types:['kraft','ausdauer'],equip:['step'],base:{kraft:10,ausdauer:14},even:true,secPerRep:2.8,props:[{t:'box',x1:96,x2:146,y:148}],
     cues:['Auf dem Step stehen.','Mit einem Bein weit nach hinten auf den Boden steigen und tief absinken.','Über die vordere Ferse zurück auf den Step. Pro Bein die Hälfte.'],
     kf:[{hip:[118,76],t:180,h:[121,79],f:[[122,146],[116,146]],d:1,hold:.15},{hip:[104,114],t:178,h:[110,114],f:[[126,146],[62,172]],d:1,hold:.2}]}),
-  /* Balance: BOSU or balance cushion. Drawn as a BOSU when you own one (bosuSide: which side faces up), otherwise as a neutral pad */
-  bosusquat:GS({bosuSide:'dome',name:'Balance Squat',muscles:'Oberschenkel · Po · Balance',region:'lower',types:['kraft','hiit','ausdauer'],equip:['bosu'],equipAny:['bosu','pad'],base:{kraft:12,ausdauer:18},secPerRep:2.4,props:[{t:'pad',x:110}],
-    cues:['Mit beiden Füßen auf die BOSU-Kuppel oder aufs Balancekissen, etwa hüftbreit.','Langsam in die Hocke, Knie stabil über den Füßen.','Kontrolliert hochdrücken und das Gleichgewicht halten.'],
+  /* Balance cushion. The same movements on the BOSU follow further down (BAL_BOSU), each with its own drawing */
+  bosusquat:GS({name:'Balance Squat',muscles:'Oberschenkel · Po · Balance',region:'lower',types:['kraft','hiit','ausdauer'],equip:['pad'],base:{kraft:12,ausdauer:18},secPerRep:2.4,props:[{t:'pad',x:110}],
+    cues:['Mit beiden Füßen auf das Balancekissen, etwa hüftbreit.','Langsam in die Hocke, Knie stabil über den Füßen.','Kontrolliert hochdrücken und das Gleichgewicht halten.'],
     kf:[{hip:[110,88],t:180,h:[112,90],f:[110,160],d:1,hold:.15},{hip:[90,120],t:148,h:[156,82],f:[110,160],d:1,hold:.25}]}),
-  bosupushup:GS({bosuSide:'flat',name:'Balance Push-up',muscles:'Brust · Trizeps · Core',region:'upper',types:['kraft','hiit','ausdauer'],equip:['bosu'],equipAny:['bosu','pad'],base:{kraft:8,ausdauer:12},secPerRep:2.6,props:[{t:'pad',x:150,w:26}],
-    cues:['Beide Hände auf den umgedrehten BOSU (Kuppel unten, Hände an den Rand der Platte) oder aufs Balancekissen.','Körper als gerade Linie, Brust Richtung Polster senken.','Hochdrücken und die Wackelei mit dem Rumpf ausgleichen.'],
+  bosupushup:GS({name:'Balance Push-up',muscles:'Brust · Trizeps · Core',region:'upper',types:['kraft','hiit','ausdauer'],equip:['pad'],base:{kraft:8,ausdauer:12},secPerRep:2.6,props:[{t:'pad',x:150,w:26}],
+    cues:['Beide Hände auf das Balancekissen.','Körper als gerade Linie, Brust Richtung Polster senken.','Hochdrücken und die Wackelei mit dem Rumpf ausgleichen.'],
     kf:[{hip:[100,136],t:122,h:[150,160],f:[40,172],d:.9,hold:.2},{hip:[104,145],t:104,h:[150,160],f:[40,172],d:.9,hold:.12}]}),
-  bosulunge:GS({bosuSide:'dome',name:'Balance Lunge',muscles:'Oberschenkel · Po · Balance',region:'lower',types:['kraft','hiit','ausdauer'],equip:['bosu'],equipAny:['bosu','pad'],base:{kraft:10,ausdauer:14},even:true,secPerRep:2.6,props:[{t:'pad',x:140}],
-    cues:['Vorderen Fuß mittig auf die BOSU-Kuppel oder aufs Kissen, hinteren Fuß weit hinten am Boden.','Gerade nach unten absinken, vorderes Knie stabil.','Hochdrücken. Pro Bein die Hälfte.'],
+  bosulunge:GS({name:'Balance Lunge',muscles:'Oberschenkel · Po · Balance',region:'lower',types:['kraft','hiit','ausdauer'],equip:['pad'],base:{kraft:10,ausdauer:14},even:true,secPerRep:2.6,props:[{t:'pad',x:140}],
+    cues:['Vorderen Fuß mittig aufs Kissen, hinteren Fuß weit hinten am Boden.','Gerade nach unten absinken, vorderes Knie stabil.','Hochdrücken. Pro Bein die Hälfte.'],
     kf:[{hip:[107,105],t:180,h:[112,107],f:[[140,160],[70,172]],d:1,hold:.15},{hip:[104,125],t:178,h:[110,125],f:[[140,160],[70,172]],d:1,hold:.2}]}),
-  bosuclimber:GS({bosuSide:'flat',name:'Balance Mountain Climber',muscles:'Core · Schultern · Kreislauf',region:'core',types:['hiit','ausdauer'],equip:['bosu'],equipAny:['bosu','pad'],base:{ausdauer:24},even:true,secPerRep:.7,props:[{t:'pad',x:150,w:26}],
-    cues:['Hände an den Rand des umgedrehten BOSU (Kuppel unten) oder aufs Balancekissen, hohe Plank.','Knie abwechselnd zügig zur Brust ziehen.','Polster ruhig halten, Hüfte tief.'],
+  bosuclimber:GS({name:'Balance Mountain Climber',muscles:'Core · Schultern · Kreislauf',region:'core',types:['hiit','ausdauer'],equip:['pad'],base:{ausdauer:24},even:true,secPerRep:.7,props:[{t:'pad',x:150,w:26}],
+    cues:['Hände auf das Balancekissen, hohe Plank.','Knie abwechselnd zügig zur Brust ziehen.','Polster ruhig halten, Hüfte tief.'],
     kf:[{hip:[100,136],t:122,h:[150,160],f:[[124,160],[40,172]],d:.32},{hip:[100,136],t:122,h:[150,160],f:[[40,172],[124,160]],d:.32}]}),
-  bosubalance:GS({bosuSide:'dome',name:'Balance Single-Leg Reach',muscles:'Balance · Po · Fußgelenk',region:'lower',types:['kraft','ausdauer'],equip:['bosu'],equipAny:['bosu','pad'],timed:true,base:{kraft:30},secPerRep:1,props:[{t:'pad',x:110}],
-    cues:['Auf einem Bein mittig auf der BOSU-Kuppel oder dem Kissen stehen.','Langsam nach vorn neigen, das freie Bein streckt sich nach hinten, eine Hand tippt Richtung Boden.','Kontrolliert aufrichten. Halbe Zeit pro Seite.'],
+  bosubalance:GS({name:'Balance Single-Leg Reach',muscles:'Balance · Po · Fußgelenk',region:'lower',types:['kraft','ausdauer'],equip:['pad'],timed:true,base:{kraft:30},secPerRep:1,props:[{t:'pad',x:110}],
+    cues:['Auf einem Bein mittig auf dem Kissen stehen.','Langsam nach vorn neigen, das freie Bein streckt sich nach hinten, eine Hand tippt Richtung Boden.','Kontrolliert aufrichten. Halbe Zeit pro Seite.'],
     kf:[{hip:[110,88],t:180,h:[113,92],f:[[110,160],[104,146]],d:1.4,hold:.3},{hip:[106,94],t:105,h:[150,136],f:[[110,160],[42,78]],d:1.4,hold:.6}]}),
-  bosubridge:GS({bosuSide:'dome',name:'Balance Glute Bridge',muscles:'Po · hintere Oberschenkel',region:'lower',types:['kraft','ausdauer'],equip:['bosu'],equipAny:['bosu','pad'],base:{kraft:12,ausdauer:18},secPerRep:2.2,props:[{t:'pad',x:142}],arms:[-1,-1],
-    cues:['Rückenlage, Füße auf die BOSU-Kuppel oder aufs Balancekissen.','Hüfte hochdrücken, bis Schultern, Hüfte und Knie eine Linie bilden.','Oben Po anspannen, langsam absenken.'],
+  bosubridge:GS({name:'Balance Glute Bridge',muscles:'Po · hintere Oberschenkel',region:'lower',types:['kraft','ausdauer'],equip:['pad'],base:{kraft:12,ausdauer:18},secPerRep:2.2,props:[{t:'pad',x:142}],arms:[-1,-1],
+    cues:['Rückenlage, Füße auf das Balancekissen.','Hüfte hochdrücken, bis Schultern, Hüfte und Knie eine Linie bilden.','Oben Po anspannen, langsam absenken.'],
     kf:[{hip:[100,167],t:-92,h:[100,170],f:[140,160],d:.8,hold:.3},{hip:[96,139],t:-57,h:[100,170],f:[140,160],d:.8,hold:.6}]}),
-  bosuplank:GS({bosuSide:'dome',name:'Balance Plank',muscles:'Core · Schultern',region:'core',types:['kraft','hiit','ausdauer'],equip:['bosu'],equipAny:['bosu','pad'],timed:true,base:{kraft:40},secPerRep:1,grip:'unterarm',props:[{t:'pad',x:166}],
-    cues:['Unterarme auf die BOSU-Kuppel oder aufs Balancekissen, Füße hinten am Boden.','Körper als gerade Linie, Bauch und Po fest.','Ruhig atmen und die Wackelei ausgleichen.'],
+  bosuplank:GS({name:'Balance Plank',muscles:'Core · Schultern',region:'core',types:['kraft','hiit','ausdauer'],equip:['pad'],timed:true,base:{kraft:40},secPerRep:1,grip:'unterarm',props:[{t:'pad',x:166}],
+    cues:['Unterarme auf das Balancekissen, Füße hinten am Boden.','Körper als gerade Linie, Bauch und Po fest.','Ruhig atmen und die Wackelei ausgleichen.'],
     kf:[{hip:[108,150],t:108,h:[180,158],f:[40,172],d:1.6},{hip:[108,149],t:108,h:[180,158],f:[40,172],d:1.6}]}),
   /* Gym ball */
   gbhamcurl:GS({name:'Gym Ball Hamstring Curl',muscles:'Hintere Oberschenkel · Po',region:'lower',types:['kraft','ausdauer'],equip:['gymball'],base:{kraft:10,ausdauer:15},secPerRep:2.4,arms:[-1,-1],props:[{t:'gball',at:'foot0',dx:4,dy:18,r:20}],
@@ -2213,22 +2213,29 @@ Object.assign(EX,{
 
 /* BOSU only (dome up, or flipped): balance plus strength. Dome top at y 157, flat side up at y 161 */
 const DOME=x=>({t:'bosu',x,w:30}), FLIP=x=>({t:'bosu',x,w:30,flip:true});
-/* Balance exercises (BOSU or cushion): with the BOSU among the chosen equipment the pad becomes a BOSU, dome or flat side up.
-   During a workout its own equipment counts (a plan can bring its own), otherwise the current choice in the generator.
-   The dome is drawn a little lower (h 17) so feet, hands and forearms set for the pad rest on its top. */
-function balProps(ex){const pr=ex.props||[]; if(!ex.bosuSide)return pr;
-  let eq=DB.equip||[]; try{if(P&&P.w&&Array.isArray(P.w.equip))eq=P.w.equip;}catch(e){}
-  /* drawn on the BOSU dome (Single-Leg Deadlift): with only the cushion chosen it stands on a cushion as high as the dome */
-  if(!eq.includes('bosu'))return eq.includes('pad')?pr.map(p=>p.t==='bosu'?{t:'pad',x:p.x,w:28,h:20}:p):pr;
-  return pr.map(p=>p.t==='pad'?(ex.bosuSide==='flat'?FLIP(p.x):{...DOME(p.x),h:17}):p);}
+
 const upKf=(kf,dy)=>kf.map(f=>({...f,hip:[f.hip[0],f.hip[1]-dy],h:Array.isArray(f.h[0])?f.h.map(p=>[p[0],p[1]-dy]):[f.h[0],f.h[1]-dy],f:Array.isArray(f.f[0])?f.f.map(p=>[p[0],p[1]-dy]):[f.f[0],f.f[1]-dy]}));
+/* The seven balance-cushion movements also on the BOSU: own exercises, so with both devices both can turn up.
+   Dome up, or flat side up (hands on the rim) for push-up and mountain climber. The dome is drawn 17 high so contacts set for the cushion rest on it. */
+const BAL_BOSU={domesquat:['bosusquat','BOSU Squat','dome','Mit beiden Füßen hüftbreit auf die Kuppel.'],
+  flatpushup:['bosupushup','BOSU Push-up','flat','BOSU umdrehen (Kuppel unten), Hände an den Rand der Platte.'],
+  domelunge:['bosulunge','BOSU Lunge','dome','Vorderen Fuß mittig auf die Kuppel, hinteren Fuß weit hinten am Boden.'],
+  flatclimber:['bosuclimber','BOSU Mountain Climber','flat','BOSU umdrehen (Kuppel unten), Hände an den Rand der Platte, hohe Plank.'],
+  domereach:['bosubalance','BOSU Single-Leg Reach','dome','Auf einem Bein mittig auf der Kuppel stehen.'],
+  domebridge:['bosubridge','BOSU Glute Bridge','dome','Rückenlage, Füße auf die Kuppel.'],
+  domeplank:['bosuplank','BOSU Plank','dome','Unterarme auf die Kuppel, Füße hinten am Boden.']};
+Object.entries(BAL_BOSU).forEach(([k,[from,name,side,cue]])=>{const e=clone(EX[from]);
+  EX[k]={...e,name,equip:['bosu'],cues:[cue,...e.cues.slice(1)],props:e.props.map(p=>p.t==='pad'?(side==='flat'?FLIP(p.x):{...DOME(p.x),h:17}):p)};});
 Object.assign(EX,{
   bosuhalo:{...clone(EX.kbhalo),name:'Kettlebell Halo auf dem BOSU',muscles:'Schultern · Core · Balance',region:'upper',needs:['bosu'],props:[DOME(110),...KBD],
     cues:['Mit beiden Füßen hüftbreit auf der Kuppel, Knie leicht gebeugt.','Kettlebell an den Hörnern dicht um den Kopf kreisen lassen.','Rumpf fest, Blick nach vorn. Richtung nach der Hälfte wechseln.'],
     easier:'Leichter: am Boden stehen oder leichtere Kettlebell.',kf:upKf(EX.kbhalo.kf,15)},
-  bosusldl:{...clone(EX.kbsldl),bosuSide:'dome',name:'Single-Leg Deadlift auf BOSU oder Kissen',muscles:'Hintere Oberschenkel · Po · Balance',needsAny:['bosu','pad'],props:[DOME(110),...KB1],
-    cues:['Auf einem Bein mittig auf der BOSU-Kuppel oder dem Balancekissen, Kettlebell in der Hand.','Hüfte nach hinten schieben, Oberkörper und freies Bein gehen gemeinsam in eine Linie.','Langsam über den Po aufrichten. Pro Bein die Hälfte.'],
+  bosusldl:{...clone(EX.kbsldl),name:'Single-Leg Deadlift auf dem BOSU',muscles:'Hintere Oberschenkel · Po · Balance',needs:['bosu'],props:[DOME(110),...KB1],
+    cues:['Auf einem Bein mittig auf der Kuppel, Kettlebell in der Hand.','Hüfte nach hinten schieben, Oberkörper und freies Bein gehen gemeinsam in eine Linie.','Langsam über den Po aufrichten. Pro Bein die Hälfte.'],
     easier:'Leichter: ohne Gewicht oder am Boden.',kf:upKf(EX.sldl.kf,15).map((f,i)=>({...f,f:[f.f[0],i?[38,81]:[106,150]]}))},
+  padsldl:{...clone(EX.kbsldl),name:'Single-Leg Deadlift auf dem Balancekissen',muscles:'Hintere Oberschenkel · Po · Balance',needs:['pad'],props:[{t:'pad',x:110},...KB1],
+    cues:['Auf einem Bein mittig auf dem Balancekissen, Kettlebell in der Hand.','Hüfte nach hinten schieben, Oberkörper und freies Bein gehen gemeinsam in eine Linie.','Langsam über den Po aufrichten. Pro Bein die Hälfte.'],
+    easier:'Leichter: ohne Gewicht oder am Boden.',kf:upKf(EX.sldl.kf,9).map((f,i)=>({...f,f:[f.f[0],i?[38,87]:[106,156]]}))},
   bosusquatpress:{name:'Squat to Press auf dem umgedrehten BOSU',muscles:'Ganzkörper · Balance',region:'full',types:['kraft','hiit','ausdauer'],equip:['dumbbell'],needs:['bosu'],base:{kraft:8,ausdauer:12},
     view:'side',arms:[1,1],legs:[-1,-1],secPerRep:3,props:[FLIP(110),...DB2],
     cues:['BOSU mit der flachen Seite nach oben, Füße hüftbreit auf die Platte, Hanteln auf den Schultern.','Kontrolliert in die Hocke, Platte bleibt waagerecht.','Kraftvoll hochdrücken und die Hanteln über den Kopf strecken.'],
@@ -2348,7 +2355,7 @@ function figure(key,speed=1){
   const mk=(tag,cls)=>{const e=document.createElementNS(NS,tag); e.setAttribute('class',cls); svg.appendChild(e); return e;};
   if(ex.top){const m=mk('rect','f-mat');const o=ex.top;m.setAttribute('x',o.x);m.setAttribute('y',o.y);m.setAttribute('width',o.w);m.setAttribute('height',o.h);m.setAttribute('rx',10);}
   else{const g=mk('line','f-ground'); g.setAttribute('x1',14); g.setAttribute('x2',206); g.setAttribute('y1',GROUND+5); g.setAttribute('y2',GROUND+5);}
-  const el={}, props=balProps(ex), back=[], front=[], depth=[];
+  const el={}, props=ex.props||[], back=[], front=[], depth=[];
   props.forEach(pr=>{if(pr.t==='fist'){const c=mk('circle','f-fist back');c.setAttribute('r',6.5);depth.push([pr,c,true]);}
     else if(pr.t==='kb'&&pr.depth){const g=document.createElementNS(NS,'g');g.setAttribute('class','f-kb back');g.innerHTML='<path class="f-kbh"/><circle r="7.5"/>';svg.appendChild(g);depth.push([pr,g,true]);}
     else if(pr.t==='ball'&&pr.depth){const c=mk('circle','f-ball back');c.setAttribute('r',pr.r||10);depth.push([pr,c,true]);}
@@ -2708,7 +2715,7 @@ const WARM_ACT={quads:['squat','reverselunge','sidelunge'],glutes:['bridge','rev
   calves:['calfraise','squat'],chest:['kneepushup','pushup'],shoulders:['shouldertaps','highplank','kneepushup'],arms:['kneepushup','pushup'],
   back:['superman','goodmorning','birddog'],core:['deadbug','highplank','climber'],side:['deadbug','shouldertaps'],neck:['shouldertaps','superman']};
 /* Exercises done one side at a time: the player runs them as two steps, left and right, with a short switch in between */
-const SIDED=new Set(['ballrotwall','dbbulgarian','boxweightstepup','boxlatjump','boxelbridge','copenhagen','boxstepdown','boxlatstepdown','boxpistoloff','boxpistolto','bosuhop','bosusldl','bosurevlunge','bosubulgarian','bosuballpress','bosuplankrow','minikick','stepup','singlebridge','bulgarian','sldl','glutekickback','trxpistol','standkickback','standabduction','clamshell','bandsplitsquat',
+const SIDED=new Set(['ballrotwall','dbbulgarian','boxweightstepup','boxlatjump','boxelbridge','copenhagen','boxstepdown','boxlatstepdown','boxpistoloff','boxpistolto','bosuhop','bosusldl','padsldl','domelunge','domereach','bosurevlunge','bosubulgarian','bosuballpress','bosuplankrow','minikick','stepup','singlebridge','bulgarian','sldl','glutekickback','trxpistol','standkickback','standabduction','clamshell','bandsplitsquat',
   'pallof','woodchop','kbclean','kbsldl','kbfloorpress','kbpress','trxonearmrow','trxkneedrive','trxsinglehamcurl','trxsidetuck','trxlungefly','dbstepup','trxlunge',
   'sideplank','legswing','quadstretch','hipflexor','shoulderstretch','hamstringlie','pigeon','figure4','seatedcalf','sidequad','supinetwist','hurdler','seatedtwist',
   'wgs','banana','legtoside','openbook','threadneedle','shoelace','tspine','anklecircle','crossfold',
@@ -2983,7 +2990,9 @@ const WEIGHTS={upper:{upper:4,core:1.5,full:1,lower:0},lower:{lower:4,core:1.5,f
 const FAMILIES=[['squatthrust','burpee','fullburpee','slamburpee'],['ballsitup','wallballsitup'],['stepinclinepush','kneepushup','pushup','declinepushup','stepdecline'],['bridge','singlebridge','boxelbridge'],['squat','squatjump','tuckjump'],['sidelunge','dbsidelunge'],
   ['lunge','bulgarian','dbbulgarian'],['reverselunge','jumplunge'],['highplank','plank'],['reversecrunch','legraiselie','benchlegraise','vup'],['stepjacks','jack'],['wallsit','squathold'],['bandpullup','negpullup','pullup'],['wraise','traise','yraise'],
   /* variants of one movement with different equipment: never twice in one workout */
-  ['stepup','boxkneedrive','dbstepup','boxweightstepup'],['dbfloorpress','dbbenchpress'],['boxstepdown','boxlatstepdown']];
+  ['stepup','boxkneedrive','dbstepup','boxweightstepup'],['dbfloorpress','dbbenchpress'],['boxstepdown','boxlatstepdown'],
+  /* the same balance movement on cushion and BOSU */
+  ['bosusquat','domesquat'],['bosupushup','flatpushup'],['bosulunge','domelunge'],['bosuclimber','flatclimber'],['bosubalance','domereach'],['bosubridge','domebridge'],['bosuplank','domeplank'],['padsldl','bosusldl']];
 const familyOf=k=>FAMILIES.find(f=>f.includes(k));
 const TIER_W={leicht:[1.5,1,.25],standard:[1,1,.7],hart:[.5,1,1.5]};
 const tierWeight=(k,level)=>{const f=familyOf(k);if(!f)return 1;const i=f.indexOf(k)+(f.length===2?1:0);return (TIER_W[level]||TIER_W.standard)[Math.min(2,i)];};
@@ -3700,7 +3709,7 @@ const DE_ALIAS={yraise:'Y Raise Y-Heben Bauchlage Schulterblätter oberer Rücke
   sbdeadlift:'Kreuzheben Sandsack',sbclean:'Umsetzen Sandsack',sbsquat:'Kniebeuge Sandsack umarmen',sbshoulder:'Sandsack auf die Schulter',sbreverselunge:'Ausfallschritt Sandsack',sbrow:'Rudern Sandsack',sbpress:'Schulterdrücken Sandsack',sbcarry:'Marschieren Sandsack tragen',
   wallball:'Wandball Medizinball',ballslam:'Ball werfen Slam Medizinball',ballrussiantwist:'Russische Drehung Medizinball',ballsquatpress:'Kniebeuge Drücken Medizinball',ballwoodchop:'Holzhacker Medizinball',ballsitup:'Sit-up Medizinball',ballvup:'Klappmesser Medizinball',ballchestpass:'Brustpass Wand Medizinball',ballrotslam:'Rotation Slam seitlich Drehung',slamburpee:'Burpee Slam Ball',ballrotwall:'Wandwurf seitlich Drehung Rotation Medizinball',balloverheadwall:'Überkopfwurf Wand Medizinball',wallballsitup:'Sit-up Wandwurf Medizinball',balllungerot:'Ausfallschritt Drehung Rotation Ball',ballpushroll:'Liegestütz Ball rollen Medizinball',ballpassthrough:'Plank Ball durchziehen Stütz Medizinball',ballkneetuck:'Knie zur Brust Plank Ball Medizinball',ballplanklegraise:'Plank Ball Bein heben einbeinig Medizinball',
   boxjump:'Kastensprung Box Sprung',boxsquat:'Kniebeuge auf Box',boxpike:'Pike Liegestütz Füße erhöht',boxkneedrive:'Aufsteiger Box Knieheben',stepbasic:'Grundschritt Stepper Aerobic',steplateral:'Seitlicher Aufsteiger Step',stepinclinepush:'Liegestütz erhöht Hände Step',stepdecline:'Liegestütz Füße erhöht Step',stepcalf:'Wadenheben Step Kante',stepover:'Übersteiger Step seitlich',stepdeficitlunge:'Ausfallschritt rückwärts Step Defizit',
-  bosusquat:'Kniebeuge BOSU Balancekissen',bosupushup:'Liegestütz BOSU Balancekissen',bosulunge:'Ausfallschritt BOSU Balancekissen',bosuclimber:'Bergsteiger BOSU Balancekissen',bosubalance:'Einbeinig Balance BOSU Balancekissen',bosubridge:'Beckenheben BOSU Balancekissen',bosuplank:'Unterarmstütz BOSU Balancekissen',
+  bosusquat:'Kniebeuge Balancekissen',domesquat:'Kniebeuge BOSU',bosupushup:'Liegestütz Balancekissen',flatpushup:'Liegestütz BOSU',bosulunge:'Ausfallschritt Balancekissen',domelunge:'Ausfallschritt BOSU',bosuclimber:'Bergsteiger Balancekissen',flatclimber:'Bergsteiger BOSU',bosubalance:'Einbeinig Balance Balancekissen',domereach:'Einbeinig Balance BOSU',bosubridge:'Beckenheben Balancekissen',domebridge:'Beckenheben BOSU',bosuplank:'Unterarmstütz Balancekissen',domeplank:'Unterarmstütz BOSU',
   sliderclimber:'Bergsteiger Slider Gleitscheiben',sliderreverselunge:'Ausfallschritt rückwärts Slider Gleitscheiben',slidersidelunge:'Seitlicher Ausfallschritt Slider Gleitscheiben',sliderhamcurl:'Beinbeuger Slider Gleitscheiben',sliderpike:'Pike Slider Gleitscheiben',sliderbodysaw:'Body Saw Slider Gleitscheiben',sliderkneetuck:'Knie zur Brust Slider Gleitscheiben',
   gbhamcurl:'Beinbeuger Gymnastikball Pezziball',gbrollout:'Rollout Gymnastikball',gbpike:'Pike Gymnastikball',gbstirpot:'Umrühren Gymnastikball Plank',gbcrunch:'Crunch Gymnastikball',gbwallsquat:'Wandkniebeuge Gymnastikball',gbpushup:'Liegestütz Füße Gymnastikball',gbhipthrust:'Hüftstoß Gymnastikball',
   rollcalf:'Waden ausrollen Faszienrolle',rollhamstring:'Oberschenkelrückseite ausrollen Faszienrolle',rollquad:'Oberschenkel vorne ausrollen Faszienrolle',rollitband:'Oberschenkel außen ausrollen IT-Band Faszienrolle',rollglute:'Po ausrollen Faszienrolle',rollthoracic:'Oberer Rücken ausrollen Faszienrolle',rolllat:'Latissimus ausrollen Faszienrolle',rollerrollout:'Rollout Faszienrolle Bauch',rollertuck:'Knie zur Brust Faszienrolle',burpee:'Halber Burpee ohne Liegestütz Strecksprung',fullburpee:'Burpee mit Liegestütz ganzer Burpee',trxfly:'Butterfly Brust Flys',trxreversefly:'Reverse Butterfly hintere Schulter',trxhighrow:'Rudern hoch Face Pull',trxswimpull:'Überzug gestreckte Arme Latzug',trxsquatrow:'Kniebeuge Rudern',trxonearmrow:'Einarmiges Rudern',trxkneedrive:'Einbeinige Kniebeuge Knieheben',trxsinglehamcurl:'Einbeiniger Beinbeuger',trxsidetuck:'Seitstütz Knie zur Brust',trxlungefly:'Ausfallschritt Butterfly',torsotwist:'Rumpfdrehung',armswing:'Armschwingen überkreuzen',anklecircle:'Fußkreisen Sprunggelenk',tspine:'Brustwirbelsäule Rotation Vierfüßler',buttkicks:'Anfersen',jumprope:'Seilspringen ohne Seil',kneehug:'Knie zur Brust im Stand',toysoldier:'Toy Soldiers Soldier Kicks Zinnsoldat Beinschwung Straight Leg Kicks',gateopener:'Tor öffnen Hüfte',lungereach:'Ausfallschritt Arme hoch',goodmorning:'Guten Morgen Hüftbeuge',
@@ -4738,7 +4747,7 @@ pairInit();
 route();
 syncInit();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612241115').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612241130').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
    Every sheet that opens adds a history entry; closing it with its own button takes that entry back off. */
 (()=>{const CLOSE={sheet:()=>closeSheet(),wsheet:()=>closeList(),bsheet:()=>closeBands(),'q-sheet':()=>quitClose()};
   const stack=[];let skip=0;
