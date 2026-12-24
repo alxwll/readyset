@@ -2218,15 +2218,16 @@ const DOME=x=>({t:'bosu',x,w:30}), FLIP=x=>({t:'bosu',x,w:30,flip:true});
    The dome is drawn a little lower (h 17) so feet, hands and forearms set for the pad rest on its top. */
 function balProps(ex){const pr=ex.props||[]; if(!ex.bosuSide)return pr;
   let eq=DB.equip||[]; try{if(P&&P.w&&Array.isArray(P.w.equip))eq=P.w.equip;}catch(e){}
-  if(!eq.includes('bosu'))return pr;
+  /* drawn on the BOSU dome (Single-Leg Deadlift): with only the cushion chosen it stands on a cushion as high as the dome */
+  if(!eq.includes('bosu'))return eq.includes('pad')?pr.map(p=>p.t==='bosu'?{t:'pad',x:p.x,w:28,h:20}:p):pr;
   return pr.map(p=>p.t==='pad'?(ex.bosuSide==='flat'?FLIP(p.x):{...DOME(p.x),h:17}):p);}
 const upKf=(kf,dy)=>kf.map(f=>({...f,hip:[f.hip[0],f.hip[1]-dy],h:Array.isArray(f.h[0])?f.h.map(p=>[p[0],p[1]-dy]):[f.h[0],f.h[1]-dy],f:Array.isArray(f.f[0])?f.f.map(p=>[p[0],p[1]-dy]):[f.f[0],f.f[1]-dy]}));
 Object.assign(EX,{
   bosuhalo:{...clone(EX.kbhalo),name:'Kettlebell Halo auf dem BOSU',muscles:'Schultern · Core · Balance',region:'upper',needs:['bosu'],props:[DOME(110),...KBD],
     cues:['Mit beiden Füßen hüftbreit auf der Kuppel, Knie leicht gebeugt.','Kettlebell an den Hörnern dicht um den Kopf kreisen lassen.','Rumpf fest, Blick nach vorn. Richtung nach der Hälfte wechseln.'],
     easier:'Leichter: am Boden stehen oder leichtere Kettlebell.',kf:upKf(EX.kbhalo.kf,15)},
-  bosusldl:{...clone(EX.kbsldl),name:'Single-Leg Deadlift auf dem BOSU',muscles:'Hintere Oberschenkel · Po · Balance',needs:['bosu'],props:[DOME(110),...KB1],
-    cues:['Auf einem Bein mittig auf der Kuppel, Kettlebell in der Hand.','Hüfte nach hinten schieben, Oberkörper und freies Bein gehen gemeinsam in eine Linie.','Langsam über den Po aufrichten. Pro Bein die Hälfte.'],
+  bosusldl:{...clone(EX.kbsldl),bosuSide:'dome',name:'Single-Leg Deadlift auf BOSU oder Kissen',muscles:'Hintere Oberschenkel · Po · Balance',needsAny:['bosu','pad'],props:[DOME(110),...KB1],
+    cues:['Auf einem Bein mittig auf der BOSU-Kuppel oder dem Balancekissen, Kettlebell in der Hand.','Hüfte nach hinten schieben, Oberkörper und freies Bein gehen gemeinsam in eine Linie.','Langsam über den Po aufrichten. Pro Bein die Hälfte.'],
     easier:'Leichter: ohne Gewicht oder am Boden.',kf:upKf(EX.sldl.kf,15).map((f,i)=>({...f,f:[f.f[0],i?[38,81]:[106,150]]}))},
   bosusquatpress:{name:'Squat to Press auf dem umgedrehten BOSU',muscles:'Ganzkörper · Balance',region:'full',types:['kraft','hiit','ausdauer'],equip:['dumbbell'],needs:['bosu'],base:{kraft:8,ausdauer:12},
     view:'side',arms:[1,1],legs:[-1,-1],secPerRep:3,props:[FLIP(110),...DB2],
@@ -2360,7 +2361,7 @@ function figure(key,speed=1){
     else if(pr.t==='box'){const b=mk('rect','f-box');b.setAttribute('x',pr.x1);b.setAttribute('y',pr.y);b.setAttribute('width',pr.x2-pr.x1);b.setAttribute('height',GROUND+5-pr.y);b.setAttribute('rx',3);}
     else if(pr.t==='bosu'){const b=mk('path','f-box'), w=pr.w||26, g0=GROUND+5, hd=pr.h||20;
       b.setAttribute('d',pr.flip?`M${pr.x-w} ${g0-16}H${pr.x+w}Q${pr.x+w*.6} ${g0} ${pr.x} ${g0}Q${pr.x-w*.6} ${g0} ${pr.x-w} ${g0-16}Z`:`M${pr.x-w} ${g0}Q${pr.x-w} ${g0-hd} ${pr.x} ${g0-hd}Q${pr.x+w} ${g0-hd} ${pr.x+w} ${g0}Z`);}
-    else if(pr.t==='pad'){const b=mk('rect','f-box'),w=pr.w||28;b.setAttribute('x',pr.x-w);b.setAttribute('y',GROUND-9);b.setAttribute('width',w*2);b.setAttribute('height',14);b.setAttribute('rx',7);}
+    else if(pr.t==='pad'){const b=mk('rect','f-box'),w=pr.w||28,hp=pr.h||14;b.setAttribute('x',pr.x-w);b.setAttribute('y',GROUND+5-hp);b.setAttribute('width',w*2);b.setAttribute('height',hp);b.setAttribute('rx',7);}
     else if(pr.t==='gball'){const c=mk('circle','f-gball');c.setAttribute('r',pr.r||22);if(pr.at)back.push([pr,c]);else{c.setAttribute('cx',pr.x);c.setAttribute('cy',pr.y);}}
     else if(pr.t==='roller'&&!pr.at){const c=mk('circle','f-roller');c.setAttribute('r',8);c.setAttribute('cx',pr.x);c.setAttribute('cy',pr.y);}
   });
@@ -4737,7 +4738,7 @@ pairInit();
 route();
 syncInit();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612241100').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612241115').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
    Every sheet that opens adds a history entry; closing it with its own button takes that entry back off. */
 (()=>{const CLOSE={sheet:()=>closeSheet(),wsheet:()=>closeList(),bsheet:()=>closeBands(),'q-sheet':()=>quitClose()};
   const stack=[];let skip=0;
