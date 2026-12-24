@@ -2994,6 +2994,7 @@ const FAMILIES=[['squatthrust','burpee','fullburpee','slamburpee'],['ballsitup',
   /* the same balance movement on cushion and BOSU */
   ['bosusquat','domesquat'],['bosupushup','flatpushup'],['bosulunge','domelunge'],['bosuclimber','flatclimber'],['bosubalance','domereach'],['bosubridge','domebridge'],['bosuplank','domeplank'],['padsldl','bosusldl']];
 const familyOf=k=>FAMILIES.find(f=>f.includes(k));
+const PAD_BOSU={bosusquat:'domesquat',bosupushup:'flatpushup',bosulunge:'domelunge',bosuclimber:'flatclimber',bosubalance:'domereach',bosubridge:'domebridge',bosuplank:'domeplank',padsldl:'bosusldl'};
 const TIER_W={leicht:[1.5,1,.25],standard:[1,1,.7],hart:[.5,1,1.5]};
 const tierWeight=(k,level)=>{const f=familyOf(k);if(!f)return 1;const i=f.indexOf(k)+(f.length===2?1:0);return (TIER_W[level]||TIER_W.standard)[Math.min(2,i)];};
 /* on "Hart" the easiest member of a family is left out whenever a harder one fits */
@@ -3004,7 +3005,8 @@ function stepByProgress(k,taken){const f=familyOf(k);if(!f)return k;const i=f.in
 function pickExercises({focus,type,sel,emph,r,W,exclude,level,count}){
   const fits=k=>{const e=EX[k];return e.types.includes(type)&&W[e.region]>0;};
   /* exercises already used in earlier blocks are never repeated while anything else fits */
-  const okEx=k=>fits(k)&&canDo(EX[k],sel);
+  /* with BOSU and cushion both chosen, the BOSU version of a balance movement wins (Alex: the better device) */
+  const okEx=k=>fits(k)&&canDo(EX[k],sel)&&!(PAD_BOSU[k]&&canDo(EX[PAD_BOSU[k]],sel));
   const all=Object.keys(EX).filter(k=>okEx(k)&&!isBanned(k)&&!tooEasy(k,level,okEx));
   const pool=all.filter(k=>!exclude.includes(k));
   const want=count||{kraft:4,hiit:5,ausdauer:4}[type], picks=[], used={};
@@ -4747,7 +4749,7 @@ pairInit();
 route();
 syncInit();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612241130').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612241205').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
    Every sheet that opens adds a history entry; closing it with its own button takes that entry back off. */
 (()=>{const CLOSE={sheet:()=>closeSheet(),wsheet:()=>closeList(),bsheet:()=>closeBands(),'q-sheet':()=>quitClose()};
   const stack=[];let skip=0;
