@@ -209,6 +209,8 @@ svg.fig{display:block;width:100%;height:100%}
 .gs-txt{flex:1;min-width:0}.gs-txt b{display:block;font-size:14px}.gs-txt small{display:block;font-size:12px;color:var(--muted)}
 .gs-ck{width:22px;height:22px;border-radius:7px;border:2px solid var(--lilac);flex:none;display:grid;place-items:center}
 .gs-opt[aria-checked="true"] .gs-ck{background:var(--lilac)}.gs-opt[aria-checked="true"] .gs-ck:after{content:'';width:9px;height:5px;border:2.5px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.gs-sw{width:42px;height:24px;border-radius:12px;background:var(--surface-2);flex:none;position:relative;transition:background .15s}.gs-sw:after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgb(0 0 0 / .25);transition:transform .15s}
+.gs-opt[aria-checked="true"] .gs-sw{background:var(--lilac)}.gs-opt[aria-checked="true"] .gs-sw:after{transform:translateX(18px)}
 .gs-done{display:block;margin:8px 0 2px auto;border:0;background:var(--ink);color:#fff;border-radius:12px;padding:8px 18px;font:inherit;font-size:14px;cursor:pointer}
 .eq-tile .i{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .eq-tile .a{fill:var(--lilac);opacity:.35}
@@ -2771,6 +2773,7 @@ const EQ_ICON={
   barbell:'<path class="i" d="M2 20h36"/><rect class="a" x="6" y="9" width="5" height="22" rx="2"/><rect class="a" x="29" y="9" width="5" height="22" rx="2"/>',
   sandbag:'<path class="i" d="M13 15v-4h4v4M23 15v-4h4v4"/><rect class="a" x="5" y="15" width="30" height="15" rx="7"/>',
   ball:'<circle class="a" cx="20" cy="20" r="14"/><path class="w" d="M6.5 17c9 3 18 3 27 0M20 6c-4 9-4 19 0 28"/>',
+  wallthrow:'<path class="i" d="M36 4v32M36 11h3M36 20h3M36 29h3M1 15h4M1 25h4"/><circle class="a" cx="19" cy="20" r="13"/><path class="w" d="M6.5 17c8 3 17 3 25 0M19 7c-4 8.5-4 17.5 0 26"/>',
   slamball:'<circle class="a" cx="20" cy="21" r="13"/><path class="w" d="M9 16h22M8 22h24M10 28h20"/>',
   wbench:'<rect class="a" x="4" y="14" width="32" height="6" rx="3"/><path class="i" d="M11 20l-3 13M29 20l3 13M20 20v6"/>',
   /* short band: small wide ring · long band: tall narrow loop (loop band or Theraband, no handles) */
@@ -2801,7 +2804,10 @@ const eqText=e=>(e.equipAny?e.equipAny.map(x=>EQ_LABEL[x]).join(' oder '):EQ_LAB
 const EQ_SHORT={none:'Bodyweight',dumbbell:'Kurzhantel',kettlebell:'Kettlebell',barbell:'Langhantel',sandbag:'Sandbag',ball:'Medizinball',slamball:'Slam Ball',wbench:'Bank','band-short':'Band kurz','band-long':'Band lang',trx:'TRX',bar:'Klimmzug',box:'Plyo-Box',step:'Step',bosu:'BOSU',pad:'Balancekissen',gymball:'Gym-Ball',roller:'Rolle',slider:'Slider'};
 /* An exercise may work with several devices (equipAny) */
 const usesOf=e=>e.equipAny||e.equip;
-const canDo=(e,sel)=>(!e.equip.length?sel.includes('none')||(e.alsoWith||[]).some(x=>sel.includes(x)):usesOf(e).some(x=>sel.includes(x)))&&(e.needs||[]).every(x=>sel.includes(x))&&(!e.needsAny||e.needsAny.some(x=>sel.includes(x)));
+/* Throws against a wall: left out when "Würfe gegen die Wand" is switched off under the medicine ball */
+const WALL_THROWS=['wallball','ballchestpass','ballrotwall','balloverheadwall','wallballsitup'];
+WALL_THROWS.forEach(k=>{if(EX[k])EX[k].wallThrow=true;});
+const canDo=(e,sel)=>!(e.wallThrow&&DB.nowall)&&(!e.equip.length?sel.includes('none')||(e.alsoWith||[]).some(x=>sel.includes(x)):usesOf(e).some(x=>sel.includes(x)))&&(e.needs||[]).every(x=>sel.includes(x))&&(!e.needsAny||e.needsAny.some(x=>sel.includes(x)));
 const srcIn=(e,sel)=>!e.equip.length?(sel.includes('none')?'none':(e.alsoWith||[]).find(x=>sel.includes(x))||'none'):(usesOf(e).find(x=>sel.includes(x))||e.equip[0]);
 const EQ_LABEL=Object.fromEntries(EQUIP.map(e=>[e.id,e.label]));
 const sourceOf=e=>e.equip.length?e.equip[0]:'none';
@@ -2865,7 +2871,7 @@ const SYNC={state:'connecting',profile:null,sessions:null};
 const plain=x=>JSON.parse(JSON.stringify(x));
 function settingsDoc(){
   const roll={}; Object.keys(DB.roll).sort().slice(-14).forEach(k=>roll[k]=DB.roll[k]); DB.roll=roll;
-  return plain({level:DB.level,favs:DB.favs,equip:DB.equip,emph:DB.emph,gen:DB.gen,roll,prog:DB.prog,lvlSnooze:DB.lvlSnooze||0,ban:DB.ban,tempo:DB.tempo||{},lift:DB.lift||{},bands:DB.bands||{},wucd:DB.wucd,wlen:DB.wlen,clen:DB.clen,load:DB.load,voice:DB.voice,foam:DB.foam,seeds:DB.seeds,missing:DB.missing,updatedAt:Date.now()});
+  return plain({level:DB.level,favs:DB.favs,equip:DB.equip,emph:DB.emph,gen:DB.gen,roll,prog:DB.prog,lvlSnooze:DB.lvlSnooze||0,ban:DB.ban,tempo:DB.tempo||{},lift:DB.lift||{},bands:DB.bands||{},wucd:DB.wucd,wlen:DB.wlen,clen:DB.clen,load:DB.load,voice:DB.voice,foam:DB.foam,nowall:!!DB.nowall,seeds:DB.seeds,missing:DB.missing,updatedAt:Date.now()});
 }
 let wTimer=null, writing=false, again=false;
 function remoteSaveSettings(){if(SYNC.state!=='cloud')return;clearTimeout(wTimer);wTimer=setTimeout(flushSettings,400);}
@@ -2926,6 +2932,7 @@ async function syncInit(){
       if(PH_LEN.includes(d.wlen))DB.wlen=d.wlen; if(PH_LEN.includes(d.clen))DB.clen=d.clen;
       if(typeof d.voice==='boolean')DB.voice=d.voice;
       if(typeof d.foam==='boolean')DB.foam=d.foam;
+      if(typeof d.nowall==='boolean')DB.nowall=d.nowall;
       ensurePlaces();
       if(d.load&&typeof d.load==='object')DB.load=clone(d.load);
       DB.seeds=Array.isArray(d.seeds)?[...new Set(d.seeds)]:[];
@@ -3463,7 +3470,8 @@ let openGrp=null;
 const GRP_NOTE={slamball:'Weich, springt nicht. Für Slams und Würfe auf den Boden',ball:'Hart, springt zurück. Für Wandpässe und Würfe',bosu:'Halbkugel, auch umgedreht nutzbar',pad:'Flaches, weiches Kissen',step:'Etwa 10 bis 30 cm hoch',wbench:'Etwa 45 cm hoch, schmal und stabil'};
 function grpSheet(k,eq){const g=EQ_GRP[k];
   return `<div class="grp-sheet" role="group" aria-label="${g.label}"><div class="gs-head"><b>${g.label}</b><span>Was hast du? Mehrfachauswahl möglich.</span></div>
-    ${g.items.map(x=>`<button class="gs-opt" data-eq="${x}" role="checkbox" aria-checked="${eq.includes(x)}"><svg class="gs-ic" viewBox="0 0 40 40" aria-hidden="true">${EQ_ICON[x]}</svg><span class="gs-txt"><b>${EQ_LABEL[x]}</b><small>${GRP_NOTE[x]||''}</small></span><span class="gs-ck" aria-hidden="true"></span></button>`).join('')}
+    ${g.items.map(x=>`<button class="gs-opt" data-eq="${x}" role="checkbox" aria-checked="${eq.includes(x)}"><svg class="gs-ic" viewBox="0 0 40 40" aria-hidden="true">${EQ_ICON[x]}</svg><span class="gs-txt"><b>${EQ_LABEL[x]}</b><small>${GRP_NOTE[x]||''}</small></span><span class="gs-ck" aria-hidden="true"></span></button>`
+      +(x==='ball'&&eq.includes('ball')?`<button class="gs-opt" data-wall="1" role="switch" aria-checked="${!DB.nowall}"><svg class="gs-ic" viewBox="0 0 40 40" aria-hidden="true">${EQ_ICON.wallthrow}</svg><span class="gs-txt"><b>Würfe gegen die Wand</b><small>${DB.nowall?'deaktiviert':'aktiviert'}</small></span><span class="gs-sw" aria-hidden="true"></span></button>`:'')).join('')}
     <button class="gs-done" data-grpdone="1">Fertig</button></div>`;}
 function bindPlace(){
   view.querySelectorAll('[data-eq]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.eq;
@@ -3472,6 +3480,7 @@ function bindPlace(){
     if(!DB.equip.includes(DB.emph)) DB.emph='mix'; save(); renderBauen(); const n=view.querySelector(`[data-eq="${id}"]`); if(n)n.focus();}));
   view.querySelectorAll('[data-grp]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.grp;openGrp=openGrp===k?null:k;renderBauen();
     const n=view.querySelector(openGrp?'.grp-sheet .gs-opt':`[data-grp="${k}"]`);if(n){n.focus();if(openGrp)view.querySelector('.grp-sheet').scrollIntoView({block:'nearest',behavior:'smooth'});}}));
+  view.querySelectorAll('[data-wall]').forEach(b=>b.addEventListener('click',()=>{DB.nowall=!DB.nowall;save();renderBauen();const n=view.querySelector('[data-wall]');if(n)n.focus();}));
   view.querySelectorAll('[data-grpdone]').forEach(b=>b.addEventListener('click',()=>{const k=openGrp;openGrp=null;renderBauen();const n=view.querySelector(`[data-grp="${k}"]`);if(n)n.focus();}));
   view.querySelectorAll('[data-bw]').forEach(b=>b.addEventListener('click',()=>{if(!hasDevice(DB.equip))return;
     DB.equip=DB.equip.includes('none')?DB.equip.filter(x=>x!=='none'):EQUIP.map(e=>e.id).filter(x=>x==='none'||DB.equip.includes(x));
@@ -3782,7 +3791,7 @@ function renderUebungen(){
 }
 
 /* Backup: export all personal data as text, import it into another copy of the app. Import merges: sessions and favourites are added, settings and saved loads are taken over */
-const BK_KEYS=['level','equip','emph','gen','prog','lvlSnooze','ban','tempo','lift','bands','wucd','wlen','clen','load','foam','seeds','missing','roll','plans'];
+const BK_KEYS=['level','equip','emph','gen','prog','lvlSnooze','ban','tempo','lift','bands','wucd','wlen','clen','load','foam','nowall','seeds','missing','roll','plans'];
 function exportData(){return JSON.stringify({app:'ready-set',v:1,at:new Date().toISOString(),sessions:DB.sessions,favs:DB.favs,settings:Object.fromEntries(BK_KEYS.map(k=>[k,DB[k]]))});}
 function importData(txt){
   let d; try{d=JSON.parse(String(txt).trim());}catch(e){return {ok:false,msg:'Das ist kein gültiger Datensatz. Nimm die Backup-Datei oder den vollständigen Text aus „Daten kopieren“.'};}
@@ -4749,7 +4758,7 @@ pairInit();
 route();
 syncInit();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612241205').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612241220').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
    Every sheet that opens adds a history entry; closing it with its own button takes that entry back off. */
 (()=>{const CLOSE={sheet:()=>closeSheet(),wsheet:()=>closeList(),bsheet:()=>closeBands(),'q-sheet':()=>quitClose()};
   const stack=[];let skip=0;
