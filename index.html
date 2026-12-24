@@ -2213,9 +2213,12 @@ Object.assign(EX,{
 
 /* BOSU only (dome up, or flipped): balance plus strength. Dome top at y 157, flat side up at y 161 */
 const DOME=x=>({t:'bosu',x,w:30}), FLIP=x=>({t:'bosu',x,w:30,flip:true});
-/* Balance exercises (BOSU or cushion): with a BOSU among your equipment the pad becomes a BOSU, dome or flat side up.
+/* Balance exercises (BOSU or cushion): with the BOSU among the chosen equipment the pad becomes a BOSU, dome or flat side up.
+   During a workout its own equipment counts (a plan can bring its own), otherwise the current choice in the generator.
    The dome is drawn a little lower (h 17) so feet, hands and forearms set for the pad rest on its top. */
-function balProps(ex){const pr=ex.props||[]; if(!ex.bosuSide||!(DB.equip||[]).includes('bosu'))return pr;
+function balProps(ex){const pr=ex.props||[]; if(!ex.bosuSide)return pr;
+  let eq=DB.equip||[]; try{if(P&&P.w&&Array.isArray(P.w.equip))eq=P.w.equip;}catch(e){}
+  if(!eq.includes('bosu'))return pr;
   return pr.map(p=>p.t==='pad'?(ex.bosuSide==='flat'?FLIP(p.x):{...DOME(p.x),h:17}):p);}
 const upKf=(kf,dy)=>kf.map(f=>({...f,hip:[f.hip[0],f.hip[1]-dy],h:Array.isArray(f.h[0])?f.h.map(p=>[p[0],p[1]-dy]):[f.h[0],f.h[1]-dy],f:Array.isArray(f.f[0])?f.f.map(p=>[p[0],p[1]-dy]):[f.f[0],f.f[1]-dy]}));
 Object.assign(EX,{
@@ -3098,7 +3101,7 @@ function generate({focus,type,dur,level,equip,emph,seed,vary}){
     return repItem(k,(e.base[type]||e.base.ausdauer||10)*lv.f);});
   const weightsFor=i=>BLOCK_WEIGHTS[focus]?BLOCK_WEIGHTS[focus][i%2]:WEIGHTS[focus];
   const intra={kraft:20,hiit:pause,ausdauer:0}[type], rest={kraft:75,hiit:30,ausdauer:30}[type], blockRest=vary===1?rest:90;
-  const w={focus,type,dur,level,intra,rest,blockRest,vary,items:[],fixed:true,rounds:1,warn:false};
+  const w={focus,type,dur,level,intra,rest,blockRest,vary,equip:[...equip],items:[],fixed:true,rounds:1,warn:false};
     /* Structure: every block has the same number of rounds (the variety setting). The duration is met by the number of blocks
      and exercises per block (3 to 6), never by dropping single rounds */
   const R=vary===1?1:vary, base={kraft:4,hiit:5,ausdauer:4}[type];
@@ -4734,7 +4737,7 @@ pairInit();
 route();
 syncInit();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612240905').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612241100').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
    Every sheet that opens adds a history entry; closing it with its own button takes that entry back off. */
 (()=>{const CLOSE={sheet:()=>closeSheet(),wsheet:()=>closeList(),bsheet:()=>closeBands(),'q-sheet':()=>quitClose()};
   const stack=[];let skip=0;
