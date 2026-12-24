@@ -2092,27 +2092,27 @@ Object.assign(EX,{
   stepdeficitlunge:GS({name:'Deficit Reverse Lunge',muscles:'Oberschenkel · Po',region:'lower',types:['kraft','ausdauer'],equip:['step'],base:{kraft:10,ausdauer:14},even:true,secPerRep:2.8,props:[{t:'box',x1:96,x2:146,y:148}],
     cues:['Auf dem Step stehen.','Mit einem Bein weit nach hinten auf den Boden steigen und tief absinken.','Über die vordere Ferse zurück auf den Step. Pro Bein die Hälfte.'],
     kf:[{hip:[118,76],t:180,h:[121,79],f:[[122,146],[116,146]],d:1,hold:.15},{hip:[104,114],t:178,h:[110,114],f:[[126,146],[62,172]],d:1,hold:.2}]}),
-  /* Balance: BOSU or balance cushion (drawn as a neutral pad) */
-  bosusquat:GS({name:'Balance Squat',muscles:'Oberschenkel · Po · Balance',region:'lower',types:['kraft','hiit','ausdauer'],equip:['bosu'],equipAny:['bosu','pad'],base:{kraft:12,ausdauer:18},secPerRep:2.4,props:[{t:'pad',x:110}],
-    cues:['Mit beiden Füßen auf BOSU oder Balancekissen, etwa hüftbreit.','Langsam in die Hocke, Knie stabil über den Füßen.','Kontrolliert hochdrücken und das Gleichgewicht halten.'],
+  /* Balance: BOSU or balance cushion. Drawn as a BOSU when you own one (bosuSide: which side faces up), otherwise as a neutral pad */
+  bosusquat:GS({bosuSide:'dome',name:'Balance Squat',muscles:'Oberschenkel · Po · Balance',region:'lower',types:['kraft','hiit','ausdauer'],equip:['bosu'],equipAny:['bosu','pad'],base:{kraft:12,ausdauer:18},secPerRep:2.4,props:[{t:'pad',x:110}],
+    cues:['Mit beiden Füßen auf die BOSU-Kuppel oder aufs Balancekissen, etwa hüftbreit.','Langsam in die Hocke, Knie stabil über den Füßen.','Kontrolliert hochdrücken und das Gleichgewicht halten.'],
     kf:[{hip:[110,88],t:180,h:[112,90],f:[110,160],d:1,hold:.15},{hip:[90,120],t:148,h:[156,82],f:[110,160],d:1,hold:.25}]}),
-  bosupushup:GS({name:'Balance Push-up',muscles:'Brust · Trizeps · Core',region:'upper',types:['kraft','hiit','ausdauer'],equip:['bosu'],equipAny:['bosu','pad'],base:{kraft:8,ausdauer:12},secPerRep:2.6,props:[{t:'pad',x:150,w:26}],
-    cues:['Beide Hände auf das Balancekissen oder auf den umgedrehten BOSU.','Körper als gerade Linie, Brust Richtung Polster senken.','Hochdrücken und die Wackelei mit dem Rumpf ausgleichen.'],
+  bosupushup:GS({bosuSide:'flat',name:'Balance Push-up',muscles:'Brust · Trizeps · Core',region:'upper',types:['kraft','hiit','ausdauer'],equip:['bosu'],equipAny:['bosu','pad'],base:{kraft:8,ausdauer:12},secPerRep:2.6,props:[{t:'pad',x:150,w:26}],
+    cues:['Beide Hände auf den umgedrehten BOSU (Kuppel unten, Hände an den Rand der Platte) oder aufs Balancekissen.','Körper als gerade Linie, Brust Richtung Polster senken.','Hochdrücken und die Wackelei mit dem Rumpf ausgleichen.'],
     kf:[{hip:[100,136],t:122,h:[150,160],f:[40,172],d:.9,hold:.2},{hip:[104,145],t:104,h:[150,160],f:[40,172],d:.9,hold:.12}]}),
-  bosulunge:GS({name:'Balance Lunge',muscles:'Oberschenkel · Po · Balance',region:'lower',types:['kraft','hiit','ausdauer'],equip:['bosu'],equipAny:['bosu','pad'],base:{kraft:10,ausdauer:14},even:true,secPerRep:2.6,props:[{t:'pad',x:140}],
-    cues:['Vorderen Fuß mittig auf BOSU oder Kissen, hinteren Fuß weit hinten am Boden.','Gerade nach unten absinken, vorderes Knie stabil.','Hochdrücken. Pro Bein die Hälfte.'],
+  bosulunge:GS({bosuSide:'dome',name:'Balance Lunge',muscles:'Oberschenkel · Po · Balance',region:'lower',types:['kraft','hiit','ausdauer'],equip:['bosu'],equipAny:['bosu','pad'],base:{kraft:10,ausdauer:14},even:true,secPerRep:2.6,props:[{t:'pad',x:140}],
+    cues:['Vorderen Fuß mittig auf die BOSU-Kuppel oder aufs Kissen, hinteren Fuß weit hinten am Boden.','Gerade nach unten absinken, vorderes Knie stabil.','Hochdrücken. Pro Bein die Hälfte.'],
     kf:[{hip:[107,105],t:180,h:[112,107],f:[[140,160],[70,172]],d:1,hold:.15},{hip:[104,125],t:178,h:[110,125],f:[[140,160],[70,172]],d:1,hold:.2}]}),
-  bosuclimber:GS({name:'Balance Mountain Climber',muscles:'Core · Schultern · Kreislauf',region:'core',types:['hiit','ausdauer'],equip:['bosu'],equipAny:['bosu','pad'],base:{ausdauer:24},even:true,secPerRep:.7,props:[{t:'pad',x:150,w:26}],
-    cues:['Hände auf Balancekissen oder umgedrehtem BOSU, hohe Plank.','Knie abwechselnd zügig zur Brust ziehen.','Polster ruhig halten, Hüfte tief.'],
+  bosuclimber:GS({bosuSide:'flat',name:'Balance Mountain Climber',muscles:'Core · Schultern · Kreislauf',region:'core',types:['hiit','ausdauer'],equip:['bosu'],equipAny:['bosu','pad'],base:{ausdauer:24},even:true,secPerRep:.7,props:[{t:'pad',x:150,w:26}],
+    cues:['Hände an den Rand des umgedrehten BOSU (Kuppel unten) oder aufs Balancekissen, hohe Plank.','Knie abwechselnd zügig zur Brust ziehen.','Polster ruhig halten, Hüfte tief.'],
     kf:[{hip:[100,136],t:122,h:[150,160],f:[[124,160],[40,172]],d:.32},{hip:[100,136],t:122,h:[150,160],f:[[40,172],[124,160]],d:.32}]}),
-  bosubalance:GS({name:'Balance Single-Leg Reach',muscles:'Balance · Po · Fußgelenk',region:'lower',types:['kraft','ausdauer'],equip:['bosu'],equipAny:['bosu','pad'],timed:true,base:{kraft:30},secPerRep:1,props:[{t:'pad',x:110}],
-    cues:['Auf einem Bein mittig auf BOSU oder Kissen stehen.','Langsam nach vorn neigen, das freie Bein streckt sich nach hinten, eine Hand tippt Richtung Boden.','Kontrolliert aufrichten. Halbe Zeit pro Seite.'],
+  bosubalance:GS({bosuSide:'dome',name:'Balance Single-Leg Reach',muscles:'Balance · Po · Fußgelenk',region:'lower',types:['kraft','ausdauer'],equip:['bosu'],equipAny:['bosu','pad'],timed:true,base:{kraft:30},secPerRep:1,props:[{t:'pad',x:110}],
+    cues:['Auf einem Bein mittig auf der BOSU-Kuppel oder dem Kissen stehen.','Langsam nach vorn neigen, das freie Bein streckt sich nach hinten, eine Hand tippt Richtung Boden.','Kontrolliert aufrichten. Halbe Zeit pro Seite.'],
     kf:[{hip:[110,88],t:180,h:[113,92],f:[[110,160],[104,146]],d:1.4,hold:.3},{hip:[106,94],t:105,h:[150,136],f:[[110,160],[42,78]],d:1.4,hold:.6}]}),
-  bosubridge:GS({name:'Balance Glute Bridge',muscles:'Po · hintere Oberschenkel',region:'lower',types:['kraft','ausdauer'],equip:['bosu'],equipAny:['bosu','pad'],base:{kraft:12,ausdauer:18},secPerRep:2.2,props:[{t:'pad',x:142}],arms:[-1,-1],
-    cues:['Rückenlage, Füße auf BOSU oder Balancekissen.','Hüfte hochdrücken, bis Schultern, Hüfte und Knie eine Linie bilden.','Oben Po anspannen, langsam absenken.'],
+  bosubridge:GS({bosuSide:'dome',name:'Balance Glute Bridge',muscles:'Po · hintere Oberschenkel',region:'lower',types:['kraft','ausdauer'],equip:['bosu'],equipAny:['bosu','pad'],base:{kraft:12,ausdauer:18},secPerRep:2.2,props:[{t:'pad',x:142}],arms:[-1,-1],
+    cues:['Rückenlage, Füße auf die BOSU-Kuppel oder aufs Balancekissen.','Hüfte hochdrücken, bis Schultern, Hüfte und Knie eine Linie bilden.','Oben Po anspannen, langsam absenken.'],
     kf:[{hip:[100,167],t:-92,h:[100,170],f:[140,160],d:.8,hold:.3},{hip:[96,139],t:-57,h:[100,170],f:[140,160],d:.8,hold:.6}]}),
-  bosuplank:GS({name:'Balance Plank',muscles:'Core · Schultern',region:'core',types:['kraft','hiit','ausdauer'],equip:['bosu'],equipAny:['bosu','pad'],timed:true,base:{kraft:40},secPerRep:1,grip:'unterarm',props:[{t:'pad',x:166}],
-    cues:['Unterarme auf BOSU oder Balancekissen, Füße hinten am Boden.','Körper als gerade Linie, Bauch und Po fest.','Ruhig atmen und die Wackelei ausgleichen.'],
+  bosuplank:GS({bosuSide:'dome',name:'Balance Plank',muscles:'Core · Schultern',region:'core',types:['kraft','hiit','ausdauer'],equip:['bosu'],equipAny:['bosu','pad'],timed:true,base:{kraft:40},secPerRep:1,grip:'unterarm',props:[{t:'pad',x:166}],
+    cues:['Unterarme auf die BOSU-Kuppel oder aufs Balancekissen, Füße hinten am Boden.','Körper als gerade Linie, Bauch und Po fest.','Ruhig atmen und die Wackelei ausgleichen.'],
     kf:[{hip:[108,150],t:108,h:[180,158],f:[40,172],d:1.6},{hip:[108,149],t:108,h:[180,158],f:[40,172],d:1.6}]}),
   /* Gym ball */
   gbhamcurl:GS({name:'Gym Ball Hamstring Curl',muscles:'Hintere Oberschenkel · Po',region:'lower',types:['kraft','ausdauer'],equip:['gymball'],base:{kraft:10,ausdauer:15},secPerRep:2.4,arms:[-1,-1],props:[{t:'gball',at:'foot0',dx:4,dy:18,r:20}],
@@ -2213,6 +2213,10 @@ Object.assign(EX,{
 
 /* BOSU only (dome up, or flipped): balance plus strength. Dome top at y 157, flat side up at y 161 */
 const DOME=x=>({t:'bosu',x,w:30}), FLIP=x=>({t:'bosu',x,w:30,flip:true});
+/* Balance exercises (BOSU or cushion): with a BOSU among your equipment the pad becomes a BOSU, dome or flat side up.
+   The dome is drawn a little lower (h 17) so feet, hands and forearms set for the pad rest on its top. */
+function balProps(ex){const pr=ex.props||[]; if(!ex.bosuSide||!(DB.equip||[]).includes('bosu'))return pr;
+  return pr.map(p=>p.t==='pad'?(ex.bosuSide==='flat'?FLIP(p.x):{...DOME(p.x),h:17}):p);}
 const upKf=(kf,dy)=>kf.map(f=>({...f,hip:[f.hip[0],f.hip[1]-dy],h:Array.isArray(f.h[0])?f.h.map(p=>[p[0],p[1]-dy]):[f.h[0],f.h[1]-dy],f:Array.isArray(f.f[0])?f.f.map(p=>[p[0],p[1]-dy]):[f.f[0],f.f[1]-dy]}));
 Object.assign(EX,{
   bosuhalo:{...clone(EX.kbhalo),name:'Kettlebell Halo auf dem BOSU',muscles:'Schultern · Core · Balance',region:'upper',needs:['bosu'],props:[DOME(110),...KBD],
@@ -2340,7 +2344,7 @@ function figure(key,speed=1){
   const mk=(tag,cls)=>{const e=document.createElementNS(NS,tag); e.setAttribute('class',cls); svg.appendChild(e); return e;};
   if(ex.top){const m=mk('rect','f-mat');const o=ex.top;m.setAttribute('x',o.x);m.setAttribute('y',o.y);m.setAttribute('width',o.w);m.setAttribute('height',o.h);m.setAttribute('rx',10);}
   else{const g=mk('line','f-ground'); g.setAttribute('x1',14); g.setAttribute('x2',206); g.setAttribute('y1',GROUND+5); g.setAttribute('y2',GROUND+5);}
-  const el={}, props=ex.props||[], back=[], front=[], depth=[];
+  const el={}, props=balProps(ex), back=[], front=[], depth=[];
   props.forEach(pr=>{if(pr.t==='fist'){const c=mk('circle','f-fist back');c.setAttribute('r',6.5);depth.push([pr,c,true]);}
     else if(pr.t==='kb'&&pr.depth){const g=document.createElementNS(NS,'g');g.setAttribute('class','f-kb back');g.innerHTML='<path class="f-kbh"/><circle r="7.5"/>';svg.appendChild(g);depth.push([pr,g,true]);}
     else if(pr.t==='ball'&&pr.depth){const c=mk('circle','f-ball back');c.setAttribute('r',pr.r||10);depth.push([pr,c,true]);}
@@ -2351,8 +2355,8 @@ function figure(key,speed=1){
     else if(pr.t==='wall'){const b=mk('line','f-furn');b.setAttribute('x1',pr.x);b.setAttribute('x2',pr.x);b.setAttribute('y1',-14);b.setAttribute('y2',GROUND+5);}
     else if(pr.t==='line'&&!pr.front){back.push([pr,mk('line','f-prop')]); if(Array.isArray(pr.a)){const c=mk('circle','f-anchor');c.setAttribute('r',4);c.setAttribute('cx',pr.a[0]);c.setAttribute('cy',pr.a[1]);}}
     else if(pr.t==='box'){const b=mk('rect','f-box');b.setAttribute('x',pr.x1);b.setAttribute('y',pr.y);b.setAttribute('width',pr.x2-pr.x1);b.setAttribute('height',GROUND+5-pr.y);b.setAttribute('rx',3);}
-    else if(pr.t==='bosu'){const b=mk('path','f-box'), w=pr.w||26, g0=GROUND+5;
-      b.setAttribute('d',pr.flip?`M${pr.x-w} ${g0-16}H${pr.x+w}Q${pr.x+w*.6} ${g0} ${pr.x} ${g0}Q${pr.x-w*.6} ${g0} ${pr.x-w} ${g0-16}Z`:`M${pr.x-w} ${g0}Q${pr.x-w} ${g0-20} ${pr.x} ${g0-20}Q${pr.x+w} ${g0-20} ${pr.x+w} ${g0}Z`);}
+    else if(pr.t==='bosu'){const b=mk('path','f-box'), w=pr.w||26, g0=GROUND+5, hd=pr.h||20;
+      b.setAttribute('d',pr.flip?`M${pr.x-w} ${g0-16}H${pr.x+w}Q${pr.x+w*.6} ${g0} ${pr.x} ${g0}Q${pr.x-w*.6} ${g0} ${pr.x-w} ${g0-16}Z`:`M${pr.x-w} ${g0}Q${pr.x-w} ${g0-hd} ${pr.x} ${g0-hd}Q${pr.x+w} ${g0-hd} ${pr.x+w} ${g0}Z`);}
     else if(pr.t==='pad'){const b=mk('rect','f-box'),w=pr.w||28;b.setAttribute('x',pr.x-w);b.setAttribute('y',GROUND-9);b.setAttribute('width',w*2);b.setAttribute('height',14);b.setAttribute('rx',7);}
     else if(pr.t==='gball'){const c=mk('circle','f-gball');c.setAttribute('r',pr.r||22);if(pr.at)back.push([pr,c]);else{c.setAttribute('cx',pr.x);c.setAttribute('cy',pr.y);}}
     else if(pr.t==='roller'&&!pr.at){const c=mk('circle','f-roller');c.setAttribute('r',8);c.setAttribute('cx',pr.x);c.setAttribute('cy',pr.y);}
@@ -4730,7 +4734,7 @@ pairInit();
 route();
 syncInit();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612230040').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612240905').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
    Every sheet that opens adds a history entry; closing it with its own button takes that entry back off. */
 (()=>{const CLOSE={sheet:()=>closeSheet(),wsheet:()=>closeList(),bsheet:()=>closeBands(),'q-sheet':()=>quitClose()};
   const stack=[];let skip=0;
