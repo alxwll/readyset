@@ -147,15 +147,94 @@ function sessText(s, N, loadNow) {
    zeigt Intervals nur mit Namen an. kg gilt je Gerät (Kurzhantel), implements 2 = zwei Hanteln.
    Mehrere Quellen (Ready. Set., Lyfta) landen in derselben Einheit: was jede Quelle geschrieben hat,
    merkt sich der Worker in KV (str:<Aktivität>) und schreibt die Summe. */
-const IDMAP = { dbrdl: 'dumbbell-romanian-deadlift', dbrow: 'bent-over-dumbbell-rows-two-arms', dbpress: 'shoulder-press-dumbbells',
-  dbfloorpress: 'dumbbell-floor-press', dbthruster: 'dumbbell-thruster', dblunge: 'dumbbell-lunges-standing', kbswing: 'kettlebell-swing',
-  kbgoblet: 'dumbbell-goblet-squat', kbrussiantwist: 'russian-twist', ballrussiantwist: 'russian-twist', kbhalo: 'kettlebell-halo',
-  dbstepup: 'weighted-step-ups', bbrow: 'bent-over-rowing', bbpress: 'shoulder-press-barbell', bbthruster: 'thruster', bbhangclean: 'hang-clean',
-  bbhipthrust: 'hip-thrust', dbbenchpress: 'benchpress-dumbbells', dbbulgarian: 'bulgarian-squat-with-dumbbells', dbpullover: 'pullover',
-  dbskull: 'skullcrusher-dumbbells', wallball: 'wall-balls', bandlatpull: 'band-lat-pulldown', bandchestpress: 'band-chest-press', bandrow: 'band-bent-over-row',
-  pushup: 'push-up', situp: 'sit-ups', burpee: 'burpees', lunge: 'lunges', reverselunge: 'reverse-lunges', bridge: 'glute-bridge', climber: 'mountain-climbers',
-  dblateral: 'lateral-raises', boxjump: 'box-jumps', dips: 'dips', vup: 'v-up', deadbug: 'deadbug', birddog: 'bird-dog', superman: 'superman', pullup: 'pull-ups',
-  chinup: 'chin-up', calfraise: 'double-leg-calf-raise' };
+/* Ready. Set.-Schlüssel → id der Intervals-Übungsliste (wavio.co/exercises, CC BY-SA 4.0). Nur bekannte ids bekommen Muskelkarte und Statistik. */
+const IDMAP = { squat: 'squats', squatjump: 'squat-jumps', lunge: 'lunges', bridge: 'glute-bridge', pushup: 'push-up', pike: 'pike-push-ups',
+  plank: 'plank', situp: 'sit-ups', climber: 'mountain-climbers', burpee: 'no-push-up-burpees', jack: 'jumping-jacks', highknees: 'high-knees',
+  pullup: 'pull-ups', negpullup: 'slow-eccentric-pull-up-negative', bandpullup: 'assisted-pull-up', deadhang: 'active-hang', kneeraise: 'knee-raises',
+  legraise: 'hanging-leg-raises', trxrow: 'trx-rows', trxpress: 'suspension-push-up', trxsquat: 'suspension-squat', trxlunge: 'lunges',
+  trxtuck: 'suspension-knee-tuck', trxplank: 'plank', bandcurl: 'band-bicep-curl', bandpress: 'band-shoulder-press', bandrow: 'band-bent-over-row',
+  bandsquat: 'band-squat', bandrdl: 'band-deadlift', bandcrunch: 'crunches-with-cable', minilateral: 'lateral-walk',
+  minikick: 'rubber-band-glute-kickback', minisquat: 'band-squat', minibridge: 'band-glute-bridge', miniclimber: 'mountain-climbers',
+  minijack: 'jumping-jacks', deadbug: 'deadbug', bicycle: 'bicycle-crunches', legraiselie: 'leg-raises-lying', vup: 'v-up', sideplank: 'side-plank',
+  superman: 'superman', dips: 'chair-dips', wallsit: 'wall-sit', calfraise: 'double-leg-calf-raise', sidelunge: 'lateral-lunge',
+  skater: 'lateral-push-off', armcircle: 'forward-arm-circles', hipcircle: 'hip-circles', legswing: 'leg-swings-frontback', inchworm: 'walking-bridge',
+  quadstretch: 'quadriceps-stretch', forwardfold: 'toe-touch', childpose: 'childs-pose', hipflexor: 'hip-flexor-stretch',
+  shoulderstretch: 'cross-body-stretch', hamstringlie: 'straight-leg-hamstring-stretch', pigeon: 'pigeon-stretch',
+  figure4: 'lying-figure-four-stretch', seatedcalf: 'sitting-calf-stretch-dorsiflexion', downdog: 'downward-dog', sidequad: 'quadriceps-stretch',
+  supinetwist: 'lying-spinal-twist', foldedbutterfly: 'butterfly-stretch', hurdler: 'single-leg-hamstring-stretch', seatedtwist: 'seated-corkscrew',
+  butterfly: 'butterfly-stretch', kneestochest: 'knee-to-chest-stretch', reclinedbutterfly: 'butterfly-stretch', gobletsquat: 'dumbbell-goblet-squat',
+  dbsidelunge: 'dumbbell-side-squat', kbsidelunge: 'lateral-lunge', dbrdl: 'dumbbell-romanian-deadlift', dbrow: 'bent-over-dumbbell-rows-two-arms',
+  dbpress: 'shoulder-press-dumbbells', dbcurl: 'biceps-curls-with-dumbbell', dbfloorpress: 'dumbbell-floor-press', dbthruster: 'dumbbell-thruster',
+  dblunge: 'dumbbell-lunges-standing', kbswing: 'kettlebell-swing', kbgoblet: 'kettlebell-goblet-squat', kbdeadlift: 'kettlebell-deadlifts',
+  kbrow: 'single-arm-kettlebell-row', kbpress: 'single-arm-kettlebell-shoulder-press', kbsitup: 'weighted-sit-up', stepup: 'step-ups',
+  singlebridge: 'single-leg-glute-bridge', stepjacks: 'step-jack', reverselunge: 'reverse-lunges', trxhamcurl: 'suspension-leg-curl',
+  trxfallout: 'trx-roll-out', squathold: 'isometric-squat-to-failure', bulgarian: 'bulgarian-split-squat', diamondpushup: 'diamond-push-ups',
+  hindupushup: 'hindu-pushups', declinepushup: 'push-ups-decline', plankupdown: 'body-ups', shouldertaps: 'plank-shoulder-taps',
+  sumosquat: 'sumo-squats', curtsylunge: 'dragon-squat', sldl: 'single-leg-rdl', glutekickback: 'kneeling-kickbacks', jumplunge: 'jumping-lunge',
+  hollowhold: 'hollow-hold', boxstepdown: 'step-down', boxlatstepdown: 'step-down', copenhagen: 'copenhagen-adduction-exercise',
+  russiantwist: 'russian-twist', flutterkicks: 'flutter-kicks', birddog: 'bird-dog', reversecrunch: 'reverse-crunch', squatthrust: 'squat-thrust',
+  tuckjump: 'tuck-jump', bearcrawl: 'bear-crawl', trxcurl: 'biceps-with-trx', trxyraise: 'trx-rings-y-raise', trxtriceps: 'trx-tricep-extension',
+  trxpushup: 'suspension-push-up', trxpistol: 'assisted-pistol-squat', trxsidelunge: 'lateral-lunge', trxjumpsquat: 'squat-jumps',
+  trxpike: 'suspension-pike', trxclimber: 'mountain-climbers', trxbodysaw: 'trx-roll-out', trxoblique: 'trx-obliques', chinup: 'chin-up',
+  scappull: 'scapula-pulls', lhang: 'hanging-l-sit', monsterwalk: 'banded-monster-walk', standkickback: 'rubber-band-glute-kickback',
+  standabduction: 'band-standing-hip-abduction', clamshell: 'banded-clamshell', bridgemarch: 'glute-bridge-march', minijumpsquat: 'squat-jumps',
+  minideadbug: 'deadbug', plankleglift: 'plank-with-alternating-leg-lift', minipullapart: 'band-pull-aparts', bandpullapart: 'band-pull-aparts',
+  bandchestpress: 'band-chest-press', bandtriceps: 'band-triceps-extension', bandfacepull: 'face-pulls-with-yellow-green-band',
+  bandlatpull: 'band-lat-pulldown', bandgoodmorning: 'band-good-morning', bandsplitsquat: 'split-squat', pallof: 'band-pallof-press',
+  woodchop: 'half-kneeling-woodchopper', bandthruster: 'thruster', kbclean: 'single-arm-kettlebell-clean', kbhighpull: 'kettlebell-sumo-high-pull',
+  kbhalo: 'kettlebell-halo', kbsumodl: 'kettlebell-sumo-deadlift', kbsldl: 'kettlebell-one-legged-deadlift', kbthruster: 'kettlebell-thruster',
+  kbrussiantwist: 'russian-twist', kbfloorpress: 'single-arm-floor-press', kbreverselunge: 'single-leg-lunge-with-kettlebell',
+  dblateral: 'lateral-raises', dbstepup: 'weighted-step-ups', renegaderow: 'renegade-row', wgs: 'worlds-greatest-stretch', catcow: 'cat-cow',
+  widepushup: 'wide-push-up', kneepushup: 'knee-push-ups', highplank: 'high-plank', happybaby: 'happy-baby', legtoside: 'supine-hip-abduction',
+  sphinx: 'sphinx', openbook: 'open-book', seatedsidebend: 'side-stretch', neckstretch: 'neck-side-stretch', straddlefold: 'standing-pancake',
+  torsotwist: 'torso-twist', armswing: 'cross-body-stretch', anklecircle: 'ankle-roll', tspine: 'quadruped-thoracic-rotation',
+  buttkicks: 'talons-fesses', jumprope: 'jump-rope-basic-jumps', kneehug: 'knee-to-chest-stretch', toysoldier: 'hamstring-kicks',
+  lungereach: 'dumbbell-overhead-lunge', goodmorning: 'good-morning', trxfly: 'suspended-crossess', trxreversefly: 'incline-bench-reverse-fly',
+  trxhighrow: 'trx-rings-face-pull', trxswimpull: 'trx-rings-y-raise', trxsquatrow: 'squat-row', trxonearmrow: 'trx-rows',
+  trxkneedrive: 'assisted-pistol-squat', trxsinglehamcurl: 'suspension-leg-curl', trxsidetuck: 'trx-obliques', trxlungefly: 'lunges',
+  fullburpee: 'burpees', bbdeadlift: 'deadlifts', bbrdl: 'romanian-deadlift', bbhangclean: 'hang-clean', bbpress: 'shoulder-press-barbell',
+  bbfrontsquat: 'front-squats', bbthruster: 'thruster', bbhipthrust: 'hip-thrust', sbdeadlift: 'kettlebell-deadlifts', sbclean: 'sandbag-clean',
+  sbsquat: 'sandbag-bear-hug-squat', sbshoulder: 'sandbag-shouldering', sbreverselunge: 'reverse-lunges', sbpress: 'shoulder-press-barbell',
+  sbcarry: 'sandbag-front-carry', wallball: 'wall-balls', ballslam: 'ball-slams', ballrussiantwist: 'russian-twist', ballsquatpress: 'goblet-thruster',
+  ballwoodchop: 'weighted-woodchopper', ballsitup: 'weighted-sit-up', ballvup: 'v-up', ballchestpass: 'medicine-ball-chest-pass', boxjump: 'box-jumps',
+  boxsquat: 'box-squat', boxpike: 'box-handstand-push-up', boxkneedrive: 'step-ups', boxpistoloff: '1-leg-box-squat', boxpistolto: '1-leg-box-squat',
+  dbbenchpress: 'benchpress-dumbbells', benchhipthrust: 'bodyweight-hip-thrust', dbbulgarian: 'bulgarian-squat-with-dumbbells', dbpullover: 'pullover',
+  dbskull: 'skullcrusher-dumbbells', benchlegraise: 'leg-raises-lying', benchkneetuck: 'seated-knee-tuck',
+  ballrotslam: 'medicine-ball-rotational-throw', slamburpee: 'burpees', ballrotwall: 'medicine-ball-rotational-throw',
+  balloverheadwall: 'medicine-ball-overhead-throw', wallballsitup: 'weighted-sit-up', balllungerot: 'lunge-with-twist-stretch',
+  ballpassthrough: 'plank', ballkneetuck: 'swiss-ball-knee-tuck', ballplanklegraise: 'plank-with-alternating-leg-lift', ballpushroll: 'push-up',
+  boxtoetap: 'toe-taps', boxburpee: 'burpee-box-jump', boxweightstepup: 'weighted-step-ups', boxlatjump: 'lateral-box-jump',
+  boxelbridge: 'single-leg-glute-bridge', stepbasic: 'step-ups', steplateral: 'step-ups', stepinclinepush: 'push-ups-incline',
+  stepdecline: 'push-ups-decline', stepcalf: 'double-leg-calf-raise', stepover: 'step-ups', stepdeficitlunge: 'reverse-lunges', bosusquat: 'squats',
+  bosupushup: 'push-up', bosulunge: 'lunges', bosuclimber: 'mountain-climbers', bosubalance: 'single-leg-bosu-balance', bosubridge: 'glute-bridge',
+  bosuplank: 'plank', gbhamcurl: 'swiss-ball-leg-curl', gbrollout: 'swiss-ball-rollout', gbpike: 'swiss-ball-pike', gbstirpot: 'swiss-ball-rollout',
+  gbcrunch: 'ball-crunches', gbwallsquat: 'wall-sit', gbpushup: 'push-up', gbhipthrust: 'bodyweight-hip-thrust', rollerrollout: 'swiss-ball-rollout',
+  rollertuck: 'swiss-ball-knee-tuck', sliderclimber: 'mountain-climbers', sliderreverselunge: 'reverse-lunges',
+  slidersidelunge: 'sliding-lateral-lunge', sliderhamcurl: 'floor-glider-hamstring-curls', sliderpike: 'swiss-ball-pike',
+  sliderbodysaw: 'trx-roll-out', sliderkneetuck: 'swiss-ball-knee-tuck', bosuhalo: 'kettlebell-halo', bosusldl: 'single-leg-rdl',
+  padsldl: 'single-leg-rdl', bosusquatpress: 'goblet-thruster', bosurevlunge: 'reverse-lunges', bosuhop: 'pogo-jumps',
+  bosujumpover: 'lateral-box-jump', bosuburpee: 'burpees', bosuplankrow: 'single-arm-plank-to-row', bosuvsit: 'v-sit',
+  bosubulgarian: 'bulgarian-split-squat', bosuballpress: 'single-leg-bosu-balance' };
+/* Intervals-Übungsliste, 7 Tage im KV; ordnet fremde Namen (z. B. aus Lyfta) einer bekannten id zu */
+async function wavio(env) {
+  const c = await env.RS.get('lib:wavio'); if (c) return JSON.parse(c);
+  const r = await fetch('https://wavio.co/exercises/exercises.json'); if (!r.ok) throw new Error('Übungsliste nicht erreichbar: ' + r.status);
+  const j = await r.json(), L = (j.exercises || []).map(e => ({ id: e.id, name: e.name, measure: e.measure, ps: e.per_side || undefined, im: e.implements > 1 ? e.implements : undefined, al: Array.isArray(e.aliases) && e.aliases.length ? e.aliases : undefined }));
+  if (L.length > 100) await env.RS.put('lib:wavio', JSON.stringify(L), { expirationTtl: 60 * 60 * 24 * 7 });
+  return L;
+}
+async function resolveIds(env, exercises) {
+  let L; try { L = await wavio(env); } catch { return exercises; }
+  const ids = new Set(L.map(e => e.id)), by = new Map();
+  for (const e of L) for (const n of [e.name, ...(e.al || [])]) { const k = slug(n); if (!by.has(k)) by.set(k, e.id); }
+  const strip = t => slug(t).replace(/-(barbell|dumbbell|dumbbells|kettlebell|machine|cable|bodyweight|band|db|kb)$/g, '');
+  for (const x of exercises) {
+    if (ids.has(x.id)) continue;
+    const hit = by.get(slug(x.name)) || by.get(strip(x.name)) || by.get(x.id);
+    if (hit) x.id = hit;
+  }
+  return exercises;
+}
 const slug = t => String(t).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'exercise';
 function sessStrength(s, N, loadNow) {
   const reps = s.log || s.done || {}, ld = s.load || loadNow || {}, out = [];
@@ -194,6 +273,7 @@ async function createAct(env, day, name, minutes, at) {
 }
 async function writeStrength(env, act, source, exercises, dry) {
   const kk = `str:${act.id}`, mem = JSON.parse(await env.RS.get(kk) || '{}');
+  await resolveIds(env, exercises);
   if (exercises.length) mem[source] = exercises; else delete mem[source];
   const order = ['readyset', ...Object.keys(mem).filter(x => x !== 'readyset').sort()];
   const all = order.flatMap(x => mem[x] || []);
