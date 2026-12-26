@@ -105,9 +105,12 @@ async function names(env) {
     for (const x of src.matchAll(/^\s*([a-zA-Z0-9_]+):(?:[A-Za-z]+\()?\{((?:(?:[a-z]+:[^,{}]*|\.\.\.[^,{}]*\)),)*?)name:'([^']*)'(.{0,400})/gm)) {
       const reg = (x[4].match(/region:'([a-z]+)'/) || [])[1] || '';
       m[x[1]] = { name: x[3], region: reg };
+      if (/props:(?:\[[^\]]{0,80})?DB2/.test(x[2] + x[4])) m[x[1]].impl = 2;
       const c = x[2].match(/clone\(EX\.([a-zA-Z0-9_]+)\)/); if (c) base[x[1]] = c[1];
     }
     for (const [k, b] of Object.entries(base)) if (!m[k].region && m[b]) m[k].region = m[b].region; /* variants inherit the region */
+    const sided = src.match(/const SIDED=new Set\(\[([^\]]*)\]/);
+    if (sided) for (const k of sided[1].match(/[a-zA-Z0-9_]+/g) || []) if (m[k]) m[k].sided = true;
   } catch { /* names are a nicety */ }
   NAMES = m; NAMES_T = Date.now(); return m;
 }
@@ -117,6 +120,7 @@ const nm = (N, k) => (N[k] && N[k].name) || k;
 const GROUPS = [['Beine', ['lower']], ['Oberkörper', ['upper']], ['Core/Power', ['core', 'full', 'cardio', 'power']], ['Mobilität', ['mobility']]];
 const fmtMin = ms => Math.round(ms / 60000) + ' Min.';
 const de = n => String(n).replace('.', ',');
+const berlinOffset = day => { const h = new Date(day + 'T12:00:00Z').toLocaleString('en-US', { timeZone: 'Europe/Berlin', hour: 'numeric', hour12: false }); return '+' + String(+h - 12).padStart(2, '0') + ':00'; };
 const berlin = t => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date(t));
 function sessText(s, N, loadNow) {
   const head = ['Ready. Set.', s.name, s.level && s.level[0].toUpperCase() + s.level.slice(1), fmtMin(s.ms || 0), s.reps ? s.reps + ' Wdh.' : '',
@@ -134,6 +138,71 @@ function sessText(s, N, loadNow) {
   const rest = (s.ex || []).filter(k => !used.has(k));
   if (rest.length) lines.push('Weitere: ' + rest.map(item).join(' · '));
   return lines.join('\n');
+}
+
+/* ---------- Kraftsätze für Intervals.icu ----------
+   Intervals speichert seit Dez. 2026 Kraftsätze im Feld `strength` der Aktivität:
+   {exercises:[{id, name, measure, per_side?, implements?, sets:[{reps?, seconds?, kg?, type?}]}]}.
+   id ist ein Name aus der Übungsliste (wavio.co/exercises, z. B. „kettlebell-swing“); eine unbekannte id
+   zeigt Intervals nur mit Namen an. kg gilt je Gerät (Kurzhantel), implements 2 = zwei Hanteln.
+   Mehrere Quellen (Ready. Set., Lyfta) landen in derselben Einheit: was jede Quelle geschrieben hat,
+   merkt sich der Worker in KV (str:<Aktivität>) und schreibt die Summe. */
+const IDMAP = { dbrdl: 'dumbbell-romanian-deadlift', dbrow: 'bent-over-dumbbell-rows-two-arms', dbpress: 'shoulder-press-dumbbells',
+  dbfloorpress: 'dumbbell-floor-press', dbthruster: 'dumbbell-thruster', dblunge: 'dumbbell-lunges-standing', kbswing: 'kettlebell-swing',
+  kbgoblet: 'dumbbell-goblet-squat', kbrussiantwist: 'russian-twist', ballrussiantwist: 'russian-twist', kbhalo: 'kettlebell-halo',
+  dbstepup: 'weighted-step-ups', bbrow: 'bent-over-rowing', bbpress: 'shoulder-press-barbell', bbthruster: 'thruster', bbhangclean: 'hang-clean',
+  bbhipthrust: 'hip-thrust', dbbenchpress: 'benchpress-dumbbells', dbbulgarian: 'bulgarian-squat-with-dumbbells', dbpullover: 'pullover',
+  dbskull: 'skullcrusher-dumbbells', wallball: 'wall-balls', bandlatpull: 'band-lat-pulldown', bandchestpress: 'band-chest-press', bandrow: 'band-bent-over-row',
+  pushup: 'push-up', situp: 'sit-ups', burpee: 'burpees', lunge: 'lunges', reverselunge: 'reverse-lunges', bridge: 'glute-bridge', climber: 'mountain-climbers',
+  dblateral: 'lateral-raises', boxjump: 'box-jumps', dips: 'dips', vup: 'v-up', deadbug: 'deadbug', birddog: 'bird-dog', superman: 'superman', pullup: 'pull-ups',
+  chinup: 'chin-up', calfraise: 'double-leg-calf-raise' };
+const slug = t => String(t).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'exercise';
+function sessStrength(s, N, loadNow) {
+  const reps = s.log || {}, ld = s.load || (!s.load && loadNow) || {}, out = [];
+  for (const k of s.ex || []) {
+    const r = reps[k]; if (!r || !r.length) continue; /* nur gezählte Sätze; Zeitübungen bleiben im Text */
+    const w = ld[k], kg = w && KG_KINDS.test(String(w)) ? parseKg(w) : null, info = N[k] || {};
+    const e = { id: IDMAP[k] || slug(nm(N, k)), name: nm(N, k), measure: kg ? 'weight_reps' : 'reps',
+      sets: r.map(n => kg ? { reps: n, kg } : { reps: n }) };
+    if (info.sided) e.per_side = true;
+    if (kg && info.impl === 2) e.implements = 2;
+    out.push(e);
+  }
+  return out;
+}
+const iAuth = env => { if (!env.INTERVALS_API_KEY) throw new Error('INTERVALS_API_KEY fehlt als Secret im Worker.'); return { Authorization: 'Basic ' + btoa('API_KEY:' + env.INTERVALS_API_KEY) }; };
+const STR_TYPES = /Weight|Strength|Workout|Training/i;
+async function dayActs(env, day) {
+  const r = await fetch(`https://intervals.icu/api/v1/athlete/0/activities?oldest=${day}&newest=${day}`, { headers: iAuth(env) });
+  if (!r.ok) throw new Error(`Intervals antwortet ${r.status}: ${(await r.text()).slice(0, 200)}`);
+  const a = await r.json(); return (Array.isArray(a) ? a : []).filter(x => STR_TYPES.test(x.type || ''));
+}
+/* the strength activity of a day; with a time (ms) the one whose start is closest */
+async function pickAct(env, day, at) {
+  const acts = await dayActs(env, day);
+  if (!acts.length) return null;
+  if (!at) return acts[0];
+  return acts.slice().sort((x, y) => Math.abs(new Date(x.start_date || x.start_date_local).getTime() - at) - Math.abs(new Date(y.start_date || y.start_date_local).getTime() - at))[0];
+}
+async function createAct(env, day, name, minutes, at) {
+  const t = at ? new Date(at) : new Date(day + 'T18:00:00');
+  const local = at ? new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin', dateStyle: 'short', timeStyle: 'medium' }).format(t).replace(' ', 'T') : day + 'T18:00:00';
+  const r = await fetch('https://intervals.icu/api/v1/athlete/0/activities/manual', { method: 'POST', headers: { ...iAuth(env), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ type: 'WeightTraining', name, start_date_local: local, moving_time: Math.round((minutes || 30) * 60), elapsed_time: Math.round((minutes || 30) * 60) }) });
+  if (!r.ok) throw new Error(`Intervals (neue Einheit) antwortet ${r.status}: ${(await r.text()).slice(0, 200)}`);
+  return r.json();
+}
+async function writeStrength(env, act, source, exercises, dry) {
+  const kk = `str:${act.id}`, mem = JSON.parse(await env.RS.get(kk) || '{}');
+  if (exercises.length) mem[source] = exercises; else delete mem[source];
+  const order = ['readyset', ...Object.keys(mem).filter(x => x !== 'readyset').sort()];
+  const all = order.flatMap(x => mem[x] || []);
+  if (dry) return { activity: act.id, strength: { exercises: all } };
+  const r = await fetch(`https://intervals.icu/api/v1/activity/${act.id}`, { method: 'PUT', headers: { ...iAuth(env), 'Content-Type': 'application/json' }, body: JSON.stringify({ strength: { exercises: all } }) });
+  if (!r.ok) throw new Error(`Intervals (Kraftsätze) antwortet ${r.status}: ${(await r.text()).slice(0, 300)}`);
+  await env.RS.put(kk, JSON.stringify(mem), { expirationTtl: 60 * 60 * 24 * 400 });
+  const back = await r.json().catch(() => ({}));
+  return { activity: act.id, exercises: all.length, sets: all.reduce((n, e) => n + e.sets.length, 0), kg_lifted: back.kg_lifted ?? null };
 }
 
 /* ---------- Werkzeuge ---------- */
@@ -288,28 +357,69 @@ const TOOLS = [
     },
   },
   {
-    name: 'intervals_log', description: 'Schreibt das Protokoll eines Ready. Set.-Trainings in die Beschreibung der Krafteinheit vom selben Tag in Intervals.icu (z. B. von der Uhr). Ohne date: das letzte Training.',
-    inputSchema: { type: 'object', properties: { date: { type: 'string', description: 'JJJJ-MM-TT' }, dry_run: { type: 'boolean', default: false } } },
+    name: 'intervals_log', description: 'Schreibt ein Ready. Set.-Training nach Intervals.icu in die Krafteinheit vom selben Tag (z. B. von der Uhr): das Protokoll als Text in die Beschreibung und die gezählten Sätze als echte Kraftsätze (Übung, Wdh., kg). Gibt es keine Krafteinheit und liegt der Tag zurück, wird eine angelegt. Ohne date: das letzte Training.',
+    inputSchema: { type: 'object', properties: { date: { type: 'string', description: 'JJJJ-MM-TT' }, dry_run: { type: 'boolean', default: false },
+      strength: { type: 'boolean', default: true, description: 'Kraftsätze mitschreiben' }, create_if_missing: { type: 'boolean', default: true } } },
     async run(a, env) {
-      if (!env.INTERVALS_API_KEY) throw new Error('INTERVALS_API_KEY fehlt als Secret im Worker.');
+      const auth = iAuth(env);
       const [{ d }, N] = await Promise.all([load(env), names(env)]);
       const ss = (d.sessions || []).filter(s => !s.imp).sort((x, y) => y.at - x.at);
       const day = a.date || (ss[0] && berlin(ss[0].at));
       const todays = ss.filter(s => berlin(s.at) === day).sort((x, y) => x.at - y.at);
       if (!todays.length) return `Kein Ready. Set.-Training am ${day}.`;
-      const text = todays.map(s => sessText(s, N, d.settings && d.settings.load)).join('\n\n');
-      const auth = { Authorization: 'Basic ' + btoa('API_KEY:' + env.INTERVALS_API_KEY) };
-      const acts = await (await fetch(`https://intervals.icu/api/v1/athlete/0/activities?oldest=${day}&newest=${day}`, { headers: auth })).json();
-      const act = (Array.isArray(acts) ? acts : []).find(x => /Weight|Strength|Workout|Training/i.test(x.type || '')) || null;
-      if (!act) return `Keine Krafteinheit in Intervals am ${day}. Protokoll:\n${text}`;
+      const loadNow = d.settings && d.settings.load;
+      const text = todays.map(s => sessText(s, N, loadNow)).join('\n\n');
+      const exercises = a.strength === false ? [] : todays.flatMap(s => sessStrength(s, N, loadNow));
+      let act = await pickAct(env, day, todays[0].at), created = false;
+      if (!act) {
+        const past = day < berlin(Date.now());
+        if (a.create_if_missing === false || !past) return `Keine Krafteinheit in Intervals am ${day}${past ? '' : ' (noch nicht hochgeladen?)'}. Protokoll:\n${text}`;
+        const mins = todays.reduce((n, s) => n + (s.ms || 0), 0) / 60000;
+        if (a.dry_run) return { wouldCreate: { day, name: todays.map(s => s.name).join(' + '), minutes: Math.round(mins) }, description: text, strength: { exercises } };
+        act = await createAct(env, day, 'Ready. Set. · ' + todays.map(s => s.name).join(' + '), mins, todays[0].at); created = true;
+      }
       const old = String(act.description || '');
       const mark = '— Ready. Set. —';
       const desc = (old.includes(mark) ? old.slice(0, old.indexOf(mark)).trimEnd() : old.trimEnd());
       const next = (desc ? desc + '\n\n' : '') + mark + '\n' + text;
-      if (a.dry_run) return { activity: act.id, name: act.name, description: next };
+      if (a.dry_run) return { activity: act.id, name: act.name, description: next, ...(await writeStrength(env, act, 'readyset', exercises, true)) };
       const r = await fetch(`https://intervals.icu/api/v1/activity/${act.id}`, { method: 'PUT', headers: { ...auth, 'Content-Type': 'application/json' }, body: JSON.stringify({ description: next }) });
       if (!r.ok) throw new Error(`Intervals antwortet ${r.status}: ${(await r.text()).slice(0, 200)}`);
-      return { activity: act.id, name: act.name, written: true, description: next };
+      const st = a.strength === false ? null : await writeStrength(env, act, 'readyset', exercises, false);
+      return { activity: act.id, name: act.name, created, written: true, strength: st, description: next };
+    },
+  },
+  {
+    name: 'intervals_strength', description: 'Schreibt Kraftsätze aus einer anderen Quelle (z. B. Lyfta) in die Krafteinheit vom selben Tag in Intervals.icu, neben die Sätze von Ready. Set. Ein erneuter Aufruf mit derselben Quelle ersetzt deren Sätze. Gibt es keine Krafteinheit und liegt der Tag zurück, wird eine angelegt (nie doppelt: erst die Uhr-Einheit suchen). id: Name aus der Intervals-Übungsliste in Kleinbuchstaben mit Bindestrichen, z. B. kettlebell-swing, dumbbell-floor-press, shoulder-press-dumbbells, bent-over-dumbbell-rows-two-arms, incline-chest-supported-dumbbell-row, dumbbell-goblet-squat, dumbbell-romanian-deadlift; unbekannt: weglassen, dann wird sie aus dem Namen gebildet. kg je Gerät, bei zwei Hanteln implements 2.',
+    inputSchema: { type: 'object', required: ['date', 'source', 'exercises'], properties: {
+      date: { type: 'string', description: 'JJJJ-MM-TT' }, time: { type: 'string', description: 'Startzeit HH:MM (Berlin), optional, wählt bei mehreren Einheiten die passende' },
+      source: { type: 'string', description: 'Kurzname der Quelle, z. B. lyfta' }, title: { type: 'string', description: 'Name, falls eine Einheit angelegt wird' },
+      minutes: { type: 'number', description: 'Dauer, falls eine Einheit angelegt wird' }, dry_run: { type: 'boolean', default: false },
+      exercises: { type: 'array', items: { type: 'object', required: ['name', 'sets'], properties: {
+        name: { type: 'string' }, id: { type: 'string' }, per_side: { type: 'boolean' }, implements: { type: 'integer', minimum: 1, maximum: 2 },
+        sets: { type: 'array', items: { type: 'object', properties: { reps: { type: 'integer' }, kg: { type: 'number' }, seconds: { type: 'integer' }, warmup: { type: 'boolean' } } } } } } },
+    } },
+    async run(a, env) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(a.date || '')) throw new Error('date bitte als JJJJ-MM-TT.');
+      const src = slug(a.source || 'extern');
+      if (src === 'readyset') throw new Error('Ready. Set. schreibt über intervals_log.');
+      const exercises = (a.exercises || []).map(e => {
+        const sets = (e.sets || []).filter(x => x && (x.reps || x.seconds)).map(x => { const o = {};
+          if (x.warmup) o.type = 'warmup'; if (x.reps) o.reps = Math.round(x.reps); if (x.seconds) o.seconds = Math.round(x.seconds); if (x.kg) o.kg = +x.kg; return o; });
+        const hasKg = sets.some(x => x.kg), hasSec = sets.some(x => x.seconds), hasReps = sets.some(x => x.reps);
+        const measure = hasSec && !hasReps ? (hasKg ? 'weight_time' : 'time') : (hasKg ? 'weight_reps' : 'reps');
+        const o = { id: e.id ? slug(e.id) : slug(e.name), name: String(e.name).slice(0, 80), measure, sets };
+        if (e.per_side) o.per_side = true; if (e.implements === 2 && hasKg) o.implements = 2;
+        return o;
+      }).filter(e => e.sets.length);
+      const at = a.time && /^\d{1,2}:\d{2}$/.test(a.time) ? new Date(`${a.date}T${a.time.padStart(5, '0')}:00${berlinOffset(a.date)}`).getTime() : null;
+      let act = await pickAct(env, a.date, at), created = false;
+      if (!act) {
+        if (a.date >= berlin(Date.now())) return `Keine Krafteinheit in Intervals am ${a.date} (Uhr-Einheit noch nicht hochgeladen?). Später noch einmal.`;
+        if (a.dry_run) return { wouldCreate: { day: a.date, name: a.title || a.source }, strength: { exercises } };
+        act = await createAct(env, a.date, a.title || a.source, a.minutes, at); created = true;
+      }
+      return { created, name: act.name, ...(await writeStrength(env, act, src, exercises, !!a.dry_run)) };
     },
   },
 ];
