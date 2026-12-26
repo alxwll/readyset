@@ -363,6 +363,15 @@ svg.fig{display:block;width:100%;height:100%}
 .pwrap{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:10px}
 .p-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .p-top .btn{min-width:96px;justify-content:center}
+.p-top .btn:disabled{opacity:.35;cursor:default}
+.p-hold{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:14px;padding:3px 12px;background:var(--surface);color:var(--ink);cursor:pointer;font:inherit}
+.p-hold-i{width:15px;height:15px;fill:var(--accent);flex:none}
+.p-hold .ic-play{display:none}.player.paused .p-hold .ic-play{display:inline}.player.paused .p-hold .ic-pause{display:none}
+.player.paused .p-hold .p-clock{animation:p-blink 1.2s steps(2) infinite}
+@keyframes p-blink{50%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.player.paused .p-hold .p-clock{animation:none;opacity:.5}}
+.player.mode-rest .p-hold,.player.mode-gate .p-hold{background:transparent;border-color:rgb(255 255 255 / .35);color:#fff}
+.player.mode-rest .p-hold-i,.player.mode-gate .p-hold-i{fill:#fff}
 .p-clock{font-family:var(--display);font-weight:800;font-size:28px;font-variant-numeric:tabular-nums}
 .p-bar{height:6px;background:var(--surface-2);border-radius:99px;overflow:hidden}
 .p-bar i{display:block;height:100%;width:0;background:var(--signal);transition:width .3s}
@@ -708,9 +717,9 @@ html.rs-peek header.top{display:none}
 <div class="player" id="player" hidden>
   <div class="pwrap" id="p-run">
     <div class="p-top">
-      <button class="btn ghost small" id="p-quit">Pause</button>
-      <div class="p-clock" id="p-clock">00:00</div>
-      <button class="btn ghost small" id="p-pause">Nächste</button>
+      <button class="btn ghost small" id="p-back" aria-label="Zurück zur vorigen Übung">‹ Zurück</button>
+      <button class="p-hold" id="p-hold" aria-label="Pause"><span class="p-clock" id="p-clock">00:00</span><svg class="p-hold-i" viewBox="0 0 16 16" aria-hidden="true"><g class="ic-pause"><rect x="3" y="2" width="3.6" height="12" rx="1"/><rect x="9.4" y="2" width="3.6" height="12" rx="1"/></g><path class="ic-play" d="M4 2.2v11.6a.8.8 0 0 0 1.2.7l9.2-5.8a.8.8 0 0 0 0-1.4L5.2 1.5A.8.8 0 0 0 4 2.2z"/></svg></button>
+      <button class="btn ghost small" id="p-pause">Nächste ›</button>
     </div>
     <div class="p-bar"><i id="p-prog"></i></div>
     <div class="p-meta" id="p-meta"></div>
@@ -4401,6 +4410,7 @@ function showStep(){
   $('p-loadedit').hidden=true;
   banTarget=s.type==='ready'?null:showEx; renderBan();
   $('p-next').innerHTML=(nextAny?`${s.type==='ready'?'Als Erstes':s.type==='rest'?'Als Nächstes':'Danach'}: <b>${lbl(nextAny)}</b>`:(s.phase==='main'?'Letzte Übung. Gib alles.':'Gleich geschafft.'))+(P.steps.filter(x=>x.type!=='rest'&&x.type!=='ready').length>1?'<button class="p-flow" type="button" aria-haspopup="dialog">Ablauf ›</button>':'');
+  updateTopButtons();
   tick();
 }
 /* ---- Ablauf: the whole workout to look ahead, read-only; the workout pauses while it is open (like Anleitung) ---- */
@@ -4572,7 +4582,7 @@ function tick(){
 }
 /* measure each repetition step and each block gate, for learning the tempo; steps during which the page was in the background,
    or that took far longer or shorter than expected, do not count */
-function measureStep(cur){if(!cur||cur.phase!=='main'||P.stepHidden)return; const a=(clock()-P.stepStart)/1000;
+function measureStep(cur){if(!cur||cur.phase!=='main'||P.stepHidden||cur.redo)return; const a=(clock()-P.stepStart)/1000;
   if(cur.type==='work'&&cur.reps&&!cur.sec&&EX[cur.ex]){const e=(cur.done??cur.reps)*EX[cur.ex].secPerRep+3; if(a>=.3*e&&a<=3*e){P.tw.a+=a;P.tw.e+=e;P.tw.n++;}}
   else if(cur.kind==='gate'&&a>=5&&a<=600)P.tg.push(a);}
 function learnTempo(sess){const w=P.w, type=w.type; if(!['kraft','hiit','ausdauer'].includes(type)||w.imported)return;
@@ -4793,21 +4803,38 @@ document.querySelectorAll('#d-rate [data-rate]').forEach(b=>b.addEventListener('
 let quitArmed=false, quitTimer=null;
 /* Top bar: running = [Pause] clock [Nächste]; paused = [Abbrechen] clock [Weiter]. Abbrechen opens the end sheet (or drops short tries with an undo toast) */
 function updateTopButtons(){if(!P)return;
-  $('p-quit').textContent=P.paused?'Abbrechen':'Pause';
-  $('p-pause').textContent=P.paused?'Weiter':'Nächste';}
+  $('player').classList.toggle('paused',P.paused);
+  $('p-hold').setAttribute('aria-label',P.paused?'Weiter':'Pause');
+  $('p-pause').textContent=P.paused?'Beenden':'Nächste ›';
+  $('p-back').disabled=backTarget()<0;}
+/* ---- Zurück: to the start of the previous exercise (rests and side switches are skipped over). That exercise starts fresh:
+   whatever it and the steps after it had counted (reps entered, or a skip with "Nächste") is taken back and counts again on Erledigt.
+   The workout clock keeps running; the repeated step is left out of tempo learning. Never back past the start of the main
+   part, out of the cool-down, or into a main part that was already scored. */
+function backTarget(){if(!P)return -1;const s=P.steps[P.i];if(!s||s.type==='ready')return -1;
+  let j=P.i-1;while(j>=0&&P.steps[j].type!=='work'&&P.steps[j].type!=='flow')j--;
+  if(j<0)return -1;const t=P.steps[j];
+  if(t.phase==='main'&&P.mainEnd!==null)return -1;
+  if((s.phase==='main'||s.phase==='gatepost'||s.phase==='cool')&&t.phase!==s.phase&&!(s.phase==='gatepost'&&t.phase==='main'))return -1;
+  return j;}
+function goBack(){const j=backTarget();if(j<0)return;const cur=P.steps[P.i];
+  if(cur.kind==='gate'&&cur.phase==='main'&&P.mainEnd===null)P.gateMs+=clock()-P.stepStart;
+  for(let k=P.i-1;k>=j;k--){const x=P.steps[k];if(x.type!=='work'||x.phase!=='main')continue;
+    if(x.skipMark){if(x.reps)P.reps+=x.reps;P.skipped=Math.max(0,(P.skipped||0)-1);delete x.skipMark;}
+    else if(x.done!==undefined){P.reps-=x.done-x.reps;const xs=P.done[x.ex]||[];xs.pop();if(!xs.length)delete P.done[x.ex];delete x.done;}}
+  P.steps[j].redo=true;P.skipNow=false;P.i=j;showStep();if(P.paused)updateTopButtons();}
 function togglePause(){if(!P)return;
   if(P.paused){const d=performance.now()-P.pauseAt;P.pausedTotal+=d;P.paused=false;live.forEach(f=>f.t0+=d);}
   else{P.paused=true;P.pauseAt=performance.now();}
   quitArmed=false;clearTimeout(quitTimer);
   $('p-main').disabled=P.paused;$('p-main').style.opacity=P.paused?.5:1;updateTopButtons();}
 function skipStep(){if(!P)return;const s=P.steps[P.i];
-  if(s.type==='work'){if(s.reps)P.reps-=s.reps;P.skipped=(P.skipped||0)+1;P.skipNow=true;}
+  if(s.type==='work'){if(s.reps)P.reps-=s.reps;P.skipped=(P.skipped||0)+1;P.skipNow=true;if(s.phase==='main')s.skipMark=true;}
   goTo(P.i+1);}
-$('p-quit').addEventListener('click',()=>{if(!P)return;
-  if(!P.paused){guidePaused=false;togglePause();return;}
-  quitWorkout();});
+$('p-hold').addEventListener('click',()=>{if(!P)return;guidePaused=false;togglePause();});
+$('p-back').addEventListener('click',()=>{if(P)goBack();});
 $('p-pause').addEventListener('click',()=>{if(!P)return;
-  if(P.paused){guidePaused=false;togglePause();} else skipStep();});
+  if(P.paused)quitWorkout(); else skipStep();});
 $('p-guide').addEventListener('click',()=>{const ex=guideEx();if(!ex)return;if(P&&!P.paused){togglePause();guidePaused=true;}openSheet(ex);});
 $('d-close').addEventListener('click',closePlayer);
 addEventListener('keydown',e=>{if(!$('player').hidden&&P&&(e.code==='Space'||e.key==='Enter')&&document.activeElement===document.body){e.preventDefault();$('p-main').click();}});
@@ -4819,7 +4846,7 @@ pairInit();
 route();
 syncInit();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612261222').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612261224').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
    Every sheet that opens adds a history entry; closing it with its own button takes that entry back off. */
 (()=>{const CLOSE={sheet:()=>closeSheet(),wsheet:()=>closeList(),bsheet:()=>closeBands(),'q-sheet':()=>quitClose(),'flow-sheet':()=>closeFlow()};
   const stack=[];let skip=0;
