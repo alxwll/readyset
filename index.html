@@ -4466,7 +4466,7 @@ $('p-ban').addEventListener('click',()=>{const k=banTarget;if(!k||!EX[k])return;
 /* equipment whose weight you enter in kg: in the sheet, in the player and after the workout */
 const KG_EQ=['dumbbell','kettlebell','barbell','sandbag','ball','slamball'];
 /* bodyweight moves that some like to do with extra weight (vest, dumbbells): weight is optional, empty = without */
-const OPT_KG=new Set(['boxjump','stepup','boxkneedrive']);
+const OPT_KG=new Set(['boxjump','stepup','boxkneedrive','bulgarian']);
 function loadKind(k){if(!EX[k])return null;const src=sourceOf(EX[k]);return isBandEx(k)?'band':KG_EQ.includes(src)||OPT_KG.has(k)?'kg':null;}
 function loadTarget(){if(!P)return null;const s=P.steps[P.i];
   if(s.type==='work'||s.type==='flow')return s.ex;
@@ -4848,7 +4848,7 @@ pairInit();
 route();
 syncInit();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612261447').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612261450').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
    Every sheet that opens adds a history entry; closing it with its own button takes that entry back off. */
 (()=>{const CLOSE={sheet:()=>closeSheet(),wsheet:()=>closeList(),bsheet:()=>closeBands(),'q-sheet':()=>quitClose(),'flow-sheet':()=>closeFlow()};
   const stack=[];let skip=0;
