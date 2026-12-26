@@ -325,6 +325,18 @@ svg.fig{display:block;width:100%;height:100%}
 .sheet-bg{position:fixed;inset:0;background:rgb(10 6 18 / .5);display:flex;align-items:flex-end;justify-content:center;z-index:60}
 .sheet{background:var(--surface);width:100%;max-width:580px;border-radius:24px 24px 0 0;padding:16px max(18px, env(safe-area-inset-left, 0px)) calc(24px + env(safe-area-inset-bottom, 0px));max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
 #q-sheet{z-index:70}
+#flow-sheet{z-index:70}
+.p-flow{background:none;border:0;padding:4px 2px;margin-left:6px;font:inherit;font-weight:700;color:var(--accent);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.mode-rest .p-flow,.mode-gate .p-flow{color:#fff}
+.flow-sheet h3{font-size:34px}
+.flow-sheet .fl-sub{margin:-4px 0 2px;color:var(--muted);font-size:14px}
+.flow-sheet .eyebrow{margin-top:8px}
+.fl-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.fl-list li{display:flex;justify-content:space-between;gap:12px;padding:9px 10px;border-radius:12px;font-size:16px}
+.fl-list li span:last-child{color:var(--muted);white-space:nowrap}
+.fl-list li.fl-done{color:var(--muted);text-decoration:line-through}
+.fl-list li.fl-cur{background:var(--surface-2);font-weight:800}
+.fl-list li.fl-cur span:last-child{color:var(--ink)}
 .q-sheet .btn{justify-content:center}
 .q-sheet h3{font-size:34px}
 .q-stats{display:flex;gap:8px}
@@ -667,6 +679,8 @@ html.rs-peek header.top{display:none}
 <div class="sheet-bg" id="wsheet" hidden>
   <div class="sheet wsheet" role="dialog" aria-modal="true" aria-labelledby="ws-title" id="ws-body"></div>
 </div>
+
+<div class="sheet-bg" id="flow-sheet" hidden><div class="sheet flow-sheet" role="dialog" aria-modal="true" aria-labelledby="fl-h" id="fl-body"></div></div>
 
 <div class="sheet-bg" id="q-sheet" hidden><div class="sheet q-sheet" role="dialog" aria-modal="true" aria-labelledby="q-h">
   <span class="eyebrow">Training beenden</span>
@@ -4386,9 +4400,30 @@ function showStep(){
   renderLoad();
   $('p-loadedit').hidden=true;
   banTarget=s.type==='ready'?null:showEx; renderBan();
-  $('p-next').innerHTML=nextAny?`${s.type==='ready'?'Als Erstes':s.type==='rest'?'Als Nächstes':'Danach'}: <b>${lbl(nextAny)}</b>`:(s.phase==='main'?'Letzte Übung. Gib alles.':'Gleich geschafft.');
+  $('p-next').innerHTML=(nextAny?`${s.type==='ready'?'Als Erstes':s.type==='rest'?'Als Nächstes':'Danach'}: <b>${lbl(nextAny)}</b>`:(s.phase==='main'?'Letzte Übung. Gib alles.':'Gleich geschafft.'))+(P.steps.filter(x=>x.type!=='rest'&&x.type!=='ready').length>1?'<button class="p-flow" type="button" aria-haspopup="dialog">Ablauf ›</button>':'');
   tick();
 }
+/* ---- Ablauf: the whole workout to look ahead, read-only; the workout pauses while it is open (like Anleitung) ---- */
+let flowPaused=false;
+function flowRows(){const rows=[];P.steps.forEach((x,i)=>{if(x.type==='rest'||x.type==='ready')return;
+    const prev=rows[rows.length-1];
+    if(prev&&x.side==='Rechte Seite'&&prev.ex===x.ex&&prev.side==='Linke Seite'){prev.to=i;prev.side='both';return;}
+    const g=x.phase==='warm'?'Aufwärmen':x.phase==='cool'?'Cool-down':x.sets?'Hauptteil':`${x.blocks>1?`Block ${x.block} · `:''}Runde ${x.round} von ${x.rounds||P.w.rounds}`;
+    rows.push({from:i,to:i,ex:x.ex,side:x.side,g,name:stepName(x)+(x.sets?` · Satz ${x.set} von ${x.sets}`:''),amt:amount(x)});});
+  return rows;}
+function openFlow(){if(!P)return;const rows=flowRows(), cur=rows.findIndex(r=>r.to>=P.i);let g=null,html='';
+  rows.forEach((r,k)=>{if(r.g!==g){if(g!==null)html+='</ol>';g=r.g;html+=`<span class="eyebrow">${esc(g)}</span><ol class="fl-list">`;}
+    const st=cur<0||k<cur?'fl-done':k===cur?'fl-cur':'';
+    html+=`<li class="${st}"${st==='fl-cur'?' aria-current="step"':''}><span>${esc(r.name)}${r.side==='both'?' · je Seite':''}</span><span>${r.amt}</span></li>`;});
+  if(g!==null)html+='</ol>';
+  $('fl-body').innerHTML=`<div class="sheet-top"><span class="eyebrow">Nur zum Anschauen</span><button class="btn small" id="fl-close">Weiter</button></div>
+    <h3 id="fl-h">Ablauf</h3><p class="fl-sub">Das Training ist pausiert, solange du hier schaust.</p>${html}`;
+  if(!P.paused){togglePause();flowPaused=true;}
+  $('flow-sheet').hidden=false;$('fl-close').addEventListener('click',closeFlow);
+  const c=$('fl-body').querySelector('li.fl-cur');if(c)c.scrollIntoView({block:'center'});$('fl-close').focus({preventScroll:true});}
+function closeFlow(){if($('flow-sheet').hidden)return;$('flow-sheet').hidden=true;if(flowPaused&&P&&P.paused)togglePause();flowPaused=false;}
+$('p-next').addEventListener('click',e=>{if(e.target.closest('.p-flow'))openFlow();});
+$('flow-sheet').addEventListener('click',e=>{if(e.target.id==='flow-sheet')closeFlow();});
 /* ---- Block pause: every exercise of the coming block, and which equipment stays out, comes new or can be put away ---- */
 function renderPlan(s){const box=$('p-plan'), on=s.type==='rest'&&s.kind==='gate'&&(s.phase==='main'||s.phase==='gatepre');
   let html='';
@@ -4751,7 +4786,7 @@ function rate(key){
   $('d-rnote').textContent=r.msg;
 }
 function releaseWake(){try{wake&&wake.release();}catch(e){}wake=null;}
-function closePlayer(){if(P){clearInterval(P.timer);P=null;}releaseWake();$('player').hidden=true;$('player').classList.remove('mode-gate','mode-rest','mode-ready','has-load');document.body.style.overflow='';$('p-stage').querySelectorAll(':scope>svg,:scope>.nofig').forEach(n=>n.remove());route();}
+function closePlayer(){if(P){clearInterval(P.timer);P=null;}$('flow-sheet').hidden=true;flowPaused=false;releaseWake();$('player').hidden=true;$('player').classList.remove('mode-gate','mode-rest','mode-ready','has-load');document.body.style.overflow='';$('p-stage').querySelectorAll(':scope>svg,:scope>.nofig').forEach(n=>n.remove());route();}
 
 $('p-main').addEventListener('click',()=>{if(P&&!P.paused)next('manual');});
 document.querySelectorAll('#d-rate [data-rate]').forEach(b=>b.addEventListener('click',()=>rate(b.dataset.rate)));
@@ -4784,9 +4819,9 @@ pairInit();
 route();
 syncInit();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612261140').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612261222').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
    Every sheet that opens adds a history entry; closing it with its own button takes that entry back off. */
-(()=>{const CLOSE={sheet:()=>closeSheet(),wsheet:()=>closeList(),bsheet:()=>closeBands(),'q-sheet':()=>quitClose()};
+(()=>{const CLOSE={sheet:()=>closeSheet(),wsheet:()=>closeList(),bsheet:()=>closeBands(),'q-sheet':()=>quitClose(),'flow-sheet':()=>closeFlow()};
   const stack=[];let skip=0;
   Object.keys(CLOSE).forEach(id=>{const el=$(id);new MutationObserver(()=>{
     if(!el.hidden){if(!stack.includes(id)){stack.push(id);history.pushState({ov:id},'');}}
