@@ -4214,9 +4214,9 @@ function openSheet(key){const e=EX[key];
 let sheetLoadOpen=false;
 function renderSheetLoad(k,keepOpen){const box=$('sheet-load'), kind=loadKind(k); if(!box)return; box.hidden=!kind; if(!kind){box.innerHTML='';return;}
   if(!keepOpen&&box.dataset.ex!==k)sheetLoadOpen=false;
-  const cur=DB.load[k]||'', lab=kind==='band'?'Dein Band':'Dein Gewicht';
+  const cur=DB.load[k]||'', lab=kind==='band'?'Dein Band':OPT_KG.has(k)?'Zusatzgewicht':'Dein Gewicht';
   /* collapsed by default: one quiet line with the current value, the choice opens on tap */
-  const head=`<button class="sl-head" id="sl-head" aria-expanded="${sheetLoadOpen}"><span>${lab}</span>${cur?(kind==='band'?`<i class="bdot" style="background:${BAND_HEX[cur]||'#ccc'}" aria-hidden="true"></i>`:'')+`<b>${esc(cur)}</b>`:`<b class="sl-none">eintragen</b>`}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${sheetLoadOpen?'M6 15l6-6 6 6':'M6 9l6 6 6-6'}"/></svg></button>`;
+  const head=`<button class="sl-head" id="sl-head" aria-expanded="${sheetLoadOpen}"><span>${lab}</span>${cur?(kind==='band'?`<i class="bdot" style="background:${BAND_HEX[cur]||'#ccc'}" aria-hidden="true"></i>`:'')+`<b>${esc(cur)}</b>`:`<b class="sl-none">${OPT_KG.has(k)?'optional':'eintragen'}</b>`}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${sheetLoadOpen?'M6 15l6-6 6 6':'M6 9l6 6 6-6'}"/></svg></button>`;
   if(!sheetLoadOpen){box.innerHTML=head;box.dataset.ex=k;$('sl-head').addEventListener('click',()=>{sheetLoadOpen=true;renderSheetLoad(k,true);});return;}
   box.innerHTML=head+(kind==='band'
     ?`<div class="chips">${bandList(k).map(c=>`<button class="chip band-chip" data-sl="${c}" aria-pressed="${cur===c}"><i style="background:${BAND_HEX[c]}" aria-hidden="true"></i>${c}</button>`).join('')}<button class="linkbtn" data-bandset="${sourceOf(EX[k])}">Bänder anpassen</button></div>`
@@ -4465,7 +4465,9 @@ $('p-ban').addEventListener('click',()=>{const k=banTarget;if(!k||!EX[k])return;
 /* which exercise the weight badge belongs to: the current one, or in a pause the next one */
 /* equipment whose weight you enter in kg: in the sheet, in the player and after the workout */
 const KG_EQ=['dumbbell','kettlebell','barbell','sandbag','ball','slamball'];
-function loadKind(k){if(!EX[k])return null;const src=sourceOf(EX[k]);return isBandEx(k)?'band':KG_EQ.includes(src)?'kg':null;}
+/* bodyweight moves that some like to do with extra weight (vest, dumbbells): weight is optional, empty = without */
+const OPT_KG=new Set(['boxjump','stepup','boxkneedrive']);
+function loadKind(k){if(!EX[k])return null;const src=sourceOf(EX[k]);return isBandEx(k)?'band':KG_EQ.includes(src)||OPT_KG.has(k)?'kg':null;}
 function loadTarget(){if(!P)return null;const s=P.steps[P.i];
   if(s.type==='work'||s.type==='flow')return s.ex;
   if(s.type==='rest'&&s.kind!=='gate'){const n=P.steps.slice(P.i+1).find(x=>x.type==='work'||x.type==='flow');return n?n.ex:null;}
@@ -4474,7 +4476,7 @@ function renderLoad(){if(!P)return;const s=P.steps[P.i], pl=$('p-load'), k=loadT
   let html='', add=false;
   if(k&&EX[k]){
     if(loadOf(k)) html=loadBadge(k,s.type==='rest'?' bereitlegen':'')+PEN;
-    else if(kind){add=true;html=kind==='band'?'+ Bandfarbe eintragen':'+ Gewicht eintragen';}
+    else if(kind){add=true;html=kind==='band'?'+ Bandfarbe eintragen':OPT_KG.has(k)?'+ Zusatzgewicht (optional)':'+ Gewicht eintragen';}
     if(s.type==='rest'&&!loadOf(k)){const src=sourceOf(EX[k]),cur=P.steps.slice(0,P.i).reverse().find(x=>x.type==='work'||x.type==='flow');
       if(src!=='none'&&(!cur||!EX[cur.ex]||sourceOf(EX[cur.ex])!==src)) $('p-hint').textContent=EQ_LABEL[src]+' bereitlegen';}}
   pl.innerHTML=html; pl.hidden=!html; pl.classList.toggle('add',add); pl.dataset.ex=k||'';
@@ -4487,7 +4489,7 @@ $('p-load').addEventListener('click',()=>{if(!P)return;const k=$('p-load').datas
   const cur=loadOf(k)||'';
   box.innerHTML=kind==='band'
     ?`<b>Welches Band nimmst du für ${esc(EX[k].name)}?</b><div class="chips">${bandList(k).map(c=>`<button class="chip band-chip" data-pc="${c}" aria-pressed="${cur===c}"><i style="background:${BAND_HEX[c]}" aria-hidden="true"></i>${c}</button>`).join('')}<button class="linkbtn" data-bandset="${sourceOf(EX[k])}">Bänder anpassen</button></div><button class="btn" id="p-ldone">Fertig, weiter</button>`
-    :`<b>Welches Gewicht nimmst du für ${esc(EX[k].name)}?</b><label class="kg"><input type="number" inputmode="decimal" min="0" step="0.5" id="p-kg" value="${esc(String(parseFloat(cur)||''))}" placeholder="kg"> kg</label><button class="btn" id="p-ldone">Fertig, weiter</button>`;
+    :`<b>${OPT_KG.has(k)?`Zusatzgewicht für ${esc(EX[k].name)}? Leer lassen heißt ohne.`:`Welches Gewicht nimmst du für ${esc(EX[k].name)}?`}</b><label class="kg"><input type="number" inputmode="decimal" min="0" step="0.5" id="p-kg" value="${esc(String(parseFloat(cur)||''))}" placeholder="kg"> kg</label><button class="btn" id="p-ldone">Fertig, weiter</button>`;
   box.hidden=false;
   box.querySelectorAll('[data-pc]').forEach(b=>b.addEventListener('click',()=>{DB.load[k]=b.dataset.pc;save();box.querySelectorAll('[data-pc]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));}));
   const inp=$('p-kg'); if(inp){setTimeout(()=>inp.focus(),50);inp.addEventListener('keydown',e=>{if(e.key==='Enter')$('p-ldone').click();});}
@@ -4769,7 +4771,7 @@ function renderTune(sess){
   const box=$('d-tunelist'), d=$('d-tune'); const ks=(sess.ex||[]).filter(k=>EX[k]&&EX[k].region!=='mobility');
   const wasOpen=d.open&&box.dataset.sess===sess.id; box.dataset.sess=sess.id; d.hidden=!ks.length||!!(P&&P.w.imported); d.open=wasOpen; sess.tuned=sess.tuned||{};
   box.innerHTML=ks.map(k=>{const e=EX[k], src=sourceOf(e), timed=e.timed||(P&&P.w.type==='hiit');
-    const load=KG_EQ.includes(src)?`<div class="tune-lab">Gewicht</div><label class="tune-load"><span class="sr">Gewicht</span><input type="number" inputmode="decimal" min="0" step="0.5" data-kg="${k}" value="${esc(String(parseFloat(DB.load[k])||''))}" placeholder="kg"> kg</label>`
+    const load=loadKind(k)==='kg'?`<div class="tune-lab">${OPT_KG.has(k)?'Zusatzgewicht':'Gewicht'}</div><label class="tune-load"><span class="sr">Gewicht</span><input type="number" inputmode="decimal" min="0" step="0.5" data-kg="${k}" value="${esc(String(parseFloat(DB.load[k])||''))}" placeholder="kg"> kg</label>`
       :/band/.test(src)?`<div class="tune-lab">Band</div>${bandTip(sess,k)}<div class="chips tune-bands" role="group" aria-label="Bandfarbe">${bandList(k).map(c=>`<button class="chip band-chip" data-band="${k}" data-c="${c}" aria-pressed="${DB.load[k]===c}"><i style="background:${BAND_HEX[c]}" aria-hidden="true"></i>${c}</button>`).join('')}<button class="linkbtn" data-bandset="${src}">Bänder anpassen</button></div>`:'';
     return `<div class="tune-row"><div class="tune-head"><span class="tune-fig" data-tfig="${k}" aria-hidden="true"></span><b>${esc(e.name)}</b><button class="tune-ban" data-ban="${k}" aria-pressed="${isBanned(k)}" aria-label="${esc(e.name)} ausblenden" title="Mag ich nicht">${THUMB}</button></div><div class="tune-bannote" data-bannote="${k}" ${isBanned(k)?'':'hidden'}>Wird ab dem nächsten Workout ausgeblendet</div>
       <div class="tune-lab">${timed?'Dauer':'Wiederholungen'}</div>${sess.done&&sess.done[k]?`<div class="tune-done">Gemacht: ${sess.done[k].join(' · ')} – fließt ins nächste Mal ein</div>`:''}<div class="chips" role="group" aria-label="${esc(e.name)} anpassen">${[['less',timed?'Kürzer':'Weniger'],['ok','Passt'],['more',timed?'Länger':'Mehr']].map(([v,l])=>`<button class="chip" data-tune="${k}" data-v="${v}" aria-pressed="false">${l}</button>`).join('')}</div>${load}</div>`;}).join('');
@@ -4846,7 +4848,7 @@ pairInit();
 route();
 syncInit();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612261224').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612261447').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
    Every sheet that opens adds a history entry; closing it with its own button takes that entry back off. */
 (()=>{const CLOSE={sheet:()=>closeSheet(),wsheet:()=>closeList(),bsheet:()=>closeBands(),'q-sheet':()=>quitClose(),'flow-sheet':()=>closeFlow()};
   const stack=[];let skip=0;
