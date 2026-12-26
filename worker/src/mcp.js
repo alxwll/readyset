@@ -158,7 +158,7 @@ const IDMAP = { dbrdl: 'dumbbell-romanian-deadlift', dbrow: 'bent-over-dumbbell-
   chinup: 'chin-up', calfraise: 'double-leg-calf-raise' };
 const slug = t => String(t).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'exercise';
 function sessStrength(s, N, loadNow) {
-  const reps = s.log || {}, ld = s.load || (!s.load && loadNow) || {}, out = [];
+  const reps = s.log || s.done || {}, ld = s.load || loadNow || {}, out = [];
   for (const k of s.ex || []) {
     const r = reps[k]; if (!r || !r.length) continue; /* nur gezählte Sätze; Zeitübungen bleiben im Text */
     const w = ld[k], kg = w && KG_KINDS.test(String(w)) ? parseKg(w) : null, info = N[k] || {};
