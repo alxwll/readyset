@@ -2233,6 +2233,86 @@ Object.assign(EX,{
     kf:[{hip:[105.3,141.7],t:114.8,h:[148,172],f:[40,172],d:.7,hold:.15},{hip:[104,128],t:96,h:[148,172],f:[106,172],d:.7,hold:.2}]})
 });
 
+/* Slider and weight additions (27.12., chosen by Alex from the Freeletics slider list and the weight-plate list carried over to dumbbell, kettlebell and sandbag) */
+const KBTH=[{t:'kb',at:'thigh0',dy:-18}], BAGTH=[{t:'bag',at:'thigh0',dy:-9}], DBTH=[{t:'db',at:'thigh0',dy:-6}];
+const WSIT=(name,equip,props,h,cue)=>({name,muscles:'Oberschenkel',region:'lower',types:['kraft','hiit','ausdauer'],equip,timed:true,base:{kraft:40},
+  view:'side',arms:[1,1],legs:[-1,-1],secPerRep:1,props:[{t:'wall',x:69},...props],
+  cues:['Rücken an die Wand, Füße etwa hüftbreit.',cue,'Knie über den Fersen, ruhig weiteratmen.'],easier:'Leichter: ohne Gewicht oder etwas höher sitzen.',
+  kf:[{hip:[80,136],t:180,h,f:[116,172],d:1.6},{hip:[80,135],t:180,h,f:[116,172],d:1.6}]});
+const OHTRI=(name,equip,props)=>GS({name,muscles:'Trizeps',region:'upper',types:['kraft','ausdauer'],equip,base:{kraft:10,ausdauer:15},secPerRep:2.4,props,
+  cues:['Aufrecht stehen, das Gewicht mit beiden Händen über den Kopf.','Ellbogen zeigen nach oben und bleiben eng, das Gewicht hinter den Kopf absenken.','Nur die Unterarme bewegen, wieder ganz strecken.'],
+  easier:'Leichter: im Sitzen oder mit weniger Gewicht.',
+  kf:[{hip:[110,100],t:180,h:[112,8],el:[[112,30],[110,30]],f:[[112,172],[108,172]],d:.9,hold:.15},{hip:[110,100],t:180,h:[96,46],el:[[114,28],[112,28]],f:[[112,172],[108,172]],d:.9,hold:.2}]});
+const WDBUG=(name,equip,props)=>({name,muscles:'Tiefe Bauchmuskeln',region:'core',types:['kraft','ausdauer'],equip,base:{kraft:10,ausdauer:16},even:true,
+  view:'side',arms:[1,1],legs:[-1,-1],secPerRep:2.5,props,
+  cues:['Rückenlage, das Gewicht mit gestreckten Armen über der Brust, Knie über der Hüfte angewinkelt.','Die Arme bleiben oben, abwechselnd ein Bein lang nach vorn strecken.','Unterer Rücken bleibt am Boden. Pro Seite die Hälfte der Wiederholungen.'],
+  easier:'Leichter: der normale Dead Bug ohne Gewicht.',
+  kf:[{...LIE,h:[[60,118],[60,118]],f:[[136,131],[132,131]],d:.6,hold:.2},{...LIE,h:[[60,118],[60,118]],f:[[172,160],[132,131]],d:.6,hold:.4},
+      {...LIE,h:[[60,118],[60,118]],f:[[136,131],[132,131]],d:.6,hold:.2},{...LIE,h:[[60,118],[60,118]],f:[[136,131],[172,160]],d:.6,hold:.4}]});
+const PISTOL=(name,equip,props)=>GS({name,muscles:'Oberschenkel · Po · Balance',region:'lower',types:['kraft','ausdauer'],equip,base:{kraft:5,ausdauer:8},secPerRep:3.5,props,
+  cues:['Auf einem Bein stehen, das Gewicht mit gestreckten Armen vor der Brust.','Langsam tief absinken, das freie Bein gestreckt nach vorn, das Gewicht hält dich im Gleichgewicht.','Über die ganze Fußsohle wieder hochdrücken. Pro Seite die Hälfte.'],
+  easier:'Leichter: auf eine Box oder Bank setzen und wieder aufstehen.',
+  kf:[{hip:[104,100],t:180,h:[150,72],f:[[104,172],[122,168]],kn:[[104,136],[113,134]],d:1.1,hold:.15},{hip:[76,138],t:140,h:[160,108],f:[[104,172],[146,140]],kn:[[112,140],[111,139]],d:1.2,hold:.25}]});
+const SLDLP=(name,equip,props)=>GS({name,muscles:'Po · hintere Oberschenkel · Schultern · Balance',region:'full',types:['kraft','ausdauer'],equip,base:{kraft:6,ausdauer:10},secPerRep:4,props,
+  cues:['Gewicht in einer Hand, auf dem gegenüberliegenden Bein stehen.','Oberkörper nach vorn, freies Bein nach hinten, das Gewicht sinkt Richtung Boden.','Aufrichten, Knie hoch, das Gewicht an die Schulter und über den Kopf drücken. Pro Seite die Hälfte.'],
+  easier:'Leichter: ohne Drücken oder mit der Fußspitze am Boden.',
+  kf:[{hip:[108,104],t:95,h:[156,148],f:[[110,172],[38,96]],d:.9,hold:.2},{hip:[110,100],t:180,h:[122,66],f:[[110,172],[118,140]],d:.6,hold:.1},{hip:[110,100],t:180,h:[113,8],f:[[110,172],[118,140]],d:.6,hold:.2},{hip:[110,100],t:180,h:[122,66],f:[[110,172],[118,140]],d:.6}]});
+const OHLUNGE=(name,equip,props)=>({name,muscles:'Oberschenkel · Po · Schultern · Core',region:'lower',types:['kraft','ausdauer'],equip,base:{kraft:10,ausdauer:14},even:true,
+  view:'side',arms:[1,1],legs:[-1,-1],secPerRep:3,props,
+  cues:['Das Gewicht mit gestreckten Armen über dem Kopf halten.','Großer Schritt nach hinten, das hintere Knie Richtung Boden, die Arme bleiben senkrecht.','Über die vordere Ferse zurück, Bauch fest. Pro Seite die Hälfte.'],
+  easier:'Leichter: das Gewicht vor der Brust halten.',
+  kf:[{hip:[110,100],t:180,h:[112,8],f:[[112,172],[108,172]],d:.9,hold:.15},{hip:[100,130],t:178,h:[99,36],f:[[112,172],[60,172]],d:.9,hold:.2}]});
+Object.assign(EX,{
+  sliderburpee:GS({name:'Slider Burpee',muscles:'Ganzkörper · Kreislauf',region:'full',types:['hiit','ausdauer'],equip:['slider'],base:{ausdauer:10},secPerRep:4,props:[DISC('foot0'),DISC('foot1')],
+    cues:['Stehen, beide Füße auf den Slidern.','Hände neben die Füße, die Füße nach hinten in die Plank gleiten lassen und wieder heranziehen.','Aufstehen und die Arme strecken. Kein Sprung, schont die Gelenke.'],
+    easier:'Leichter: langsamer, ohne die Arme zu strecken.',
+    kf:[{hip:[94,100],t:180,h:[[100,106],[96,106]],f:[94,172],d:.5,hold:.1},{hip:[84,150],t:125,h:[116,172],f:[94,172],d:.5},{hip:[74.3,141.7],t:114.8,h:[116,172],f:[12,172],d:.5,hold:.15},
+        {hip:[84,150],t:125,h:[116,172],f:[94,172],d:.5},{hip:[94,100],t:180,h:[97,8],f:[94,172],d:.5,hold:.15}]}),
+  sliderslhamcurl:GS({name:'Einbeiniger Slider Hamstring Curl',muscles:'Hintere Oberschenkel · Po',region:'lower',types:['kraft','ausdauer'],equip:['slider'],base:{kraft:6,ausdauer:10},secPerRep:3,arms:[-1,-1],props:[DISC('foot0')],
+    cues:['Rückenlage, eine Ferse auf dem Slider, das andere Bein zeigt nach oben, Hüfte hoch.','Das Slider-Bein langsam lang gleiten lassen, die Hüfte bleibt oben.','Mit der Ferse kraftvoll zurück zum Po ziehen. Pro Seite die Hälfte.'],
+    easier:'Leichter: der Hamstring Curl mit beiden Beinen.',
+    kf:[{hip:[100,146],t:-72,h:[95,170],f:[[168,170],[114,76]],d:1.1,hold:.15},{hip:[100,134],t:-58,h:[95,170],f:[[132,170],[108,64]],d:1.1,hold:.2}]}),
+  sliderkneeroll:GS({name:'Slider Knie-Rollout',muscles:'Tiefe Bauchmuskeln · Schultern',region:'core',types:['kraft','ausdauer'],equip:['slider'],base:{kraft:8,ausdauer:12},secPerRep:3,legs:[1,1],props:[DISC('hand0'),DISC('hand1')],
+    cues:['Im Kniestand, Hände unter den Schultern auf den Slidern.','Die Hände langsam weit nach vorn gleiten lassen, bis der Körper fast lang ist.','Mit dem Bauch zurückziehen, der Rücken bleibt gerade.'],
+    easier:'Leichter: nicht so weit nach vorn gleiten.',
+    kf:[{hip:[82,136],t:140,h:[122,172],f:[[46,172],[42,172]],kn:[[82,172],[78,172]],d:1.1,hold:.15},{hip:[110,152],t:100,h:[180,172],f:[[46,172],[42,172]],kn:[[82,172],[78,172]],d:1.1,hold:.25}]}),
+  dbwallsit:WSIT('Wandsitzen mit Kurzhantel',['dumbbell'],DBTH,[[106,129],[110,129]],'Hinabgleiten, bis die Oberschenkel waagerecht sind, die Kurzhantel liegt quer auf den Oberschenkeln.'),
+  kbwallsit:WSIT('Wandsitzen mit Kettlebell',['kettlebell'],KBTH,[[104,124],[106,124]],'Hinabgleiten, bis die Oberschenkel waagerecht sind, die Kettlebell steht auf den Oberschenkeln.'),
+  sbwallsit:WSIT('Wandsitzen mit Sandbag',['sandbag'],BAGTH,[110,128],'Hinabgleiten, bis die Oberschenkel waagerecht sind, der Sandbag liegt auf den Oberschenkeln.'),
+  dbohtri:OHTRI('Kurzhantel-Trizepsdrücken über Kopf',['dumbbell'],[{t:'dbv',at:'hand0'}]),
+  kbohtri:OHTRI('Kettlebell-Trizepsdrücken über Kopf',['kettlebell'],[{t:'kb',at:'hand0',dy:-16}]),
+  dbdeadbug:WDBUG('Dead Bug mit Kurzhantel',['dumbbell'],[{t:'db',at:'hand0'}]),
+  kbdeadbug:WDBUG('Dead Bug mit Kettlebell',['kettlebell'],KB1),
+  kbpistol:PISTOL('Pistol Squat mit Kettlebell',['kettlebell'],KB1),
+  dbpistol:PISTOL('Pistol Squat mit Kurzhantel',['dumbbell'],[{t:'db',at:'hand0'}]),
+  kbsldlpress:SLDLP('Kettlebell Single-Leg Deadlift to Press',['kettlebell'],KB1),
+  dbsldlpress:SLDLP('Dumbbell Single-Leg Deadlift to Press',['dumbbell'],[{t:'db',at:'hand0'}]),
+  dbohlunge:OHLUNGE('Overhead Reverse Lunge mit Kurzhantel',['dumbbell'],[{t:'db',at:'hand0'}]),
+  sbohlunge:OHLUNGE('Overhead Reverse Lunge mit Sandbag',['sandbag'],BAG),
+  sbg2oh:GS({name:'Sandbag Ground to Overhead',muscles:'Ganzkörper · Po · Schultern',region:'full',types:['kraft','hiit','ausdauer'],equip:['sandbag'],base:{kraft:8,ausdauer:12},secPerRep:3.5,props:BAG,
+    cues:['Sandbag vor den Füßen, in die Hocke, Rücken gerade.','Aus den Beinen hochreißen und den Sandbag vor der Brust fangen.','In einem Zug über den Kopf drücken, dann kontrolliert ablegen.'],
+    easier:'Leichter: nur bis zur Brust, ohne Drücken.',
+    kf:[{hip:[86,138],t:118,h:[126,162],f:[110,172],d:.45,hold:.2},{hip:[110,98],t:182,h:[128,74],f:[110,170],d:.5,hold:.1},{hip:[110,100],t:180,h:[113,8],f:[110,172],d:.6,hold:.25},{hip:[100,118],t:150,h:[128,128],f:[110,172],d:.7}]}),
+  sliderplankjack:GS({name:'Slider Plank Jack',muscles:'Core · Schultern · Hüfte außen · Kreislauf',region:'core',types:['hiit','ausdauer'],equip:['slider'],base:{ausdauer:20},secPerRep:1.1,props:[DISC('foot0'),DISC('foot1')],
+    cues:['Hohe Plank, Hände unter den Schultern, beide Füße auf den Slidern.','Die Füße gleichzeitig weit auseinander gleiten lassen und wieder zusammenziehen.','Hüfte ruhig und auf einer Linie, Bauch fest.'],
+    easier:'Leichter: langsamer und nicht so weit auseinander.',
+    kf:[{hip:[105.3,141.7],t:114.8,h:[148,172],f:[40,172],d:.5,hold:.05},{hip:[105.3,141.7],t:114.8,h:[148,172],f:[[40,172],[48,172]],d:.5,hold:.05}]}),
+  sliderpushjack:GS({name:'Push-up mit Slider Plank Jack',muscles:'Brust · Trizeps · Core · Kreislauf',region:'upper',types:['kraft','hiit','ausdauer'],equip:['slider'],base:{kraft:8,ausdauer:12},secPerRep:3,props:[DISC('foot0'),DISC('foot1')],
+    cues:['Hohe Plank, beide Füße auf den Slidern.','Einmal die Füße weit auseinander und wieder zusammen gleiten lassen.','Dann ein sauberer Liegestütz, Körper bleibt in einer Linie.'],
+    easier:'Leichter: der Plank Jack ohne Liegestütz.',
+    kf:[{hip:[105.3,141.7],t:114.8,h:[148,172],f:[40,172],d:.5,hold:.05},{hip:[105.3,141.7],t:114.8,h:[148,172],f:[[40,172],[48,172]],d:.5,hold:.05},{hip:[105.3,141.7],t:114.8,h:[148,172],f:[40,172],d:.7},{hip:[105,154],t:102,h:[148,172],f:[40,172],d:.7,hold:.1}]}),
+  slidercurtsy:{name:'Slider Curtsy Lunge',muscles:'Po · Oberschenkel · Hüfte außen',region:'lower',types:['kraft','ausdauer'],equip:['slider'],base:{kraft:12,ausdauer:16},even:true,
+    view:'front',arms:[1,-1],legs:[1,-1],secPerRep:2.8,props:[DISC('foot1')],
+    cues:['Hüftbreit stehen, ein Fuß auf dem Slider.','Den Slider-Fuß schräg hinter das Standbein gleiten lassen, wie ein Knicks, und tief absinken.','Über die Ferse des Standbeins zurück, das Knie zeigt nach vorn. Pro Seite die Hälfte.'],
+    easier:'Leichter: nicht so tief und nicht so weit kreuzen.',
+    kf:[{hip:[104,100],t:180,h:[[92,98],[116,98]],f:[[96,172],[114,172]],kn:[[98,136],[112,136]],d:1,hold:.15},{hip:[102,128],t:180,h:[[90,122],[114,122]],f:[[112,172],[74,170]],kn:[[110,150],[86,156]],d:1,hold:.25}]},
+  dbcocoon:{name:'Cocoon mit Kurzhantel',muscles:'Bauch · Hüftbeuger',region:'core',types:['kraft','ausdauer'],equip:['dumbbell'],base:{kraft:10,ausdauer:15},
+    view:'side',arms:[1,1],legs:[-1,-1],secPerRep:2.4,props:[{t:'db',at:'hand0'}],
+    cues:['Rückenlage, die Kurzhantel mit gestreckten Armen über dem Kopf, Beine lang und knapp über dem Boden.','Gleichzeitig die Knie zur Brust ziehen und die Kurzhantel über die Knie führen.','Langsam wieder lang machen, der untere Rücken bleibt am Boden.'],
+    easier:'Leichter: ohne Gewicht oder die Füße zwischendurch ablegen.',
+    kf:[{hip:[100,167],t:-92,h:[14,160],f:[172,158],d:.8,hold:.1},{hip:[100,167],t:-140,h:[132,112],f:[128,138],d:.8,hold:.2}]}
+});
+
 /* Prone raises: 3D figures (see F3), shown at an angle in the workout: shape and lift both visible */
 const RAISE={muscles:'Oberer Rücken · hintere Schultern',region:'upper',types:['kraft','ausdauer'],equip:[],base:{kraft:10,ausdauer:15},secPerRep:2.4};
 Object.assign(EX,{
@@ -2582,12 +2662,16 @@ function render(svg,d,cam,t){
   /* lying exercises: a mat under the body shows the figure lies on the floor, also from above */
   if(d.mat){const [x0,x1,zw]=d.mat;out+=`<polygon class="f-mat" stroke-linejoin="round" points="${poly([[x0,-1,-zw],[x1,-1,-zw],[x1,-1,zw],[x0,-1,zw]])}"/>`;}
   const gy=P(d._mid).y+5;
+  /* sliders: small discs under the feet */
+  const discs=d.discs?(Array.isArray(d.discs)?d.discs:[0,1]).map(i=>j.legs[i]).map(l=>{const f=l[2],a=P([f[0]-2,0,f[2]]),b=P([f[0]+8,0,f[2]]),c=P([f[0]+3,0,f[2]+5]),e=P([f[0]+3,0,f[2]-5]);
+    return `<ellipse class="f-disc" cx="${f1((a.x+b.x)/2)}" cy="${f1((a.y+b.y)/2+1)}" rx="${f1(Math.max(8,Math.hypot(a.x-b.x,a.y-b.y)/2+4))}" ry="${f1(Math.max(3.5,Math.hypot(c.x-e.x,c.y-e.y)/2+1))}"/>`;}).join(''):'';
   out+=`<line class="f-ground" x1="14" x2="206" y1="${f1(gy)}" y2="${f1(gy)}" opacity="${(1-k).toFixed(2)}"/>`;
   /* a box or bench (e.g. Copenhagen Plank): its faces drawn back to front, behind the figure */
   if(d.box){const [x0,x1,z0,z1,bh]=d.box,c=(x,y,z)=>[x,y,z];
     const F=[[c(x0,0,z0),c(x1,0,z0),c(x1,bh,z0),c(x0,bh,z0)],[c(x0,0,z1),c(x1,0,z1),c(x1,bh,z1),c(x0,bh,z1)],
       [c(x0,0,z0),c(x0,0,z1),c(x0,bh,z1),c(x0,bh,z0)],[c(x1,0,z0),c(x1,0,z1),c(x1,bh,z1),c(x1,bh,z0)],[c(x0,bh,z0),c(x1,bh,z0),c(x1,bh,z1),c(x0,bh,z1)]];
     F.map(f=>({f,d:depth(f)})).sort((a,b)=>a.d-b.d).forEach(({f})=>{out+=`<polygon class="f-box" points="${poly(f)}"/>`;});}
+  out+=discs;
   parts.forEach(pt=>{
     if(pt.head){out+=`<circle class="f-head" cx="${f1(h.x)}" cy="${f1(h.y)}" r="${HEAD}"/>`;return;}
     if(pt.ball){out+=`<circle class="f-ball" cx="${f1(pt.ball.x)}" cy="${f1(pt.ball.y)}" r="${d.ball}"/>`;return;}
@@ -2671,6 +2755,9 @@ const pp=(low,ballZ,lHand,rHand)=>{const dir=low?N([.984,.178,0]):N([.92,.39,0])
 const pt=(ballZ,lHand,rHand)=>{const dir=N([.9,.43,0]),hip=add([-102,1,0],dir,72);
   return {hip,torso:dir,ball:[6,11,ballZ],arms:[{to:lHand,bend:[-.3,0,1]},{to:rHand,bend:[-.3,0,-1]}],legs:[{to:[-102,1,9],bend:[0,-1,0]},{to:[-102,1,-9],bend:[0,-1,0]}]};};
 const HL=[8,1,12],HR=[8,1,-12];
+/* slider plank jack: high plank, feet slide apart and together; low=1 is the bottom of the push-up */
+const pj=(wide,low)=>{const dir=low?N([.984,.178,0]):N([.92,.39,0]),hip=add([-102,1,0],dir,72);
+  return {hip,torso:dir,arms:[{to:[8,1,12],bend:[-.3,0,1]},{to:[8,1,-12],bend:[-.3,0,-1]}],legs:[{to:[-102,1,wide?28:5],bend:[0,-1,0]},{to:[-102,1,wide?-28:-5],bend:[0,-1,0]}]};};
 const PL=[[10,22,18],[10,1,-17]], PR=[[10,1,17],[10,22,-18]];
 const wi=[0.6,...Array(13).fill(.28),1.2,...Array(13).fill(.22)];
 const wo=[...WGS_M.keys(),...[...WGS_M.keys()].slice(1,-1).reverse()];
@@ -2681,6 +2768,8 @@ return {figure,viewButtons,DATA:{
   ballpassthrough:make({ball:11,cam:{yaw:40,pitch:26,zoom:1.1},still:1,kf:[[pt(28,HL,HR),.5],[pt(28,HL,HR),.45],[pt(28,HL,[6,12,20]),.8],[pt(-28,HL,[6,12,-20]),.45],[pt(-28,HL,HR),.5],[pt(-28,HL,HR),.45],[pt(-28,[6,12,-20],HR),.8],[pt(28,[6,12,20],HR),.45]]}),
   ballpushroll:make({ball:11,cam:{yaw:32,pitch:24,zoom:1.1},still:.4,kf:[[pp(0,18,...PL),.7],[pp(1,18,...PL),.7],[pp(0,18,...PL),.4],[pp(0,0,[10,22,2],[10,1,-17]),.4],[pp(0,-18,...PR),.7],[pp(1,-18,...PR),.7],[pp(0,-18,...PR),.4],[pp(0,0,[10,1,17],[10,22,-2]),.4]]}),
 
+  sliderplankjack:make({discs:1,cam:{yaw:28,pitch:40,zoom:1.15},still:.5,kf:[[pj(0),.45],[pj(1),.45]]}),
+  sliderpushjack:make({discs:1,cam:{yaw:28,pitch:40,zoom:1.15},still:.5,kf:[[pj(0),.45],[pj(1),.45],[pj(0),.7],[pj(0,1),.7]]}),
   yraise:raise([[.72,.2,.7],[.74,.2,.68]]),traise:raise([[.04,.36,1],[.04,.34,1]]),wraise:raise([[-.5,.22,.84],[.68,.18,.72]]),
   russiantwist:make({mat:[-60,64,28],cam:{yaw:40,pitch:22,zoom:1.3},still:.3,kf:[[rt(-42),.25],[rt(-42),.55],[rt(42),.25],[rt(42),.55]]}),
   /* Copenhagen Plank: side plank on the left forearm (twist 90 turns the left shoulder down), the right leg lies on the box,
@@ -2751,7 +2840,7 @@ const WARM_ACT={quads:['squat','reverselunge','sidelunge'],glutes:['bridge','rev
   calves:['calfraise','squat'],chest:['kneepushup','pushup'],shoulders:['shouldertaps','highplank','kneepushup'],arms:['kneepushup','pushup'],
   back:['superman','goodmorning','birddog'],core:['deadbug','highplank','climber'],side:['deadbug','shouldertaps'],neck:['shouldertaps','superman']};
 /* Exercises done one side at a time: the player runs them as two steps, left and right, with a short switch in between */
-const SIDED=new Set(['ballrotwall','dbbulgarian','boxweightstepup','boxlatjump','boxelbridge','copenhagen','boxstepdown','boxlatstepdown','boxpistoloff','boxpistolto','bosuhop','bosusldl','padsldl','domelunge','domereach','bosurevlunge','bosubulgarian','bosuballpress','bosuplankrow','minikick','stepup','singlebridge','bulgarian','sldl','glutekickback','trxpistol','standkickback','standabduction','clamshell','bandsplitsquat',
+const SIDED=new Set(['sliderslhamcurl','kbpistol','dbpistol','kbsldlpress','dbsldlpress','ballrotwall','dbbulgarian','boxweightstepup','boxlatjump','boxelbridge','copenhagen','boxstepdown','boxlatstepdown','boxpistoloff','boxpistolto','bosuhop','bosusldl','padsldl','domelunge','domereach','bosurevlunge','bosubulgarian','bosuballpress','bosuplankrow','minikick','stepup','singlebridge','bulgarian','sldl','glutekickback','trxpistol','standkickback','standabduction','clamshell','bandsplitsquat',
   'pallof','woodchop','kbclean','kbsldl','kbfloorpress','kbpress','trxonearmrow','trxkneedrive','trxsinglehamcurl','trxsidetuck','trxlungefly','dbstepup','trxlunge',
   'sideplank','legswing','quadstretch','hipflexor','shoulderstretch','hamstringlie','pigeon','figure4','seatedcalf','sidequad','supinetwist','hurdler','seatedtwist',
   'wgs','banana','legtoside','openbook','threadneedle','shoelace','tspine','anklecircle','crossfold',
@@ -3034,6 +3123,10 @@ const FAMILIES=[['squatthrust','burpee','fullburpee','slamburpee'],['ballsitup',
   ['stepup','boxkneedrive','dbstepup','boxweightstepup'],['dbfloorpress','dbbenchpress'],['boxstepdown','boxlatstepdown'],
   /* the same balance movement on cushion and BOSU */
   ['bosusquat','domesquat'],['bosupushup','flatpushup'],['bosulunge','domelunge'],['bosuclimber','flatclimber'],['bosubalance','domereach'],['bosubridge','domebridge'],['bosuplank','domeplank'],['padsldl','bosusldl']];
+/* new variants (27.12.): joined to the family of a related move, in order from easier to harder */
+[['squatthrust','sliderburpee'],['squathold','dbwallsit','kbwallsit','sbwallsit'],['sliderplankjack','sliderpushjack'],['sliderhamcurl','sliderslhamcurl'],['deadbug','dbdeadbug','kbdeadbug'],
+ ['dbohtri','kbohtri'],['boxpistolto','boxpistoloff','kbpistol','dbpistol'],['kbsldl','kbsldlpress','dbsldlpress'],['dbohlunge','sbohlunge'],['curtsylunge','slidercurtsy']].forEach(g=>{
+  const f=FAMILIES.find(a=>a.includes(g[0]));if(!f){FAMILIES.push(g);return;}let at=f.indexOf(g[0]);g.slice(1).forEach(k=>{if(!f.includes(k))f.splice(++at,0,k);else at=f.indexOf(k);});});
 const familyOf=k=>FAMILIES.find(f=>f.includes(k));
 const PAD_BOSU={bosusquat:'domesquat',bosupushup:'flatpushup',bosulunge:'domelunge',bosuclimber:'flatclimber',bosubalance:'domereach',bosubridge:'domebridge',bosuplank:'domeplank',padsldl:'bosusldl'};
 const TIER_W={leicht:[1.5,1,.25],standard:[1,1,.7],hart:[.5,1,1.5]};
@@ -3770,6 +3863,12 @@ const DE_ALIAS={yraise:'Y Raise Y-Heben Bauchlage Schulterblätter oberer Rücke
   wallball:'Wandball Medizinball',ballslam:'Ball werfen Slam Medizinball',ballrussiantwist:'Russische Drehung Medizinball',ballsquatpress:'Kniebeuge Drücken Medizinball',ballwoodchop:'Holzhacker Medizinball',ballsitup:'Sit-up Medizinball',ballvup:'Klappmesser Medizinball',ballchestpass:'Brustpass Wand Medizinball',ballrotslam:'Rotation Slam seitlich Drehung',slamburpee:'Burpee Slam Ball',ballrotwall:'Wandwurf seitlich Drehung Rotation Medizinball',balloverheadwall:'Überkopfwurf Wand Medizinball',wallballsitup:'Sit-up Wandwurf Medizinball',balllungerot:'Ausfallschritt Drehung Rotation Ball',ballpushroll:'Liegestütz Ball rollen Medizinball',ballpassthrough:'Plank Ball durchziehen Stütz Medizinball',ballkneetuck:'Knie zur Brust Plank Ball Medizinball',ballplanklegraise:'Plank Ball Bein heben einbeinig Medizinball',
   boxjump:'Kastensprung Box Sprung',boxsquat:'Kniebeuge auf Box',boxpike:'Pike Liegestütz Füße erhöht',boxkneedrive:'Aufsteiger Box Knieheben',stepbasic:'Grundschritt Stepper Aerobic',steplateral:'Seitlicher Aufsteiger Step',stepinclinepush:'Liegestütz erhöht Hände Step',stepdecline:'Liegestütz Füße erhöht Step',stepcalf:'Wadenheben Step Kante',stepover:'Übersteiger Step seitlich',stepdeficitlunge:'Ausfallschritt rückwärts Step Defizit',
   bosusquat:'Kniebeuge Balancekissen',domesquat:'Kniebeuge BOSU',bosupushup:'Liegestütz Balancekissen',flatpushup:'Liegestütz BOSU',bosulunge:'Ausfallschritt Balancekissen',domelunge:'Ausfallschritt BOSU',bosuclimber:'Bergsteiger Balancekissen',flatclimber:'Bergsteiger BOSU',bosubalance:'Einbeinig Balance Balancekissen',domereach:'Einbeinig Balance BOSU',bosubridge:'Beckenheben Balancekissen',domebridge:'Beckenheben BOSU',bosuplank:'Unterarmstütz Balancekissen',domeplank:'Unterarmstütz BOSU',
+  sliderplankjack:'Plank Jacks Hampelmann Stütz Slider Gleitscheiben',sliderpushjack:'Liegestütz Plank Jack Slider Gleitscheiben',sliderburpee:'Burpee Slider Gleitscheiben ohne Sprung',
+  sliderslhamcurl:'Beinbeuger einbeinig Slider Gleitscheiben',sliderkneeroll:'Rollout Ab Wheel Bauchroller Knie Slider Gleitscheiben',slidercurtsy:'Knicks Ausfallschritt gekreuzt Slider Gleitscheiben',
+  dbwallsit:'Wandsitz Wall Sit Kurzhantel',kbwallsit:'Wandsitz Wall Sit Kettlebell',sbwallsit:'Wandsitz Wall Sit Sandsack',dbohtri:'Trizeps Überkopf French Press Kurzhantel',kbohtri:'Trizeps Überkopf French Press Kettlebell',
+  dbdeadbug:'Toter Käfer Weighted Dead Bug Kurzhantel',kbdeadbug:'Toter Käfer Weighted Dead Bug Kettlebell',kbpistol:'Pistole einbeinige Kniebeuge Gegengewicht Kettlebell',dbpistol:'Pistole einbeinige Kniebeuge Gegengewicht Kurzhantel',
+  kbsldlpress:'Kreuzheben einbeinig Schulterdrücken Kettlebell',dbsldlpress:'Kreuzheben einbeinig Schulterdrücken Kurzhantel',dbohlunge:'Ausfallschritt rückwärts über Kopf Kurzhantel',sbohlunge:'Ausfallschritt rückwärts über Kopf Sandsack',
+  sbg2oh:'Boden über Kopf Umsetzen Drücken Sandsack',dbcocoon:'Kokon Crunch Klappmesser Kurzhantel',
   sliderclimber:'Bergsteiger Slider Gleitscheiben',sliderreverselunge:'Ausfallschritt rückwärts Slider Gleitscheiben',slidersidelunge:'Seitlicher Ausfallschritt Slider Gleitscheiben',sliderhamcurl:'Beinbeuger Slider Gleitscheiben',sliderpike:'Pike Slider Gleitscheiben',sliderbodysaw:'Body Saw Slider Gleitscheiben',sliderkneetuck:'Knie zur Brust Slider Gleitscheiben',
   gbhamcurl:'Beinbeuger Gymnastikball Pezziball',gbrollout:'Rollout Gymnastikball',gbpike:'Pike Gymnastikball',gbstirpot:'Umrühren Gymnastikball Plank',gbcrunch:'Crunch Gymnastikball',gbwallsquat:'Wandkniebeuge Gymnastikball',gbpushup:'Liegestütz Füße Gymnastikball',gbhipthrust:'Hüftstoß Gymnastikball',
   rollcalf:'Waden ausrollen Faszienrolle',rollhamstring:'Oberschenkelrückseite ausrollen Faszienrolle',rollquad:'Oberschenkel vorne ausrollen Faszienrolle',rollitband:'Oberschenkel außen ausrollen IT-Band Faszienrolle',rollglute:'Po ausrollen Faszienrolle',rollthoracic:'Oberer Rücken ausrollen Faszienrolle',rolllat:'Latissimus ausrollen Faszienrolle',rollerrollout:'Rollout Faszienrolle Bauch',rollertuck:'Knie zur Brust Faszienrolle',burpee:'Halber Burpee ohne Liegestütz Strecksprung',fullburpee:'Burpee mit Liegestütz ganzer Burpee',trxfly:'Butterfly Brust Flys',trxreversefly:'Reverse Butterfly hintere Schulter',trxhighrow:'Rudern hoch Face Pull',trxswimpull:'Überzug gestreckte Arme Latzug',trxsquatrow:'Kniebeuge Rudern',trxonearmrow:'Einarmiges Rudern',trxkneedrive:'Einbeinige Kniebeuge Knieheben',trxsinglehamcurl:'Einbeiniger Beinbeuger',trxsidetuck:'Seitstütz Knie zur Brust',trxlungefly:'Ausfallschritt Butterfly',torsotwist:'Rumpfdrehung',armswing:'Armschwingen überkreuzen',anklecircle:'Fußkreisen Sprunggelenk',tspine:'Brustwirbelsäule Rotation Vierfüßler',buttkicks:'Anfersen',jumprope:'Seilspringen ohne Seil',kneehug:'Knie zur Brust im Stand',toysoldier:'Toy Soldiers Soldier Kicks Zinnsoldat Beinschwung Straight Leg Kicks',gateopener:'Tor öffnen Hüfte',lungereach:'Ausfallschritt Arme hoch',goodmorning:'Guten Morgen Hüftbeuge',
@@ -4466,7 +4565,7 @@ $('p-ban').addEventListener('click',()=>{const k=banTarget;if(!k||!EX[k])return;
 /* equipment whose weight you enter in kg: in the sheet, in the player and after the workout */
 const KG_EQ=['dumbbell','kettlebell','barbell','sandbag','ball','slamball'];
 /* bodyweight moves that some like to do with extra weight (vest, dumbbells): weight is optional, empty = without */
-const OPT_KG=new Set(['boxjump','stepup','boxkneedrive','bulgarian']);
+const OPT_KG=new Set(['boxjump','stepup','boxkneedrive','bulgarian','deadbug','birddog']);
 function loadKind(k){if(!EX[k])return null;const src=sourceOf(EX[k]);return isBandEx(k)?'band':KG_EQ.includes(src)||OPT_KG.has(k)?'kg':null;}
 function loadTarget(){if(!P)return null;const s=P.steps[P.i];
   if(s.type==='work'||s.type==='flow')return s.ex;
@@ -4848,7 +4947,7 @@ pairInit();
 route();
 syncInit();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612261450').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612271252').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
    Every sheet that opens adds a history entry; closing it with its own button takes that entry back off. */
 (()=>{const CLOSE={sheet:()=>closeSheet(),wsheet:()=>closeList(),bsheet:()=>closeBands(),'q-sheet':()=>quitClose(),'flow-sheet':()=>closeFlow()};
   const stack=[];let skip=0;
