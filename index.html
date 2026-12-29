@@ -2595,7 +2595,7 @@ requestAnimationFrame(loop);
    A few newer exercises are built as poses in space instead of flat keyframes. In the workout they are shown
    from one fixed, well-chosen camera; in the exercise sheet they can also be turned (drag or view buttons).
    Rig: X forward, Y up, Z the body's left. A pose: hip, torso direction, twist (shoulders around the spine,
-   degrees), hipv (optional: line through both hips, when the pelvis rolls to one side), arms and legs as two bone directions [upper,lower] or as a target {to,bend} solved with IK. */
+   degrees), hipv (optional: line through both hips, when the pelvis rolls to one side), look (optional: where the face points, drawn as a small nose), arms and legs as two bone directions [upper,lower] or as a target {to,bend} solved with IK. */
 const F3=(()=>{
 const SHW=10,HPW=6,HEAD=10,deg=Math.PI/180;
 const N=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l)};
@@ -2615,7 +2615,7 @@ const isT=l=>l&&!Array.isArray(l);
 function joints(p){
   const td=N(p.torso), lat=rot([0,0,1],td,(p.twist||0)*deg);
   const sc=add(p.hip,td,T), head=add(sc,td,NECK+HEAD*.4);
-  const j={hip:p.hip,sc,head,arms:[],legs:[]};
+  const j={hip:p.hip,sc,head,look:p.look&&N(p.look),arms:[],legs:[]};
   [1,-1].forEach((s,i)=>{
     const sh=add(sc,lat,SHW*s), hp=add(p.hip,p.hipv?N(p.hipv):[0,0,1],HPW*s);
     const a=p.arms[i]||(isT(p.arms[0])?p.arms[0]:p.arms[0].map(mirror)), l=p.legs[i]||(isT(p.legs[0])?p.legs[0]:p.legs[0].map(mirror));
@@ -2632,6 +2632,7 @@ function blend(a,b,t){
   return {hip:lerpV(a.hip,b.hip,t),torso:L(a.torso,b.torso),twist:(a.twist||0)+((b.twist||0)-(a.twist||0))*t,
     arms:[side(a,b,'arms',0),side(a,b,'arms',1)],legs:[side(a,b,'legs',0),side(a,b,'legs',1)],
     ...(a.hipv||b.hipv?{hipv:L(a.hipv||[0,0,1],b.hipv||[0,0,1])}:{}),
+    ...(a.look&&b.look?{look:L(a.look,b.look)}:{}),
     ...(a.ball&&b.ball?{ball:lerpV(a.ball,b.ball,t)}:{})};}
 /* keyframes: [pose, seconds to move to the next one], eased */
 function pose3(d,t){const k=d.kf;let u=((t%d.total)+d.total)%d.total;
@@ -2666,11 +2667,12 @@ function render(svg,d,cam,t){
   const P=v=>project(v,c), parts=[];
   /* the far side is drawn lilac, but only when one side really lies behind the other */
   const near=i=>j.arms[i].concat(j.legs[i]).map(P).reduce((s,p)=>s+p.d,0);
-  const n0=near(0),n1=near(1),farSide=Math.abs(n0-n1)<40?-1:(n0<n1?0:1);
+  const n0=near(0),n1=near(1),farSide=d.over!==undefined||Math.abs(n0-n1)<40?-1:(n0<n1?0:1);
   const poly=ps=>ps.map(P).map(p=>f1(p.x)+','+f1(p.y)).join(' ');
   const depth=ps=>ps.map(P).reduce((s,p)=>s+p.d,0)/ps.length;
   [0,1].forEach(i=>{
-    parts.push({d:depth(j.legs[i])-(i===farSide?50:0),far:i===farSide,pts:j.legs[i]});
+    /* over: index of a leg that crosses over the body; it is drawn on top and nothing turns lilac */
+    parts.push({d:depth(j.legs[i])-(i===farSide?50:0)+(i===d.over?40:0),far:i===farSide,pts:j.legs[i]});
     parts.push({d:depth(j.arms[i])-(i===farSide?50:0)+.5,far:i===farSide,pts:j.arms[i]});});
   /* the torso gets wider the more the shoulders face the camera, like the front view */
   const s0=P(j.arms[0][0]),s1=P(j.arms[1][0]),sw=Math.hypot(s0.x-s1.x,s0.y-s1.y);
@@ -2694,7 +2696,9 @@ function render(svg,d,cam,t){
     F.map(f=>({f,d:depth(f)})).sort((a,b)=>a.d-b.d).forEach(({f})=>{out+=`<polygon class="f-box" points="${poly(f)}"/>`;});}
   out+=discs;
   parts.forEach(pt=>{
-    if(pt.head){out+=`<circle class="f-head" cx="${f1(h.x)}" cy="${f1(h.y)}" r="${HEAD}"/>`;return;}
+    if(pt.head){out+=`<circle class="f-head" cx="${f1(h.x)}" cy="${f1(h.y)}" r="${HEAD}"/>`;
+      if(j.look){const n=P(add(j.head,j.look,HEAD+6)),dx=n.x-h.x,dy=n.y-h.y,l=Math.hypot(dx,dy)||1,u=[dx/l,dy/l],b=[h.x+u[0]*5,h.y+u[1]*5];
+        if(l>HEAD)out+=`<polygon points="${f1(b[0]-u[1]*7)},${f1(b[1]+u[0]*7)} ${f1(n.x)},${f1(n.y)} ${f1(b[0]+u[1]*7)},${f1(b[1]-u[0]*7)}" style="fill:var(--fig);stroke:var(--fig);stroke-width:2;stroke-linejoin:round"/>`;}return;}
     if(pt.ball){out+=`<circle class="f-ball" cx="${f1(pt.ball.x)}" cy="${f1(pt.ball.y)}" r="${d.ball}"/>`;return;}
     const pl=poly(pt.pts);
     if(pt.torso){out+=`<polyline class="f-torso" points="${pl}" style="stroke-width:${pt.torso.toFixed(1)}"/>`;return;}
@@ -2784,15 +2788,15 @@ const ON_BACK={hip:[0,7,0],torso:[-1,0,0]};
 const both=(to,bend)=>[{to,bend},{to:mirror(to),bend:mirror(bend)}];
 const armsT=[[[0,-.06,1],[0,-.04,1]]], armsLow=[[[.62,-.08,.6],[.8,-.04,.45]]];
 /* seated twist: left leg long, right foot next to its knee; the chest turns to the right, the left elbow presses against the raised knee */
-const stw=tw=>({hip:[0,6,0],torso:[-.06,1,0],twist:tw,arms:[{to:[25,60,-13],bend:[.5,-.8,-.7]},{to:[-27,1,-20],bend:[-1,.1,-.4]}],
+const stw=tw=>({hip:[0,6,0],torso:[-.06,1,0],twist:tw,look:tw>30?[-.75,.05,-.65]:[.9,.05,-.45],arms:[{to:[25,60,-13],bend:[.5,-.8,-.7]},{to:[-27,1,-20],bend:[-1,.1,-.4]}],
   legs:[[[1,-.03,.04],[1,-.02,0]],{to:[33,1,-9],bend:[-.1,1,-.15]}]});
 const bfl=y=>({hip:[0,6,0],torso:[.04,1,0],arms:both([25,7,3],[-.2,0,1]),legs:both([25,3,1.5],[-.1,y,1])});
 const bfold=k=>({hip:[0,6,0],torso:k?[.86,.5,0]:[.3,.95,0],arms:both(k?[55,2,12]:[34,4,8],[0,.25,1]),legs:both([27,3,1.5],[-.1,.12,1])});
 /* lying twists: the pelvis rolls, both shoulders stay down, arms out to the sides */
-const dkt=k=>k?{...ON_BACK,hip:[0,9,0],hipv:[0,-.9,.35],arms:armsT,legs:[[[.45,-.06,1],[1,0,.12]],[[.42,-.12,1],[1,0,.12]]]}
-  :{...ON_BACK,arms:armsT,legs:[[[.15,1,0],[1,-.05,0]]]};
-const skt=k=>k?{...ON_BACK,hip:[0,9,0],hipv:[0,-.85,.45],arms:armsT,legs:[[[1,-.04,-.05],[1,-.02,-.03]],[[.3,-.3,1],[1,-.05,.1]]]}
-  :{...ON_BACK,arms:armsT,legs:[[[1,-.04,.03],[1,-.02,0]],[[.05,1,.05],[1,-.1,0]]]};
+const dkt=k=>k?{...ON_BACK,hip:[0,9,0],hipv:[0,-.9,.35],look:[0,.12,-1],arms:armsT,legs:[[[.45,-.06,1],[1,0,.12]],[[.42,-.12,1],[1,0,.12]]]}
+  :{...ON_BACK,look:[0,1,-.02],arms:armsT,legs:[[[.15,1,0],[1,-.05,0]]]};
+const skt=k=>k?{...ON_BACK,hip:[0,9,0],hipv:[0,-.62,.78],look:[0,.12,-1],arms:armsT,legs:[[[1,-.04,-.05],[1,-.02,-.03]],[[.02,-.24,1],[1,-.1,.03]]]}
+  :{...ON_BACK,look:[0,1,-.02],arms:armsT,legs:[[[1,-.04,.03],[1,-.02,0]],[[.05,1,.05],[1,-.1,0]]]};
 /* one knee to the chest: the hands hold the shin just below the knee */
 const skc=k=>{const th=N(k?[-.62,.78,-.02]:[-.2,.98,0]),sh=N(k?[.85,.5,0]:[.95,.05,0]),kn=add([0,7,-6],th,TH),g=add(add(kn,sh,8),[-2,3,0]);
   return {...ON_BACK,arms:[{to:add(g,[0,0,3]),bend:[.2,-.5,1]},{to:add(g,[0,0,-3]),bend:[.2,-.5,-1]}],legs:[[[1,-.04,.03],[1,-.02,0]],[th,sh]]};};
@@ -2829,8 +2833,8 @@ return {figure,viewButtons,DATA:{
   seatedtwist:make({mat:[-44,84,32],cam:{yaw:158,pitch:14,zoom:1.3},still:2,kf:hold2(stw(15),stw(58))}),
   butterfly:make({mat:[-34,48,46],cam:{yaw:80,pitch:16,zoom:1.4},still:0,kf:[[bfl(.42),1.6],[bfl(.12),1.6]]}),
   foldedbutterfly:make({mat:[-34,78,46],cam:{yaw:78,pitch:32,zoom:1.4},still:2,kf:hold2(bfold(0),bfold(1))}),
-  doublekneetwist:make({mat:BACKMAT,cam:{yaw:52,pitch:42,zoom:1.3},still:2,kf:hold2(dkt(0),dkt(1))}),
-  supinetwist:make({mat:BACKMAT,cam:{yaw:52,pitch:42,zoom:1.3},still:2,kf:hold2(skt(0),skt(1))}),
+  doublekneetwist:make({over:1,mat:BACKMAT,cam:{yaw:68,pitch:54,zoom:1.3},still:2,kf:hold2(dkt(0),dkt(1))}),
+  supinetwist:make({over:1,mat:BACKMAT,cam:{yaw:68,pitch:54,zoom:1.3},still:2,kf:hold2(skt(0),skt(1))}),
   singlekneechest:make({mat:BACKMAT,cam:{yaw:-24,pitch:18,zoom:1.3},still:2,kf:hold2(skc(0),skc(1))}),
   figure4:make({mat:BACKMAT,cam:{yaw:-60,pitch:32,zoom:1.4},still:2,kf:hold2(fg4(0),fg4(1))}),
   happybaby:make({mat:[-78,50,38],cam:{yaw:72,pitch:24,zoom:1.35},still:0,kf:[[hby(1),1.6],[hby(-1),1.6]]}),
@@ -5157,7 +5161,7 @@ dbxInit();
 route();
 syncInit();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612291500').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612291715').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
    Every sheet that opens adds a history entry; closing it with its own button takes that entry back off. */
 (()=>{const CLOSE={sheet:()=>closeSheet(),wsheet:()=>closeList(),bsheet:()=>closeBands(),'q-sheet':()=>quitClose(),'flow-sheet':()=>closeFlow()};
   const stack=[];let skip=0;
