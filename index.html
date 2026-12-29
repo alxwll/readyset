@@ -1751,6 +1751,26 @@ Object.assign(EX,{
         {hip:[110,158],t:180,tl:.3,nk:-.35,h:[[90,180],[130,180]],f:[[106,174],[114,174]],d:2.8,hold:4}]}
 });
 
+/* Back routine (Dezember 2026). The kf of the turning ones is the flat fallback, shown is the 3D figure (F3) */
+Object.assign(EX,{
+  pelvictilt:{name:'Pelvic Tilt',muscles:'Unterer Rücken · Bauch · Beckenboden',region:'mobility',types:['warmup','cooldown'],equip:[],timed:true,base:{},curve:true,
+    view:'side',arms:[-1,-1],legs:[-1,-1],secPerRep:1,
+    cues:['Rückenlage, Füße hüftbreit aufgestellt, Arme neben dem Körper.','Ausatmen: Bauch und Beckenboden anspannen und den unteren Rücken flach in den Boden drücken.','Einatmen: lösen, bis unter dem unteren Rücken wieder ein kleiner Spalt ist. Das Gesäß bleibt am Boden.'],
+    kf:[{...LIE,h:[103,171],f:[138,172],bend:-4,d:1.4,hold:.6},{...LIE,h:[103,171],f:[138,172],bend:0,d:1.4,hold:2}]},
+  singlekneechest:{name:'Single Knee to Chest',muscles:'Unterer Rücken · Gesäß · Hüfte',region:'mobility',types:['cooldown'],equip:[],timed:true,base:{},
+    view:'side',arms:[-1,-1],legs:[-1,-1],secPerRep:1,
+    cues:['Rückenlage, ein Bein bleibt lang am Boden.','Das andere Knie mit beiden Händen unterhalb der Kniescheibe fassen und zur Brust ziehen.','Schultern und Kopf bleiben abgelegt, ruhig atmen. Seite wechseln.'],
+    kf:[{...LIE,h:[102,136],f:[[118,140],[172,166]],d:2},{...LIE,h:[100,138],f:[[114,136],[172,166]],d:2}]},
+  doublekneetwist:{name:'Double Knee Spinal Twist',muscles:'Rücken · Rumpf · Gesäß',region:'mobility',types:['cooldown'],equip:[],timed:true,base:{},
+    view:'side',arms:[-1,-1],legs:[-1,-1],secPerRep:1,
+    cues:['Rückenlage, beide Knie im rechten Winkel anheben, Arme seitlich ausgestreckt.','Beide Knie zusammen langsam zu einer Seite ablegen.','Beide Schultern bleiben am Boden, Blick zur anderen Seite. Seite wechseln.'],
+    kf:[{...LIE,h:[90,150],f:[136,140],d:2},{...LIE,h:[90,150],f:[138,164],d:2}]},
+  puppypose:{name:'Puppy Pose',muscles:'Oberer Rücken · Schultern · Brust',region:'mobility',types:['cooldown'],equip:[],timed:true,base:{},
+    view:'side',arms:[1,1],legs:[-1,-1],secPerRep:1,
+    cues:['Vierfüßlerstand, Knie unter der Hüfte.','Mit den Händen weit nach vorn wandern und die Brust Richtung Boden sinken lassen.','Die Hüfte bleibt über den Knien, Stirn ablegen und in den Rücken atmen.'],
+    kf:[{hip:[84,136],t:80,h:[176,172],f:[[50,172],[46,172]],d:2,hold:.4},{hip:[84,136],t:62,h:[174,172],f:[[50,172],[46,172]],d:2.4,hold:4}]}
+});
+
 /* More warm-up moves (all bodyweight) */
 const STAND_F=[[98,172],[122,172]];
 Object.assign(EX,{
@@ -2575,7 +2595,7 @@ requestAnimationFrame(loop);
    A few newer exercises are built as poses in space instead of flat keyframes. In the workout they are shown
    from one fixed, well-chosen camera; in the exercise sheet they can also be turned (drag or view buttons).
    Rig: X forward, Y up, Z the body's left. A pose: hip, torso direction, twist (shoulders around the spine,
-   degrees), arms and legs as two bone directions [upper,lower] or as a target {to,bend} solved with IK. */
+   degrees), hipv (optional: line through both hips, when the pelvis rolls to one side), arms and legs as two bone directions [upper,lower] or as a target {to,bend} solved with IK. */
 const F3=(()=>{
 const SHW=10,HPW=6,HEAD=10,deg=Math.PI/180;
 const N=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l)};
@@ -2597,7 +2617,7 @@ function joints(p){
   const sc=add(p.hip,td,T), head=add(sc,td,NECK+HEAD*.4);
   const j={hip:p.hip,sc,head,arms:[],legs:[]};
   [1,-1].forEach((s,i)=>{
-    const sh=add(sc,lat,SHW*s), hp=add(p.hip,[0,0,1],HPW*s);
+    const sh=add(sc,lat,SHW*s), hp=add(p.hip,p.hipv?N(p.hipv):[0,0,1],HPW*s);
     const a=p.arms[i]||(isT(p.arms[0])?p.arms[0]:p.arms[0].map(mirror)), l=p.legs[i]||(isT(p.legs[0])?p.legs[0]:p.legs[0].map(mirror));
     const [el,ha]=isT(a)?ik3(sh,a.to,UA,FA,a.bend):(()=>{const e=add(sh,N(a[0]),UA);return [e,add(e,N(a[1]),FA)];})();
     const [kn,ft]=isT(l)?ik3(hp,l.to,TH,SH,l.bend):(()=>{const k=add(hp,N(l[0]),TH);return [k,add(k,N(l[1]),SH)];})();
@@ -2611,6 +2631,7 @@ function blend(a,b,t){
     return [L(A[0],B[0]),L(A[1],B[1])];};
   return {hip:lerpV(a.hip,b.hip,t),torso:L(a.torso,b.torso),twist:(a.twist||0)+((b.twist||0)-(a.twist||0))*t,
     arms:[side(a,b,'arms',0),side(a,b,'arms',1)],legs:[side(a,b,'legs',0),side(a,b,'legs',1)],
+    ...(a.hipv||b.hipv?{hipv:L(a.hipv||[0,0,1],b.hipv||[0,0,1])}:{}),
     ...(a.ball&&b.ball?{ball:lerpV(a.ball,b.ball,t)}:{})};}
 /* keyframes: [pose, seconds to move to the next one], eased */
 function pose3(d,t){const k=d.kf;let u=((t%d.total)+d.total)%d.total;
@@ -2758,6 +2779,33 @@ const HL=[8,1,12],HR=[8,1,-12];
 /* slider plank jack: high plank, feet slide apart and together; low=1 is the bottom of the push-up */
 const pj=(wide,low)=>{const dir=low?N([.984,.178,0]):N([.92,.39,0]),hip=add([-102,1,0],dir,72);
   return {hip,torso:dir,arms:[{to:[8,1,12],bend:[-.3,0,1]},{to:[8,1,-12],bend:[-.3,0,-1]}],legs:[{to:[-102,1,wide?28:5],bend:[0,-1,0]},{to:[-102,1,wide?-28:-5],bend:[0,-1,0]}]};};
+/* back routine (Dezember 2026): lying on the back = torso towards -X, face up; seated = torso up */
+const ON_BACK={hip:[0,7,0],torso:[-1,0,0]};
+const both=(to,bend)=>[{to,bend},{to:mirror(to),bend:mirror(bend)}];
+const armsT=[[[0,-.06,1],[0,-.04,1]]], armsLow=[[[.62,-.08,.6],[.8,-.04,.45]]];
+/* seated twist: left leg long, right foot next to its knee; the chest turns to the right, the left elbow presses against the raised knee */
+const stw=tw=>({hip:[0,6,0],torso:[-.06,1,0],twist:tw,arms:[{to:[25,60,-13],bend:[.5,-.8,-.7]},{to:[-27,1,-20],bend:[-1,.1,-.4]}],
+  legs:[[[1,-.03,.04],[1,-.02,0]],{to:[33,1,-9],bend:[-.1,1,-.15]}]});
+const bfl=y=>({hip:[0,6,0],torso:[.04,1,0],arms:both([25,7,3],[-.2,0,1]),legs:both([25,3,1.5],[-.1,y,1])});
+const bfold=k=>({hip:[0,6,0],torso:k?[.86,.5,0]:[.3,.95,0],arms:both(k?[55,2,12]:[34,4,8],[0,.25,1]),legs:both([27,3,1.5],[-.1,.12,1])});
+/* lying twists: the pelvis rolls, both shoulders stay down, arms out to the sides */
+const dkt=k=>k?{...ON_BACK,hip:[0,9,0],hipv:[0,-.9,.35],arms:armsT,legs:[[[.45,-.06,1],[1,0,.12]],[[.42,-.12,1],[1,0,.12]]]}
+  :{...ON_BACK,arms:armsT,legs:[[[.15,1,0],[1,-.05,0]]]};
+const skt=k=>k?{...ON_BACK,hip:[0,9,0],hipv:[0,-.85,.45],arms:armsT,legs:[[[1,-.04,-.05],[1,-.02,-.03]],[[.3,-.3,1],[1,-.05,.1]]]}
+  :{...ON_BACK,arms:armsT,legs:[[[1,-.04,.03],[1,-.02,0]],[[.05,1,.05],[1,-.1,0]]]};
+/* one knee to the chest: the hands hold the shin just below the knee */
+const skc=k=>{const th=N(k?[-.62,.78,-.02]:[-.2,.98,0]),sh=N(k?[.85,.5,0]:[.95,.05,0]),kn=add([0,7,-6],th,TH),g=add(add(kn,sh,8),[-2,3,0]);
+  return {...ON_BACK,arms:[{to:add(g,[0,0,3]),bend:[.2,-.5,1]},{to:add(g,[0,0,-3]),bend:[.2,-.5,-1]}],legs:[[[1,-.04,.03],[1,-.02,0]],[th,sh]]};};
+/* figure four: the left ankle rests on the right thigh, the hands pull behind that thigh */
+const fg4=k=>{const th=N(k?[-.45,.89,0]:[.1,.99,0]),sh=N(k?[.92,.38,0]:[.95,-.25,0]),h=add([0,7,-6],th,20);
+  const rest=add(add([0,7,-6],th,30),[-5,3,-5]);
+  return {...ON_BACK,arms:[{to:add(h,[6,-2,5]),bend:[.3,-.6,1]},{to:add(h,[6,-2,-5]),bend:[.3,-.6,-1]}],legs:[{to:rest,bend:[.15,.25,1]},[th,sh]]};};
+/* happy baby: knees wide beside the ribs, soles to the ceiling, a small rock from side to side */
+const hby=s=>{const L=q=>{const kn=add([0,8,HPW*q],N([-.66,.42,.62*q]),TH);return {kn,ft:add(kn,N([.12,1,.04*q]),SH)};},a=L(1),b=L(-1),m=v=>[v[0],v[1]-1.5*s*Math.sign(v[2]),v[2]+4*s];
+  return {hip:[0,8,1.5*s],torso:[-1,0,0],arms:[{to:m(add(a.ft,[-2,-4,2])),bend:[-.2,-.3,1]},{to:m(add(b.ft,[-2,-4,-2])),bend:[-.2,-.3,-1]}],
+    legs:[{to:m(a.ft),bend:[-1,-.4,.6]},{to:m(b.ft),bend:[-1,-.4,-.6]}]};};
+const rbf=y=>({...ON_BACK,arms:armsLow,legs:both([32,4,1.5],[0,y,1])});
+const BACKMAT=[-78,84,34], hold2=(a,b)=>[[a,1.4],[b,2.2],[b,1.4],[a,.6]];
 const PL=[[10,22,18],[10,1,-17]], PR=[[10,1,17],[10,22,-18]];
 const wi=[0.6,...Array(13).fill(.28),1.2,...Array(13).fill(.22)];
 const wo=[...WGS_M.keys(),...[...WGS_M.keys()].slice(1,-1).reverse()];
@@ -2778,6 +2826,15 @@ return {figure,viewButtons,DATA:{
   /* forward step-down: standing on the right leg at the front edge, the left leg lowers in front of the box until the heel taps the floor */
   boxstepdown:make({box:[-44,6,-22,18,36],cam:{yaw:20,pitch:10,zoom:1.2},still:0,kf:[[fsd(0),.3],[fsd(0),1.1],[fsd(1),.3],[fsd(1),1]]}),
   boxlatstepdown:make({box:[-26,26,-34,2,36],cam:{yaw:20,pitch:10,zoom:1.2},still:0,kf:[[lsd(0),.3],[lsd(0),1.1],[lsd(1),.3],[lsd(1),1]]}),
+  seatedtwist:make({mat:[-44,84,32],cam:{yaw:158,pitch:14,zoom:1.3},still:2,kf:hold2(stw(15),stw(58))}),
+  butterfly:make({mat:[-34,48,46],cam:{yaw:80,pitch:16,zoom:1.4},still:0,kf:[[bfl(.42),1.6],[bfl(.12),1.6]]}),
+  foldedbutterfly:make({mat:[-34,78,46],cam:{yaw:78,pitch:32,zoom:1.4},still:2,kf:hold2(bfold(0),bfold(1))}),
+  doublekneetwist:make({mat:BACKMAT,cam:{yaw:52,pitch:42,zoom:1.3},still:2,kf:hold2(dkt(0),dkt(1))}),
+  supinetwist:make({mat:BACKMAT,cam:{yaw:52,pitch:42,zoom:1.3},still:2,kf:hold2(skt(0),skt(1))}),
+  singlekneechest:make({mat:BACKMAT,cam:{yaw:-24,pitch:18,zoom:1.3},still:2,kf:hold2(skc(0),skc(1))}),
+  figure4:make({mat:BACKMAT,cam:{yaw:-60,pitch:32,zoom:1.4},still:2,kf:hold2(fg4(0),fg4(1))}),
+  happybaby:make({mat:[-78,50,38],cam:{yaw:72,pitch:24,zoom:1.35},still:0,kf:[[hby(1),1.6],[hby(-1),1.6]]}),
+  reclinedbutterfly:make({mat:BACKMAT,cam:{yaw:6,pitch:68,zoom:1.3},still:0,kf:[[rbf(.3),2.4],[rbf(.12),2.4]]}),
   copenhagen:make({box:[-94,-60,-22,14,38],cam:{yaw:165,pitch:8,zoom:1.2},still:1.6,kf:[[cph({to:[-50,2,10],bend:[0,0,-1]}),1],[cph({to:[-50,2,10],bend:[0,0,-1]}),.4],[cph({to:[-58,30,6],bend:[0,0,-1]}),1],[cph({to:[-58,30,6],bend:[0,0,-1]}),.6]]}),
   wgs:make({mat:[-100,70,40],cam:{yaw:150,pitch:14,zoom:1.35},still:4.4,kf:wo.map((i,n)=>[WGS_M[i],wi[n]])})}};
 })();
@@ -2802,6 +2859,7 @@ const MOB_TARGETS={
   quadstretch:'quads hips',forwardfold:'hamstrings back calves',childpose:'back shoulders hips',hipflexor:'hips quads',shoulderstretch:'shoulders back chest arms',
   hamstringlie:'hamstrings',pigeon:'glutes hips',figure4:'glutes hips',seatedcalf:'calves hamstrings',downdog:'hamstrings calves shoulders back',sidequad:'quads hips',
   supinetwist:'back core',foldedbutterfly:'hips back',hurdler:'hamstrings calves',seatedtwist:'back glutes',butterfly:'hips',kneestochest:'back glutes core',reclinedbutterfly:'hips',
+  pelvictilt:'back core',singlekneechest:'back glutes hips',doublekneetwist:'back core glutes',puppypose:'back shoulders chest',
   happybaby:'hips back',legsupwall:'hamstrings calves back',banana:'side core back',legtoside:'hips',sphinx:'back core',openbook:'back chest shoulders',
   threadneedle:'shoulders back neck',seatedsidebend:'side core shoulders',neckstretch:'neck shoulders',straddlefold:'hips hamstrings',shoelace:'glutes hips',crossfold:'hips back',
   birddog:'back core',torsotwist:'core side back',armswing:'shoulders chest back',anklecircle:'calves',tspine:'back shoulders neck',
@@ -2843,7 +2901,7 @@ const WARM_ACT={quads:['squat','reverselunge','sidelunge'],glutes:['bridge','rev
 const SIDED=new Set(['sliderslhamcurl','kbpistol','dbpistol','kbsldlpress','dbsldlpress','ballrotwall','dbbulgarian','boxweightstepup','boxlatjump','boxelbridge','copenhagen','boxstepdown','boxlatstepdown','boxpistoloff','boxpistolto','bosuhop','bosusldl','padsldl','domelunge','domereach','bosurevlunge','bosubulgarian','bosuballpress','bosuplankrow','minikick','stepup','singlebridge','bulgarian','sldl','glutekickback','trxpistol','standkickback','standabduction','clamshell','bandsplitsquat',
   'pallof','woodchop','kbclean','kbsldl','kbfloorpress','kbpress','trxonearmrow','trxkneedrive','trxsinglehamcurl','trxsidetuck','trxlungefly','dbstepup','trxlunge',
   'sideplank','legswing','quadstretch','hipflexor','shoulderstretch','hamstringlie','pigeon','figure4','seatedcalf','sidequad','supinetwist','hurdler','seatedtwist',
-  'wgs','banana','legtoside','openbook','threadneedle','shoelace','tspine','anklecircle','crossfold',
+  'singlekneechest','doublekneetwist','wgs','banana','legtoside','openbook','threadneedle','shoelace','tspine','anklecircle','crossfold',
   'bosulunge','bosubalance','sliderreverselunge','slidersidelunge','steplateral','boxkneedrive','stepdeficitlunge','ballwoodchop','rollcalf','rollhamstring','rollquad','rollitband','rollglute','rolllat','seatedsidebend','neckstretch','kbrow']);
 /* A pure stretching or mobility session needs no extra warm-up or cool-down */
 const onlyMobility=w=>{const ks=(w.blocks&&w.blocks.length?w.blocks.flatMap(b=>b.items):w.items).map(i=>i.ex).filter(Boolean);return ks.length>0&&ks.every(k=>EX[k]&&EX[k].region==='mobility');};
@@ -2875,7 +2933,7 @@ function phaseSteps(w){
   /* ramp-up: light sets of the first strength exercise (normal 1, lang 2) */
   const first=(w.items||[]).map(i=>i.ex).find(k=>EX[k]&&EX[k].region!=='mobility'&&!EX[k].timed&&(EX[k].equip||[]).some(e=>['dumbbell','kettlebell','barbell','sandbag','ball','slamball'].includes(e)));
   const ramp=w.type==='kraft'&&first?Array.from({length:wl},()=>({ex:first,sec:40,note:'Leichter Anlaufsatz'})):[];
-  const cool=pickMobility(['quadstretch','forwardfold','childpose','hipflexor','shoulderstretch','hamstringlie','pigeon','figure4','seatedcalf','downdog','sidequad','supinetwist','foldedbutterfly','hurdler','seatedtwist','butterfly','kneestochest','happybaby','legsupwall','banana','legtoside','sphinx','openbook','threadneedle','seatedsidebend','neckstretch','straddlefold','shoelace','crossfold'].filter(free),need,[3,4,6][cl],seed+1);
+  const cool=pickMobility(['quadstretch','forwardfold','childpose','hipflexor','shoulderstretch','hamstringlie','pigeon','figure4','seatedcalf','downdog','sidequad','supinetwist','foldedbutterfly','hurdler','seatedtwist','butterfly','kneestochest','singlekneechest','doublekneetwist','puppypose','happybaby','legsupwall','banana','legtoside','sphinx','openbook','threadneedle','seatedsidebend','neckstretch','straddlefold','shoelace','crossfold'].filter(free),need,[3,4,6][cl],seed+1);
   /* "Mit Ausrollen": two foam roller moves for the most worked muscles replace one stretch */
   const roll=DB.foam===true||(cl===2&&(DB.equip||[]).includes('roller'));
   const rolls=roll?pickMobility(['rollcalf','rollhamstring','rollquad','rollitband','rollglute','rollthoracic','rolllat'].filter(free),need,cl===2?3:2,seed+2):[];
@@ -2956,6 +3014,12 @@ const SEED_FAVS=[{seedKey:'postrun@2',id:'postrun',name:'Short Post Run Stretch'
   rounds:1,rest:0,intra:5,fixed:true,level:'standard',noPhases:true,
   items:[{ex:'neckstretch',sec:60},{ex:'seatedsidebend',sec:60},{ex:'crossfold',sec:60},...sides('shoelace'),...sides('threadneedle'),{ex:'sphinx',sec:40},
     ...sides('openbook'),...sides('banana'),{ex:'happybaby',sec:40},{ex:'legsupwall',sec:90}]},
+ /* Alex' Rücken-Routine: Reihenfolge und Zeiten nach Vorlage; 1:00 mit Seitenwechsel = 30 s pro Seite */
+ {seedKey:'back@1',id:'back',name:'Rücken-Routine',desc:'17 Übungen für einen beweglichen Rücken, 30 s pro Seite',focus:null,type:'stretch',
+  rounds:1,rest:0,intra:5,fixed:true,level:'standard',noPhases:true,
+  items:[...sides('seatedtwist'),{ex:'butterfly',sec:30},{ex:'foldedbutterfly',sec:30},{ex:'catcow',sec:30},{ex:'birddog',sec:30},{ex:'childpose',sec:30},{ex:'pelvictilt',sec:30},
+    {ex:'kneestochest',sec:30},...sides('doublekneetwist'),{ex:'bridge',sec:30},...sides('singlekneechest'),{ex:'happybaby',sec:30},...sides('figure4'),...sides('hamstringlie'),
+    ...sides('supinetwist'),{ex:'puppypose',sec:30},{ex:'childpose',sec:30},{ex:'kneestochest',sec:30},{ex:'reclinedbutterfly',sec:60}]},
  {seedKey:'foamrun@1',id:'foamrun',name:'Foam Rolling nach dem Laufen',desc:'Waden, Beine, Po und Rücken ausrollen, 45 s pro Seite',focus:null,type:'stretch',
   rounds:1,rest:0,intra:5,fixed:true,level:'standard',noPhases:true,
   items:[...['rollcalf','rollhamstring','rollquad','rollitband','rollglute'].flatMap(ex=>[{ex,sec:45,note:'Linke Seite'},{ex,sec:45,note:'Rechte Seite'}]),{ex:'rollthoracic',sec:60}]}];
@@ -3851,7 +3915,7 @@ let libFilter='all', libEquip='all';
 const DE_ALIAS={yraise:'Y Raise Y-Heben Bauchlage Schulterblätter oberer Rücken',traise:'T Raise T-Heben Bauchlage Schulterblätter oberer Rücken',wraise:'W Raise W-Heben Bauchlage Schulterblätter oberer Rücken',bandsquat:'Banded Squats Banded Squat Kniebeuge mit Band',pallof:'Palloff Press Anti-Rotation Press Anti-Rotations-Drücken Pallof-Drücken',squat:'Kniebeuge',lunge:'Ausfallschritt',bridge:'Hüftheben Beckenheben',pushup:'Liegestütz',plank:'Unterarmstütz',jack:'Hampelmann',pullup:'Klimmzug',
   vup:'Klappmesser',sideplank:'Seitstütz',highknees:'Kniehebelauf',squatjump:'Strecksprung Sprungkniebeuge',skater:'Eisschnellläufer',dips:'Trizeps Dips Stuhl',
   wallsit:'Wandsitzen',calfraise:'Wadenheben',sidelunge:'Seitlicher Ausfallschritt',legraiselie:'Beinheben liegend',bicycle:'Fahrrad Crunch',deadhang:'Toter Hang',
-  kneeraise:'Knieheben hängend',legraise:'Beinheben hängend',negpullup:'Negativer Klimmzug',bandpullup:'Klimmzug mit Band',childpose:'Kindhaltung',downdog:'Herabschauender Hund',pigeon:'Taube',
+  kneeraise:'Knieheben hängend',legraise:'Beinheben hängend',negpullup:'Negativer Klimmzug',bandpullup:'Klimmzug mit Band',childpose:'Kindhaltung Kindeshaltung',downdog:'Herabschauender Hund',pigeon:'Taube',
   forwardfold:'Vorbeuge',armcircle:'Armkreisen',hipcircle:'Hüftkreisen',legswing:'Beinpendel',inchworm:'Raupe',quadstretch:'Oberschenkel dehnen',
   hipflexor:'Hüftbeuger dehnen',shoulderstretch:'Schulter dehnen',hamstringlie:'Oberschenkelrückseite dehnen',figure4:'Figur Vier Hüfte dehnen',
   seatedcalf:'Wade dehnen',butterfly:'Schmetterling',foldedbutterfly:'Schmetterling',reclinedbutterfly:'Schmetterling liegend',kneestochest:'Knie zur Brust',
@@ -3875,6 +3939,7 @@ const DE_ALIAS={yraise:'Y Raise Y-Heben Bauchlage Schulterblätter oberer Rücke
   sliderclimber:'Bergsteiger Slider Gleitscheiben',sliderreverselunge:'Ausfallschritt rückwärts Slider Gleitscheiben',slidersidelunge:'Seitlicher Ausfallschritt Slider Gleitscheiben',sliderhamcurl:'Beinbeuger Slider Gleitscheiben',sliderpike:'Pike Slider Gleitscheiben',sliderbodysaw:'Body Saw Slider Gleitscheiben',sliderkneetuck:'Knie zur Brust Slider Gleitscheiben',
   gbhamcurl:'Beinbeuger Gymnastikball Pezziball',gbrollout:'Rollout Gymnastikball',gbpike:'Pike Gymnastikball',gbstirpot:'Umrühren Gymnastikball Plank',gbcrunch:'Crunch Gymnastikball',gbwallsquat:'Wandkniebeuge Gymnastikball',gbpushup:'Liegestütz Füße Gymnastikball',gbhipthrust:'Hüftstoß Gymnastikball',
   rollcalf:'Waden ausrollen Faszienrolle',rollhamstring:'Oberschenkelrückseite ausrollen Faszienrolle',rollquad:'Oberschenkel vorne ausrollen Faszienrolle',rollitband:'Oberschenkel außen ausrollen IT-Band Faszienrolle',rollglute:'Po ausrollen Faszienrolle',rollthoracic:'Oberer Rücken ausrollen Faszienrolle',rolllat:'Latissimus ausrollen Faszienrolle',rollerrollout:'Rollout Faszienrolle Bauch',rollertuck:'Knie zur Brust Faszienrolle',burpee:'Halber Burpee ohne Liegestütz Strecksprung',fullburpee:'Burpee mit Liegestütz ganzer Burpee',trxfly:'Butterfly Brust Flys',trxreversefly:'Reverse Butterfly hintere Schulter',trxhighrow:'Rudern hoch Face Pull',trxswimpull:'Überzug gestreckte Arme Latzug',trxsquatrow:'Kniebeuge Rudern',trxonearmrow:'Einarmiges Rudern',trxkneedrive:'Einbeinige Kniebeuge Knieheben',trxsinglehamcurl:'Einbeiniger Beinbeuger',trxsidetuck:'Seitstütz Knie zur Brust',trxlungefly:'Ausfallschritt Butterfly',torsotwist:'Rumpfdrehung',armswing:'Armschwingen überkreuzen',anklecircle:'Fußkreisen Sprunggelenk',tspine:'Brustwirbelsäule Rotation Vierfüßler',buttkicks:'Anfersen',jumprope:'Seilspringen ohne Seil',kneehug:'Knie zur Brust im Stand',toysoldier:'Toy Soldiers Soldier Kicks Zinnsoldat Beinschwung Straight Leg Kicks',gateopener:'Tor öffnen Hüfte',lungereach:'Ausfallschritt Arme hoch',goodmorning:'Guten Morgen Hüftbeuge',
+  birddog:'Vogelhund Vierfüßler diagonal',pelvictilt:'Beckenbodenpresse Beckenkippen Becken kippen',singlekneechest:'Ein Knie zur Brust',doublekneetwist:'Wirbelsäulen Twist beide Knie Drehung liegend',puppypose:'Welpenhaltung Herzöffner',
   happybaby:'Glückliches Baby',legsupwall:'Beine an die Wand',banana:'Banane Seitdehnung liegend',legtoside:'Bein zur Seite Adduktoren',sphinx:'Sphinx Rückbeuge',
   openbook:'Offenes Buch Brustwirbelsäule',threadneedle:'Faden einfädeln',seatedsidebend:'Seitdehnung im Sitzen Flanke',neckstretch:'Nacken dehnen',
   straddlefold:'Grätsche Vorbeuge',shoelace:'Schnürsenkel Kuhgesicht',crossfold:'Schneidersitz Vorbeuge'};
@@ -4422,6 +4487,7 @@ const sheet=document.getElementById('sheet');
 const MUSCLEWIKI={squat:'bodyweight-squat',plank:'forearm-plank',lunge:'lunge-alternate',kbswing:'kettlebell-full-swing',jack:'cardio-jumping-jacks',
   birddog:'bird-dog',bandpullapart:'band-pull-apart',trxcurl:'trx-curl',hollowhold:'hollow-hold'};
 const SEARCH_TERM={trxyraise:'TRX Y fly',banana:'bananasana yoga pose',shoelace:'shoelace pose yin yoga',gateopener:'hip gate opener warm up exercise',
+  pelvictilt:'supine pelvic tilt exercise',puppypose:'puppy pose yoga',
   toysoldier:'Frankenstein walk exercise',happybaby:'happy baby pose yoga',legsupwall:'legs up the wall pose',sphinx:'sphinx pose yoga',
   threadneedle:'thread the needle stretch',childpose:'child pose yoga',downdog:'downward dog yoga',pigeon:'pigeon pose stretch',figure4:'figure four stretch lying',
   wgs:'worlds greatest stretch',catcow:'cat cow stretch',seatedsidebend:'seated side bend stretch',crossfold:'seated cross legged forward fold',
@@ -5091,7 +5157,7 @@ dbxInit();
 route();
 syncInit();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612290940').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612291500').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
    Every sheet that opens adds a history entry; closing it with its own button takes that entry back off. */
 (()=>{const CLOSE={sheet:()=>closeSheet(),wsheet:()=>closeList(),bsheet:()=>closeBands(),'q-sheet':()=>quitClose(),'flow-sheet':()=>closeFlow()};
   const stack=[];let skip=0;
