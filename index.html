@@ -143,6 +143,17 @@ button.chip:hover:not(:disabled){border-color:var(--line)}
 /* workout cards */
 .wlist{display:flex;flex-direction:column;gap:12px}
 .wcard{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.fav-edit{display:flex;flex-direction:column;gap:8px}
+.fav-row{background:var(--surface);border:1px solid var(--line);border-radius:14px;display:flex;align-items:center;gap:2px;padding:4px;user-select:none;-webkit-user-select:none}
+.fav-row .txt{flex:1;min-width:0;padding:4px 0}
+.fav-row .txt b{display:block;font-family:var(--display);font-weight:800;font-size:22px;line-height:1.05;text-transform:uppercase}
+.fav-row .txt span{display:block;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fav-row button{flex:none;width:44px;height:48px;border:0;background:none;color:var(--muted);border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.fav-row button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fav-row button:focus-visible{outline:3px solid var(--lilac)}
+.fav-row .fav-grip{touch-action:none;cursor:grab}
+.fav-row.drag{position:relative;z-index:5;border-color:var(--lilac);box-shadow:0 8px 24px rgb(10 6 18 / .22)}
+.fav-row.drag .fav-grip{cursor:grabbing;color:var(--accent)}
 .wcard-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .wcard-head > div{min-width:0}
 .wname{font-family:var(--display);font-weight:800;font-size:32px;line-height:1;text-transform:uppercase}
@@ -3034,13 +3045,54 @@ function ensureSeeds(){let changed=false;
   SEED_FAVS.forEach(f=>{if(!DB.seeds.includes(f.seedKey)){DB.seeds.push(f.seedKey);if(!DB.favs.some(x=>x.id===f.id)){const c=clone(f);delete c.seedKey;DB.favs.push(c);}changed=true;}});
   if(changed)save();}
 
+/* Favourites list: built-in classics and own favourites in one order. DB.favOrder = ids (null = default order, unknown ids go last), DB.favHide = removed classics */
+function favList(){const all=[...CLASSICS.filter(c=>!DB.favHide.includes(c.id)).map(c=>({...c,classic:true})),...DB.favs], o=DB.favOrder;
+  if(!Array.isArray(o))return all; const at=f=>{const i=o.indexOf(f.id);return i<0?o.length:i;}; return all.sort((a,b)=>at(a)-at(b));}
+function removeFav(id){const f=favList().find(x=>x.id===id);if(!f)return;
+  DB.favOrder=favList().map(x=>x.id); /* keeps the place for undo */
+  if(f.classic)DB.favHide=[...DB.favHide,id]; else DB.favs=DB.favs.filter(x=>x.id!==id);
+  save();route();
+  appToast(`„${f.name}“ gelöscht`,'Rückgängig',()=>{if(f.classic)DB.favHide=DB.favHide.filter(x=>x!==id);else if(!DB.favs.some(x=>x.id===id))DB.favs=[...DB.favs,f];save();route();});}
+/* Built-in routines the person removed; a favourite saved with swaps has the id plus "s…" and still counts as there */
+const goneSeeds=()=>SEED_FAVS.filter(s=>!DB.favs.some(f=>f.id===s.id||f.id.startsWith(s.id+'s')));
+/* a built-in routine the other side has already seen but no longer lists was deleted there */
+const seedGone=(f,seeds)=>SEED_FAVS.some(s=>s.id===f.id&&(seeds||[]).includes(s.seedKey));
+const goneCount=()=>DB.favHide.length+goneSeeds().length;
+function restoreFavs(){const add=goneSeeds().map(s=>{const c=clone(s);delete c.seedKey;return c;});DB.favs=[...DB.favs,...add];DB.favHide=[];save();route();}
+let FAV_EDIT=false, FAV_DRAG=false;
+const GRIP_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M5 12h14M5 16h14"/></svg>', BIN_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg>';
+function favEditHtml(favs){const n=goneCount();
+  return `<div class="fav-edit" id="fav-edit">${favs.map(f=>`<div class="fav-row" data-fav="${esc(f.id)}"><button class="fav-grip" aria-label="${esc(f.name)} verschieben, Pfeiltasten hoch und runter">${GRIP_ICON}</button><div class="txt"><b>${esc(f.name)}</b><span>${esc(f.desc||'')}</span></div><button data-favdel="${esc(f.id)}" aria-label="${esc(f.name)} löschen">${BIN_ICON}</button></div>`).join('')}</div>
+    ${n?`<p class="note"><button class="linkbtn" id="fav-restore">Gelöschte Vorlagen zurückholen (${n})</button></p>`:''}`;}
+function bindFavEdit(){const box=document.getElementById('fav-edit');if(!box)return;
+  const store=()=>{DB.favOrder=[...box.children].map(r=>r.dataset.fav);save();};
+  box.querySelectorAll('[data-favdel]').forEach(b=>b.addEventListener('click',()=>removeFav(b.dataset.favdel)));
+  const rs=document.getElementById('fav-restore');if(rs)rs.addEventListener('click',restoreFavs);
+  box.querySelectorAll('.fav-grip').forEach(g=>{const row=g.closest('.fav-row');
+    g.addEventListener('keydown',ev=>{const up=ev.key==='ArrowUp';if(!up&&ev.key!=='ArrowDown')return;ev.preventDefault();
+      const o=up?row.previousElementSibling:row.nextElementSibling;if(!o)return;if(up)row.after(o);else row.before(o);store();row.scrollIntoView({block:'nearest'});});
+    g.addEventListener('pointerdown',ev=>{if(ev.button||FAV_DRAG)return;ev.preventDefault();g.focus({preventScroll:true});
+      FAV_DRAG=true;let y=ev.clientY,raf=0,moved=false;const pid=ev.pointerId,grab=y-row.getBoundingClientRect().top;row.classList.add('drag');
+      /* the dragged row stays in the DOM, its neighbours move around it, so touch tracking never breaks off */
+      const place=()=>{row.style.transform='';let top=y-grab,h=row.offsetHeight,o;
+        while((o=row.previousElementSibling)){const r=o.getBoundingClientRect();if(top<r.top+r.height/2){row.after(o);moved=true;}else break;}
+        while((o=row.nextElementSibling)){const r=o.getBoundingClientRect();if(top+h>r.top+r.height/2){row.before(o);moved=true;}else break;}
+        const b=box.getBoundingClientRect();top=Math.max(b.top-8,Math.min(top,b.bottom-h+8));
+        row.style.transform=`translateY(${top-row.getBoundingClientRect().top}px)`;};
+      const tick=()=>{const e=70,v=y<e?-(e-y)/6:y>innerHeight-e?(y-innerHeight+e)/6:0;if(v){scrollBy({top:v,behavior:'instant'});place();}raf=requestAnimationFrame(tick);};
+      const move=e=>{if(e.pointerId!==pid)return;y=e.clientY;place();};
+      const end=e=>{if(e.pointerId!==pid)return;cancelAnimationFrame(raf);removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);
+        FAV_DRAG=false;row.classList.remove('drag');row.style.transform='';if(moved&&box.isConnected)store();};
+      addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end);raf=requestAnimationFrame(tick);});});}
+
 /* ---------- Storage (this browser only) ---------- */
 const KEY='flieder.v1';
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{};}catch(e){return {};}}
 function saveLocal(){if(window.RS_PEEK)return;try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){}}
 function save(){const ch=PAIR&&typeof pairTrack==='function'?pairTrack():false;saveLocal();remoteSaveSettings();if(ch)pairSoon();if(DBX)dbxTouch();}
 const stored=load();
-const DB=Object.assign({sessions:[],level:'standard',favs:[],equip:['none'],emph:'mix',roll:{},prog:{},wucd:true,wlen:'kurz',clen:'kurz',seeds:[],missing:[],load:{},voice:true,ban:[],plans:[]},stored);
+const DB=Object.assign({sessions:[],level:'standard',favs:[],equip:['none'],emph:'mix',roll:{},prog:{},wucd:true,wlen:'kurz',clen:'kurz',seeds:[],missing:[],load:{},voice:true,ban:[],plans:[],favOrder:null,favHide:[]},stored);
+if(!Array.isArray(DB.favHide))DB.favHide=[];
 if(!Array.isArray(DB.plans))DB.plans=[];
 if(!Array.isArray(DB.ban))DB.ban=[];
 (DB.favs||[]).forEach(w=>migratePerSide(w));
@@ -3065,7 +3117,7 @@ const SYNC={state:'connecting',profile:null,sessions:null};
 const plain=x=>JSON.parse(JSON.stringify(x));
 function settingsDoc(){
   const roll={}; Object.keys(DB.roll).sort().slice(-14).forEach(k=>roll[k]=DB.roll[k]); DB.roll=roll;
-  return plain({level:DB.level,favs:DB.favs,equip:DB.equip,emph:DB.emph,gen:DB.gen,roll,prog:DB.prog,lvlSnooze:DB.lvlSnooze||0,ban:DB.ban,tempo:DB.tempo||{},lift:DB.lift||{},bands:DB.bands||{},wucd:DB.wucd,wlen:DB.wlen,clen:DB.clen,load:DB.load,voice:DB.voice,foam:DB.foam,nowall:!!DB.nowall,seeds:DB.seeds,missing:DB.missing,updatedAt:Date.now()});
+  return plain({level:DB.level,favs:DB.favs,equip:DB.equip,emph:DB.emph,gen:DB.gen,roll,prog:DB.prog,lvlSnooze:DB.lvlSnooze||0,ban:DB.ban,tempo:DB.tempo||{},lift:DB.lift||{},bands:DB.bands||{},wucd:DB.wucd,wlen:DB.wlen,clen:DB.clen,load:DB.load,voice:DB.voice,foam:DB.foam,nowall:!!DB.nowall,seeds:DB.seeds,favOrder:DB.favOrder||null,favHide:DB.favHide,missing:DB.missing,updatedAt:Date.now()});
 }
 let wTimer=null, writing=false, again=false;
 function remoteSaveSettings(){if(SYNC.state!=='cloud')return;clearTimeout(wTimer);wTimer=setTimeout(flushSettings,400);}
@@ -3111,6 +3163,7 @@ async function syncInit(){
     if(ps.exists){const d=ps.data()||{};
       if(LEVELS[d.level])DB.level=d.level;
       if(Array.isArray(d.favs)){DB.favs=clone(d.favs);DB.favs.forEach(migratePerSide);}
+      DB.favOrder=Array.isArray(d.favOrder)?clone(d.favOrder):null; DB.favHide=Array.isArray(d.favHide)?clone(d.favHide):[];
       if(Array.isArray(d.equip)&&d.equip.length)DB.equip=d.equip.filter(id=>EQ_LABEL[id]);
       if(!DB.equip.length)DB.equip=['none'];
       DB.emph=typeof d.emph==='string'?d.emph:'mix';
@@ -3472,7 +3525,7 @@ function route(){if(PEEK)return renderPeek();
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.view===v?'page':'false'));
   ({heute:renderHeute,generator:renderBauen,uebungen:renderUebungen,verlauf:renderVerlauf})[v]();}
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{location.hash=b.dataset.view;}));
-addEventListener('hashchange',()=>{route();scrollTo(0,0);});
+addEventListener('hashchange',()=>{FAV_EDIT=false;route();scrollTo(0,0);});
 
 let WMAP={};
 function reg(w){WMAP[w.id]=w;return w.id;}
@@ -3512,7 +3565,7 @@ function renderHeute(){
   const doneToday=DB.sessions.some(s=>s.w===w.id&&dayKey(s.at)===dayKey(Date.now()));
   const wk0=startOfDay(Date.now())-((new Date().getDay()+6)%7)*864e5, nDone=DB.sessions.filter(s=>s.at>=wk0).length;
   const nPlan=(DB.plans||[]).filter(p=>{const t=new Date(p.date+'T12:00').getTime();return p.date>=dayKey(Date.now())&&t<wk0+7*864e5&&!planDone(p);}).length;
-  const favs=[...CLASSICS.map(c=>({...c,classic:true})),...DB.favs];
+  const favs=favList();
   view.innerHTML=`<div class="stack">
     <section class="hero" aria-labelledby="wod-name">
       <div class="hero-top">
@@ -3540,8 +3593,9 @@ function renderHeute(){
       ${weekStrip()}
     </section>
     <section class="stack tight">
-      <div class="sec-head"><h2 class="sec">Favoriten</h2><span class="note">Für Zeit: so schnell wie sauber möglich</span></div>
-      <div class="wlist">${favs.map(f=>{const ctx='fav:'+f.id, cw=ctxWorkout(ctx)||f; if(f.classic)cw.classic=true; reg(cw);return wcard(cw,ctx);}).join('')}</div>
+      <div class="sec-head"><h2 class="sec">Favoriten</h2>${favs.length||goneCount()?`<button class="btn ghost small" id="fav-mode" aria-pressed="${FAV_EDIT}">${FAV_EDIT?'Fertig':'Bearbeiten'}</button>`:''}</div>
+      <p class="note">${FAV_EDIT?'Am Griff ziehen zum Verschieben, Papierkorb zum Löschen.':favs.length?'Für Zeit: so schnell wie sauber möglich':'Noch keine Favoriten.'}</p>
+      ${FAV_EDIT?favEditHtml(favs):`<div class="wlist">${favs.map(f=>{const ctx='fav:'+f.id, cw=ctxWorkout(ctx)||f; if(f.classic)cw.classic=true; reg(cw);return wcard(cw,ctx);}).join('')}</div>`}
       <p class="note">Eigene Favoriten speicherst du im Generator.</p>
       ${STANDALONE?'':`<p class="warn" data-sync="warn" ${SYNC.state==='local'?'':'hidden'}>${syncText()}</p>`}
     </section>
@@ -3549,7 +3603,8 @@ function renderHeute(){
   document.getElementById('hero-fig').appendChild(figure(w.items[0].ex,1));
   document.getElementById('wod-roll').addEventListener('click',()=>{const d=dayKey(Date.now());if(tp&&Array.isArray(tp.items)&&tp.items.length){PLAN_OFF.add(d);renderHeute();return;}DB.roll[d]=(DB.roll[d]||0)+1;save();renderHeute();});
   const pb=document.getElementById('plan-back');if(pb)pb.addEventListener('click',()=>{PLAN_OFF.delete(dayKey(Date.now()));renderHeute();});
-  bindWeek();
+  bindWeek(); bindFavEdit();
+  const fm=document.getElementById('fav-mode');if(fm)fm.addEventListener('click',()=>{FAV_EDIT=!FAV_EDIT;renderHeute();document.getElementById('fav-mode')?.focus({preventScroll:true});});
   document.getElementById('wod-adjust').addEventListener('click',()=>{DB.gen={focus:w.focus,type:w.type,dur:DB.gen.dur,vary:DB.gen.vary,sdur:DB.gen.sdur};genSeed=w.seed;save();location.hash='generator';});
   bindCommon();
 }
@@ -3575,7 +3630,7 @@ function wcard(w,ctx){const b=bestOf(w);
     <div class="wcard-head"><div><div class="wname">${w.name}</div><div class="wfocus">${sub}</div>${gearLine(w)}</div>
       <button class="btn small go" data-start="${w.id}" aria-label="Workout starten">Go<i class="rdot go-dot"></i></button></div>
     ${ctx?exPeek(ctx,w):exChips(w)}
-    <div class="wfoot"><span>ca. ${estMin(w)} Min${w.type==='stretch'?' · Dehnen':' · '+LEVELS[w.fixed?w.level:DB.level].label}${w.classic?'':` · <button class="linkbtn" data-unfav="${ctx?ctx.slice(4):w.id}">Entfernen</button>`}</span><span>${w.swapped&&w.type!=='stretch'?'Getauscht · ohne Bestzeit':b?`Bestzeit <span class="best">${fmt(b)}</span>`:'Noch keine Bestzeit'}</span></div>
+    <div class="wfoot"><span>ca. ${estMin(w)} Min${w.type==='stretch'?' · Dehnen':' · '+LEVELS[w.fixed?w.level:DB.level].label}${ctx?` · <button class="linkbtn" data-unfav="${esc(ctx.slice(4))}">Löschen</button>`:''}</span><span>${w.swapped&&w.type!=='stretch'?'Getauscht · ohne Bestzeit':b?`Bestzeit <span class="best">${fmt(b)}</span>`:'Noch keine Bestzeit'}</span></div>
   </article>`;}
 
 /* Picture tiles for the generator: same look as the equipment tiles */
@@ -4014,7 +4069,7 @@ function renderUebungen(){
 }
 
 /* Backup: export all personal data as text, import it into another copy of the app. Import merges: sessions and favourites are added, settings and saved loads are taken over */
-const BK_KEYS=['level','equip','emph','gen','prog','lvlSnooze','ban','tempo','lift','bands','wucd','wlen','clen','load','foam','nowall','seeds','missing','roll','plans'];
+const BK_KEYS=['level','equip','emph','gen','prog','lvlSnooze','ban','tempo','lift','bands','wucd','wlen','clen','load','foam','nowall','seeds','missing','roll','plans','favOrder','favHide'];
 function exportData(){return JSON.stringify({app:'ready-set',v:1,at:new Date().toISOString(),sessions:DB.sessions,favs:DB.favs,settings:Object.fromEntries(BK_KEYS.map(k=>[k,DB[k]]))});}
 function importData(txt){
   let d; try{d=JSON.parse(String(txt).trim());}catch(e){return {ok:false,msg:'Das ist kein gültiger Datensatz. Nimm die Backup-Datei oder den vollständigen Text aus „Daten kopieren“.'};}
@@ -4022,12 +4077,14 @@ function importData(txt){
   const have=new Set(DB.sessions.map(x=>x.id)), add=d.sessions.filter(x=>x&&x.id&&typeof x.at==='number'&&!have.has(x.id));
   DB.sessions=[...DB.sessions,...add];
   const fav=new Set(DB.favs.map(f=>f.id)), addF=(Array.isArray(d.favs)?d.favs:[]).filter(f=>f&&f.id&&!fav.has(f.id));
+  if(add.length===DB.sessions.length&&Array.isArray(d.favs)){const inB=new Set(d.favs.map(f=>f&&f.id));DB.favs=DB.favs.filter(f=>inB.has(f.id)||!seedGone(f,(d.settings||{}).seeds));} /* fresh device: routines deleted before the backup stay deleted */
   DB.favs=[...DB.favs,...addF];
   const st=d.settings||{};
   BK_KEYS.forEach(k=>{if(st[k]===undefined)return;
     if(k==='load'||k==='prog'||k==='roll') DB[k]={...(DB[k]||{}),...st[k]};
     else if(k==='seeds'||k==='missing') DB[k]=[...new Set([...(DB[k]||[]),...(st[k]||[])])];
     else DB[k]=st[k];});
+  if(!Array.isArray(DB.favHide))DB.favHide=[];
   DB.equip=(DB.equip||[]).filter(id=>EQ_LABEL[id]); if(!DB.equip.length) DB.equip=['none'];
   save(); add.forEach(x=>remoteAddSession(x));
   return {ok:true,msg:`Übernommen: ${add.length} Einheit${add.length===1?'':'en'}, ${addF.length} Favorit${addF.length===1?'':'en'}, dazu Gewichte, Bandfarben und Einstellungen.`};}
@@ -4124,10 +4181,10 @@ function pairMerge(r,join){let ch=false;
     if(k==='seeds'||k==='missing'){const u=[...new Set([...(DB[k]||[]),...(rs[k]||[])])];if(u.length!==(DB[k]||[]).length){DB[k]=u;ch=true;}return;}
     if(!(join||(rst[k]||0)>(DB.stamps[k]||0)))return;
     let next=rs[k];
-    if(k==='favs'&&join&&Array.isArray(rs.favs)){const ids=new Set(rs.favs.map(f=>f.id)),extra=DB.favs.filter(f=>!ids.has(f.id));next=[...rs.favs,...extra];DB.stamps.favs=extra.length?Date.now():(rst.favs||0);}
+    if(k==='favs'&&join&&Array.isArray(rs.favs)){const ids=new Set(rs.favs.map(f=>f.id)),extra=DB.favs.filter(f=>!ids.has(f.id)&&!seedGone(f,rs.seeds));next=[...rs.favs,...extra];DB.stamps.favs=extra.length?Date.now():(rst.favs||0);}
     else DB.stamps[k]=rst[k]||0;
     if(JSON.stringify(DB[k]??null)!==JSON.stringify(next??null)){DB[k]=clone(next);ch=true;}});
-  if(!Array.isArray(DB.ban))DB.ban=[];
+  if(!Array.isArray(DB.ban))DB.ban=[]; if(!Array.isArray(DB.favHide))DB.favHide=[];
   DB.equip=(DB.equip||[]).filter(id=>EQ_LABEL[id]);if(!DB.equip.length)DB.equip=['none'];
   (DB.favs||[]).forEach(w=>migratePerSide(w));
   return ch;}
@@ -4171,7 +4228,7 @@ async function pairSync(opts={}){
 let pairTimer=null;
 function pairSoon(){if(!PAIR||!PAIR.key)return;clearTimeout(pairTimer);pairTimer=setTimeout(()=>pairSync(),2500);}
 /* re-render after incoming changes, but never in the middle of a workout or while typing */
-function pairRefresh(){if(P||!$('player').hidden)return;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))return;
+function pairRefresh(){if(FAV_DRAG||P||!$('player').hidden)return;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))return;
   const v=location.hash.slice(1);if(['heute','verlauf',''].includes(v)||v.startsWith('koppeln'))route();}
 async function pairInit(){if(!PAIR_ON)return;pairSnap();
   let s=null;try{s=JSON.parse(localStorage.getItem('rs.pair'));}catch(e){}
@@ -4483,9 +4540,7 @@ function bindCommon(){
   view.querySelectorAll('[data-peek]').forEach(b=>b.addEventListener('click',()=>openList(b.dataset.peek,b)));
   view.querySelectorAll('[data-start]').forEach(b=>b.addEventListener('click',()=>startWorkout(WMAP[b.dataset.start])));
   view.querySelectorAll('[data-ex]').forEach(b=>b.addEventListener('click',()=>openSheet(b.dataset.ex)));
-  view.querySelectorAll('[data-unfav]').forEach(b=>{let armed=false;b.addEventListener('click',()=>{
-    if(!armed){armed=true;b.textContent='Wirklich entfernen?';setTimeout(()=>{armed=false;b.textContent='Entfernen';},3000);return;}
-    DB.favs=DB.favs.filter(f=>f.id!==b.dataset.unfav);save();route();});});
+  view.querySelectorAll('[data-unfav]').forEach(b=>b.addEventListener('click',()=>removeFav(b.dataset.unfav)));
 }
 
 /* ---------- Exercise sheet ---------- */
@@ -4567,7 +4622,7 @@ function renderList(){if(!WS)return;const ctx=WS.ctx, w=ctxWorkout(ctx); if(!w){
   document.getElementById('ws-go').addEventListener('click',()=>{const cw=ctxWorkout(ctx);closeList(true);startWorkout(cw);});
   const rs=document.getElementById('ws-reset'); if(rs) rs.addEventListener('click',()=>{s.map={};s.open=null;if(ctx==='wod'){DB.wodsw=null;saveLocal();}renderList();route();});
   const kp=document.getElementById('ws-keep'); if(kp) kp.addEventListener('click',()=>{const id=ctx.slice(4), i=DB.favs.findIndex(f=>f.id===id); if(i<0)return;
-    const nw=plain(w); delete nw.classic; DB.favs[i]=nw; delete SW[ctx]; save(); WS.ctx='fav:'+nw.id; renderList(); route();});}
+    const nw=plain(w); delete nw.classic; DB.favs[i]=nw; if(Array.isArray(DB.favOrder))DB.favOrder=DB.favOrder.map(x=>x===id?nw.id:x); delete SW[ctx]; save(); WS.ctx='fav:'+nw.id; renderList(); route();});}
 function closeList(silent){wsheet.hidden=true;wsBody.innerHTML='';const o=WS&&WS.opener;WS=null;if(!silent&&o&&o.isConnected)o.focus();}
 wsheet.addEventListener('click',e=>{if(e.target===wsheet)closeList();});
 let guidePaused=false;
@@ -5164,7 +5219,7 @@ dbxInit();
 route();
 syncInit();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612291730').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612291830').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
    Every sheet that opens adds a history entry; closing it with its own button takes that entry back off. */
 (()=>{const CLOSE={sheet:()=>closeSheet(),wsheet:()=>closeList(),bsheet:()=>closeBands(),'q-sheet':()=>quitClose(),'flow-sheet':()=>closeFlow()};
   const stack=[];let skip=0;
