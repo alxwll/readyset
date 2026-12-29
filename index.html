@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ready. Set.">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>window.RS_STANDALONE=true;window.RS_FIG=(location.search.match(/[?&]fig=(\w+)/)||[])[1]||'';window.RS_PEEK=/[?&]peek\b/.test(location.search)||!!window.RS_FIG;window.RS_API='https://readyset.x-sall.workers.dev';</script>
+<script>window.RS_STANDALONE=true;window.RS_FIG=(location.search.match(/[?&]fig=(\w+)/)||[])[1]||'';window.RS_PEEK=/[?&]peek\b/.test(location.search)||!!window.RS_FIG;window.RS_API='https://readyset.x-sall.workers.dev';window.RS_DBX='';/* Dropbox app key (public, no secret); empty = Dropbox backup hidden */</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2967,7 +2967,7 @@ function ensureSeeds(){let changed=false;
 const KEY='flieder.v1';
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{};}catch(e){return {};}}
 function saveLocal(){if(window.RS_PEEK)return;try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){}}
-function save(){const ch=PAIR&&typeof pairTrack==='function'?pairTrack():false;saveLocal();remoteSaveSettings();if(ch)pairSoon();}
+function save(){const ch=PAIR&&typeof pairTrack==='function'?pairTrack():false;saveLocal();remoteSaveSettings();if(ch)pairSoon();if(DBX)dbxTouch();}
 const stored=load();
 const DB=Object.assign({sessions:[],level:'standard',favs:[],equip:['none'],emph:'mix',roll:{},prog:{},wucd:true,wlen:'kurz',clen:'kurz',seeds:[],missing:[],load:{},voice:true,ban:[],plans:[]},stored);
 if(!Array.isArray(DB.plans))DB.plans=[];
@@ -3394,6 +3394,9 @@ function route(){if(PEEK)return renderPeek();
     if(m){PV={mode:PAIR?'':'enter',code:decodeURIComponent(m[1]),msg:PAIR?'Dieses Gerät ist schon gekoppelt.':''};history.replaceState(null,'','#koppeln');}
     document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.view==='verlauf'?'page':'false'));
     return renderPair();}
+  if(DBX_ON&&location.hash==='#dropbox'){
+    document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.view==='verlauf'?'page':'false'));
+    return renderDbx();}
   const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'heute';
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.view===v?'page':'false'));
   ({heute:renderHeute,generator:renderBauen,uebungen:renderUebungen,verlauf:renderVerlauf})[v]();}
@@ -4218,6 +4221,144 @@ function renderPair(){pairStopCam();
     busy(b,'Wird entkoppelt');await pairLeave();PV={mode:'',msg:'Entkoppelt. Deine Daten sind weiter auf diesem Gerät.'};renderPair();});
 }
 
+/* ---------- Dropbox backup (GitHub version) ----------
+   Everyone connects their own Dropbox (OAuth code flow with PKCE, no secret, no server of ours). The app only gets
+   its own folder (Apps/<app name>). After each counted workout one file is written there; rating the workout or
+   changing weights right afterwards updates the same file. Offline: the backup is made up for later.
+   Old files are never deleted. Tokens stay in rs.dbx on this device: not in DB, so never synced or exported. */
+const DBX_KEY=window.RS_DBX||'', DBX_ON=STANDALONE&&!!DBX_KEY&&!PEEK;
+const DBX_API='https://api.dropboxapi.com', DBX_CONTENT='https://content.dropboxapi.com', DBX_OPEN=30*60000;
+const DBX_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 10.6a4 4 0 0 1-.6 7.9H16"/><path d="M12 20.5v-8M9 15.2l3-3 3 3"/></svg>';
+/* DBX: {rt, tok, exp, due:{name,at,done}, last, lastName, hash, lost} */
+var DBX=null, DX={busy:false,again:false,err:'',msg:'',timer:null,files:null,page:1};
+function dbxStore(){try{if(DBX)localStorage.setItem('rs.dbx',JSON.stringify(DBX));else localStorage.removeItem('rs.dbx');}catch(e){}}
+const dbxRedirect=()=>location.origin+location.pathname.replace(/index\.html$/,'');
+const b64url=u8=>bytesToB64(u8).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+function dbxName(t){const d=new Date(t),p=n=>String(n).padStart(2,'0');return `ready-set-backup-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}.txt`;}
+async function dbxConnect(){
+  const ver=b64url(crypto.getRandomValues(new Uint8Array(48))), state=b64url(crypto.getRandomValues(new Uint8Array(16)));
+  const ch=b64url(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ver))));
+  localStorage.setItem('rs.dbxauth',JSON.stringify({ver,state,t:Date.now()}));
+  location.href='https://www.dropbox.com/oauth2/authorize?'+new URLSearchParams({client_id:DBX_KEY,response_type:'code',code_challenge:ch,code_challenge_method:'S256',token_access_type:'offline',state,redirect_uri:dbxRedirect()});}
+async function dbxTokenCall(o){
+  const r=await fetch(DBX_API+'/oauth2/token',{method:'POST',body:new URLSearchParams({client_id:DBX_KEY,...o})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||!d.access_token)throw new Error(d.error==='invalid_grant'?'lost':'http');
+  return d;}
+/* back from Dropbox: ?code=…&state=… (or ?error=…) */
+async function dbxReturn(q){
+  let a=null;try{a=JSON.parse(localStorage.getItem('rs.dbxauth'));}catch(e){}
+  localStorage.removeItem('rs.dbxauth');
+  if(q.get('error')){DX.msg='Nicht verbunden. Du hast den Zugriff in Dropbox abgelehnt.';return;}
+  if(!a||a.state!==q.get('state')||Date.now()-a.t>30*60000){DX.msg='Die Anmeldung passt nicht zu dieser App-Ansicht. Tipp hier nochmal auf „Mit Dropbox verbinden“.';return;}
+  DX.busy=true;dbxUpdate();
+  try{const d=await dbxTokenCall({grant_type:'authorization_code',code:q.get('code'),code_verifier:a.ver,redirect_uri:dbxRedirect()});
+    if(!d.refresh_token)throw new Error('http');
+    DBX={rt:d.refresh_token,tok:d.access_token,exp:Date.now()+(d.expires_in||14400)*1000,due:{name:dbxName(Date.now()),at:0,done:false}};dbxStore();
+    DX.msg='Verbunden. Ab jetzt sichert die App nach jedem Training von selbst.';}
+  catch(e){DX.msg=e instanceof TypeError?'Keine Verbindung zu Dropbox. Bist du online?':'Das Verbinden hat nicht geklappt. Versuch es gleich nochmal.';}
+  DX.busy=false;
+  if(DBX)dbxRun();
+  if(location.hash==='#dropbox')renderDbx();}
+async function dbxToken(force){
+  if(!force&&DBX.tok&&DBX.exp-Date.now()>120000)return DBX.tok;
+  const me=DBX, d=await dbxTokenCall({grant_type:'refresh_token',refresh_token:me.rt});
+  me.tok=d.access_token;me.exp=Date.now()+(d.expires_in||14400)*1000;if(DBX===me)dbxStore();return me.tok;}
+async function dbxFetch(url,opt){
+  for(let i=0;;i++){
+    const r=await fetch(url,{method:'POST',...opt,headers:{...(opt.headers||{}),Authorization:'Bearer '+await dbxToken(i>0)}});
+    if(r.status===401&&i===0)continue;
+    if(r.ok)return r;
+    const t=await r.text().catch(()=>'');
+    throw new Error(r.status===401?'lost':/insufficient_space/.test(t)?'full':'http');}}
+const dbxErr=e=>e instanceof TypeError?'offline':['lost','full'].includes(e&&e.message)?e.message:'error';
+/* content without the export time, to see whether anything changed since the last upload */
+const dbxHash=()=>{const d=JSON.parse(exportData());delete d.at;const t=JSON.stringify(d);let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))|0;return t.length+'.'+h;};
+function dbxMark(at){if(!DBX)return;DBX.due={name:dbxName(at),at,done:false};dbxStore();dbxSoon();}
+function dbxTouch(){if(DBX&&DBX.due&&DBX.due.at&&Date.now()-DBX.due.at<DBX_OPEN)dbxSoon();}
+function dbxSoon(){clearTimeout(DX.timer);DX.timer=setTimeout(()=>dbxRun(),4000);}
+async function dbxRun(){
+  if(!DBX||!DBX.due||DBX.lost)return;
+  if(DX.busy){DX.again=true;return;}
+  const me=DBX, due=me.due, h=dbxHash();
+  if(due.done&&me.hash===h)return;
+  due.done=false;dbxStore();
+  DX.busy=true;DX.err='';dbxUpdate();
+  try{await dbxFetch(DBX_CONTENT+'/2/files/upload',{body:new Blob([exportData()],{type:'application/octet-stream'}),
+      headers:{'Content-Type':'application/octet-stream','Dropbox-API-Arg':JSON.stringify({path:'/'+due.name,mode:'overwrite',mute:true})}});
+    due.done=true;me.hash=h;me.last=Date.now();me.lastName=due.name;DX.files=null;
+    DB.bkLast=me.last;DB.bkSnooze=0;saveLocal();}
+  catch(e){DX.err=dbxErr(e);if(DX.err==='lost')me.lost=true;}
+  DX.busy=false;if(DBX===me)dbxStore();
+  if(me.lost&&location.hash==='#dropbox'&&$('player').hidden)renderDbx();else dbxUpdate();
+  if(DX.again){DX.again=false;dbxSoon();}}
+async function dbxList(){
+  const post=(p,b)=>dbxFetch(DBX_API+'/2/files/'+p,{headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
+  let d=await post('list_folder',{path:''}), out=[...d.entries];
+  while(d.has_more){d=await post('list_folder/continue',{cursor:d.cursor});out.push(...d.entries);}
+  return out.filter(f=>f['.tag']==='file'&&/^ready-set-backup-.*\.(txt|json)$/.test(f.name)).sort((a,b)=>a.name<b.name?1:-1);}
+async function dbxRestore(path){
+  const r=await dbxFetch(DBX_CONTENT+'/2/files/download',{headers:{'Dropbox-API-Arg':JSON.stringify({path})}});
+  return importData(await r.text());}
+async function dbxLeave(){const me=DBX;clearTimeout(DX.timer);
+  if(me&&!me.lost)try{await dbxFetch(DBX_API+'/2/auth/token/revoke',{});}catch(e){}
+  DBX=null;DX.files=null;DX.err='';dbxStore();}
+function dbxInit(){if(!DBX_ON)return;
+  try{DBX=JSON.parse(localStorage.getItem('rs.dbx'));}catch(e){}
+  if(!DBX||!DBX.rt)DBX=null;
+  const q=new URLSearchParams(location.search);
+  if(q.get('state')&&(q.get('code')||q.get('error'))){history.replaceState(null,'',location.pathname+'#dropbox');dbxReturn(q);}
+  else dbxRun();
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&DBX&&DBX.due&&!DBX.due.done)dbxRun();});
+  addEventListener('online',()=>dbxRun());}
+/* ---------- Dropbox screen (route #dropbox, tab "Verlauf") ---------- */
+function dbxSub(){if(!DBX)return 'Automatisch nach jedem Training';if(DBX.lost)return 'Verbindung getrennt, bitte neu verbinden';
+  return DBX.last?`Zuletzt gesichert: ${pairAgo(DBX.last)}`:'Verbunden';}
+function dbxStateHtml(){
+  if(DX.busy)return '<div class="pair-state busy"><i></i>Sichere …</div>';
+  if(DBX.lost)return '<div class="pair-state bad"><i></i>Verbindung getrennt</div><p class="note">Dropbox lässt die App nicht mehr zu. Verbinde sie einfach neu, deine Backups bleiben erhalten.</p>';
+  if(DX.err)return `<div class="pair-state bad"><i></i>${DX.err==='offline'?'Gerade offline':DX.err==='full'?'Deine Dropbox ist voll':'Backup hat nicht geklappt'}</div><p class="note">${DX.err==='offline'?'Sobald du wieder online bist, holt die App das Backup nach.':DX.err==='full'?'Schaff dort etwas Platz und tipp dann auf „Jetzt sichern“.':'Die App versucht es beim nächsten Öffnen nochmal.'}</p>`;
+  return `<div class="pair-state"><i></i>Verbunden</div><p class="note">${DBX.last?`Zuletzt gesichert: ${pairAgo(DBX.last)}`:'Noch kein Backup.'}</p>`;}
+function dbxUpdate(){const a=$('dbx-state');if(a&&DBX)a.innerHTML=dbxStateHtml();const b=$('dbx-sub');if(b)b.textContent=dbxSub();
+  const n=$('dbx-now');if(n)n.disabled=DX.busy;}
+function dbxLabel(name){const m=name.match(/(\d{4})-(\d\d)-(\d\d)(?:_(\d\d)-(\d\d))?/);if(!m)return name;
+  return new Intl.DateTimeFormat('de-DE',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).format(new Date(+m[1],m[2]-1,+m[3]))+(m[4]?`, ${m[4]}:${m[5]}`:'');}
+function renderDbx(){
+  let body='';
+  if(!DBX)body=`<p class="lede-s">Nach jedem Training legt die App ein Backup in deine eigene Dropbox: Verlauf, Favoriten, Gewichte, Bandfarben und Einstellungen.</p>
+      <div class="pair-card"><button class="btn" id="dbx-go" ${DX.busy?'disabled':''}>${DX.busy?'Wird verbunden …':'Mit Dropbox verbinden'}</button><p class="note">Du meldest dich direkt bei Dropbox an und kommst dann hierher zurück.</p></div>
+      <p class="note" id="dbx-msg" aria-live="polite">${esc(DX.msg)}</p>
+      <p class="note">🔒 Die App bekommt nur ihren eigenen Ordner unter „Apps“. Den Rest deiner Dropbox sieht sie nicht.</p>`;
+  else body=`<div class="pair-card" id="dbx-state">${dbxStateHtml()}</div>
+      ${DX.files&&!DBX.lost?`<div class="pair-card"><div class="eyebrow">Backup wiederherstellen</div>
+        ${DX.files.length?`<p class="note">Fehlende Einheiten und Favoriten kommen dazu. Einstellungen, Gewichte und Bandfarben werden ersetzt.</p>`+DX.files.slice(0,DX.page*10).map((f,i)=>`<div class="pair-dev"><b>${esc(dbxLabel(f.name))}</b><button class="linkback" style="align-self:auto;padding:0" data-dbxf="${i}">Übernehmen</button></div>`).join(''):'<p class="note">Noch keine Backups in deiner Dropbox.</p>'}
+        ${DX.files.length>DX.page*10?'<button class="btn ghost" id="dbx-more">Ältere zeigen</button>':''}</div>`:''}
+      <div class="pair-actions">
+        ${DBX.lost?'<button class="btn" id="dbx-go">Neu verbinden</button>':`<button class="btn ghost" id="dbx-now" ${DX.busy?'disabled':''}>Jetzt sichern</button>
+        ${DX.files?'':'<button class="btn ghost" id="dbx-list">Backup wiederherstellen</button>'}`}
+        <button class="btn ghost danger" id="dbx-leave">Dropbox trennen</button></div>
+      <p class="note" id="dbx-msg" aria-live="polite">${esc(DX.msg)}</p>
+      <p class="note">Die Dateien liegen in deiner Dropbox unter „Apps“ im Ordner der App. Alte Backups löscht die App nie.</p>`;
+  view.innerHTML=`<div class="stack pair"><button class="linkback" id="dbx-back">‹ Verlauf</button><h2 class="sec">Dropbox-Backup</h2>${body}</div>`;
+  DX.msg='';
+  const on=(id,f)=>{const b=$(id);if(b)b.addEventListener('click',f);}, msg=t=>{const m=$('dbx-msg');if(m)m.textContent=t;};
+  const errText=e=>({offline:'Keine Verbindung zu Dropbox. Bist du online?',lost:'Dropbox lässt die App nicht mehr zu. Verbinde sie neu.'})[dbxErr(e)]||'Das hat nicht geklappt. Versuch es gleich nochmal.';
+  const fail=e=>{if(dbxErr(e)==='lost'&&DBX){DBX.lost=true;dbxStore();}DX.msg=errText(e);if(location.hash==='#dropbox')renderDbx();};
+  on('dbx-back',()=>{DX.files=null;location.hash='verlauf';});
+  on('dbx-go',async e=>{const b=e.currentTarget;b.disabled=true;try{await dbxConnect();}catch(x){b.disabled=false;msg('Das hat nicht geklappt. Versuch es gleich nochmal.');}});
+  on('dbx-now',()=>{if(DX.busy)return;DBX.due={name:dbxName(Date.now()),at:0,done:false};dbxRun();});
+  on('dbx-list',async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Lade Liste …';
+    try{const f=await dbxList();DX.files=f;DX.page=1;if(location.hash==='#dropbox')renderDbx();}catch(x){fail(x);}});
+  on('dbx-more',()=>{DX.page++;renderDbx();});
+  view.querySelectorAll('[data-dbxf]').forEach(b=>{let armed=false;b.addEventListener('click',async()=>{
+    if(!armed){armed=true;b.textContent='Wirklich?';setTimeout(()=>{armed=false;if(b.isConnected&&!b.disabled)b.textContent='Übernehmen';},4000);return;}
+    b.disabled=true;b.textContent='Lade …';
+    try{const r=await dbxRestore(DX.files[+b.dataset.dbxf].path_lower);DX.msg=r.msg;if(location.hash==='#dropbox')renderDbx();}catch(x){fail(x);}});});
+  let armL=false;on('dbx-leave',async e=>{const b=e.currentTarget;
+    if(!armL){armL=true;b.textContent='Wirklich trennen?';msg('Die vorhandenen Backups bleiben in deiner Dropbox. Es kommen nur keine neuen dazu.');setTimeout(()=>{armL=false;if(b.isConnected)b.textContent='Dropbox trennen';},4000);return;}
+    b.disabled=true;await dbxLeave();DX.msg='Getrennt. Deine Backups liegen weiter in deiner Dropbox.';if(location.hash==='#dropbox')renderDbx();});
+}
+
 /* Connection check for troubleshooting: which platform features this view actually gets */
 async function runDiag(){const out=document.getElementById('diag'); if(!out)return;
   const has=!!(window.claude&&typeof claude.use==='function'), res={};
@@ -4245,6 +4386,7 @@ function renderVerlauf(){
       :`<div class="empty"><b>Noch keine Einheit</b>Starte unter „Heute“ das Workout des Tages. Zeit und Bestzeiten landen dann hier.</div>`}
     <p class="note" data-sync="info">${syncText()}</p>
     ${PAIR_ON?`<button class="pair-entry" id="pair-open"><span class="pic">${PAIR_ICON}</span><span class="t"><b>Geräte koppeln</b><small id="pair-sub">${pairSub()}</small></span><span class="chev" aria-hidden="true">›</span></button>`:''}
+    ${DBX_ON?`<button class="pair-entry" id="dbx-open"><span class="pic">${DBX_ICON}</span><span class="t"><b>Dropbox-Backup</b><small id="dbx-sub">${dbxSub()}</small></span><span class="chev" aria-hidden="true">›</span></button>`:''}
     <section class="backup" aria-labelledby="bk-h">
       <h3 id="bk-h">Daten sichern &amp; übernehmen</h3>
       <p class="note">Nimm Verlauf, Favoriten, Gewichte, Bandfarben und Einstellungen mit, zum Beispiel in eine neue Kopie der App oder auf ein anderes Gerät.</p>
@@ -4259,6 +4401,7 @@ function renderVerlauf(){
   </div>`;
   if(!STANDALONE)runDiag(); bindBackup();
   const po=document.getElementById('pair-open');if(po)po.addEventListener('click',()=>{PV={mode:''};location.hash='koppeln';});
+  const dx=document.getElementById('dbx-open');if(dx)dx.addEventListener('click',()=>{location.hash='dropbox';});
   const c=document.getElementById('clear');
   if(c){let armed=false;c.addEventListener('click',()=>{if(!armed){armed=true;c.textContent='Wirklich alles löschen?';setTimeout(()=>{armed=false;c.textContent='Verlauf löschen';},3000);return;}const ids=DB.sessions.map(x=>x.id);DB.sessions=[];save();remoteClearSessions(ids);renderVerlauf();});}
 }
@@ -4726,7 +4869,7 @@ function endMain(){
   P.mainEnd=clock();
   const {sess,b}=makeSess();
   if(!P.part)learnTempo(sess); learnReps(sess);
-  DB.sessions.push(sess);setCap(sess);save();remoteAddSession(sess);
+  DB.sessions.push(sess);setCap(sess);dbxMark(sess.at);save();remoteAddSession(sess);
   P.sess=sess; P.best=b;
 }
 /* ---------- Ending early ----------
@@ -4745,7 +4888,7 @@ function quitWorkout(){if(!P)return;
   const t=mainTime();
   if(t<quitLimit()){
     markPartial(); P.mainEnd=clock(); const {sess}=makeSess(); const mins=Math.max(1,Math.round(t/60000));
-    closePlayer(); appToast(`Nicht gewertet · nur ${t<60000?'kurz reingeschaut':mins+' Min.'}`,'Doch werten',()=>{DB.sessions.push(sess);setCap(sess);save();remoteAddSession(sess);route();appToast('Gewertet. Steht jetzt im Verlauf.');});
+    closePlayer(); appToast(`Nicht gewertet · nur ${t<60000?'kurz reingeschaut':mins+' Min.'}`,'Doch werten',()=>{DB.sessions.push(sess);setCap(sess);dbxMark(sess.at);save();remoteAddSession(sess);route();appToast('Gewertet. Steht jetzt im Verlauf.');});
     return;}
   const pr=mainProgress();
   $('q-min').textContent=Math.round(t/60000)+' Min.'; $('q-pct').textContent=pr.pct+' %'; $('q-ex').textContent=pr.done+'/'+pr.total;
@@ -4944,10 +5087,11 @@ document.addEventListener('visibilitychange',()=>{if(!P)return;if(document.visib
 ensureSeeds();
 pruneMissing();
 pairInit();
+dbxInit();
 route();
 syncInit();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612271252').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612290940').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
    Every sheet that opens adds a history entry; closing it with its own button takes that entry back off. */
 (()=>{const CLOSE={sheet:()=>closeSheet(),wsheet:()=>closeList(),bsheet:()=>closeBands(),'q-sheet':()=>quitClose(),'flow-sheet':()=>closeFlow()};
   const stack=[];let skip=0;
