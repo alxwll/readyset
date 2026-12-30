@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ready. Set.">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>window.RS_STANDALONE=true;window.RS_FIG=(location.search.match(/[?&]fig=(\w+)/)||[])[1]||'';window.RS_PEEK=/[?&]peek\b/.test(location.search)||!!window.RS_FIG;window.RS_API='https://readyset.x-sall.workers.dev';window.RS_DBX='';/* Dropbox app key (public, no secret); empty = Dropbox backup hidden */</script>
+<script>window.RS_STANDALONE=true;window.RS_FIG=(location.search.match(/[?&]fig=(\w+)/)||[])[1]||'';window.RS_PEEK=/[?&]peek\b/.test(location.search)||!!window.RS_FIG;window.RS_API='https://readyset.x-sall.workers.dev';window.RS_DBX='fxz3piayruc4vew';/* Dropbox app key (public, no secret); empty = Dropbox backup hidden */</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -5219,7 +5219,7 @@ dbxInit();
 route();
 syncInit();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612291830').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612301145').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
    Every sheet that opens adds a history entry; closing it with its own button takes that entry back off. */
 (()=>{const CLOSE={sheet:()=>closeSheet(),wsheet:()=>closeList(),bsheet:()=>closeBands(),'q-sheet':()=>quitClose(),'flow-sheet':()=>closeFlow()};
   const stack=[];let skip=0;
