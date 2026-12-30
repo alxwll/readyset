@@ -3089,7 +3089,7 @@ function bindFavEdit(){const box=document.getElementById('fav-edit');if(!box)ret
 const KEY='flieder.v1';
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{};}catch(e){return {};}}
 function saveLocal(){if(window.RS_PEEK)return;try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){}}
-function save(){const ch=PAIR&&typeof pairTrack==='function'?pairTrack():false;saveLocal();remoteSaveSettings();if(ch)pairSoon();if(DBX)dbxTouch();}
+function save(){const ch=PT&&(PAIR||DBX||Object.keys(DB.stamps||{}).length)?pairTrack():false;saveLocal();remoteSaveSettings();if(ch){pairSoon();dbxSyncSoon();}if(DBX)dbxTouch();}
 const stored=load();
 const DB=Object.assign({sessions:[],level:'standard',favs:[],equip:['none'],emph:'mix',roll:{},prog:{},wucd:true,wlen:'kurz',clen:'kurz',seeds:[],missing:[],load:{},voice:true,ban:[],plans:[],favOrder:null,favHide:[]},stored);
 if(!Array.isArray(DB.favHide))DB.favHide=[];
@@ -3142,7 +3142,7 @@ async function remoteClearSessions(ids){
 }
 function syncFailed(){if(SYNC.state==='local')return;SYNC.state='local';updateSyncNotes();}
 function syncText(){
-  if(STANDALONE)return PAIR_ON?(PAIR?'Deine Daten sind auf diesem Gerät gespeichert und werden mit deinen gekoppelten Geräten abgeglichen.':'Deine Daten sind auf diesem Gerät gespeichert. Mit „Geräte koppeln“ bleiben Handy, Tablet und Laptop auf demselben Stand.'):'Deine Daten sind in diesem Browser gespeichert. Für ein neues Handy oder einen anderen Browser: „Daten sichern & übernehmen“.';
+  if(STANDALONE)return PAIR_ON?(PAIR?'Deine Daten sind auf diesem Gerät gespeichert und werden mit deinen gekoppelten Geräten abgeglichen.':dbxSyncOn()&&DBX.sync?'Deine Daten sind auf diesem Gerät gespeichert und werden über deine Dropbox mit deinen anderen Geräten abgeglichen.':'Deine Daten sind auf diesem Gerät gespeichert. Mit „Geräte koppeln“ bleiben Handy, Tablet und Laptop auf demselben Stand.'):'Deine Daten sind in diesem Browser gespeichert. Für ein neues Handy oder einen anderen Browser: „Daten sichern & übernehmen“.';
   return {cloud:'Verlauf, Favoriten und Einstellungen sind in deinem Claude-Konto gespeichert und auf all deinen Geräten gleich.',
     connecting:'Verbinde mit deinem Claude-Konto …',
     local:'Gerade nur in diesem Browser gespeichert. Damit alles in deinem Claude-Konto landet und die Textfunktion geht: angemeldet bei claude.ai oben auf „Duplizieren“ tippen und deine eigene Kopie nutzen. Deine Daten nimmst du über „Daten sichern & übernehmen“ mit.'}[SYNC.state];
@@ -4074,7 +4074,9 @@ function exportData(){return JSON.stringify({app:'ready-set',v:1,at:new Date().t
 function importData(txt){
   let d; try{d=JSON.parse(String(txt).trim());}catch(e){return {ok:false,msg:'Das ist kein gültiger Datensatz. Nimm die Backup-Datei oder den vollständigen Text aus „Daten kopieren“.'};}
   if(!d||d.app!=='ready-set'||!Array.isArray(d.sessions)) return {ok:false,msg:'Diese Daten stammen nicht aus Ready. Set.'};
-  const have=new Set(DB.sessions.map(x=>x.id)), add=d.sessions.filter(x=>x&&x.id&&typeof x.at==='number'&&!have.has(x.id));
+  const have=new Set(DB.sessions.map(x=>x.id)), ats=new Set(DB.sessions.map(x=>x.at)), gone=new Set(DB.delS||[]);
+  /* a session deleted earlier comes back under a new id, otherwise the next device sync would delete it again */
+  const add=d.sessions.filter(x=>x&&x.id&&typeof x.at==='number'&&!have.has(x.id)&&!ats.has(x.at)).map(x=>gone.has(x.id)?{...x,id:x.id+'r'+Date.now().toString(36)}:x);
   DB.sessions=[...DB.sessions,...add];
   const fav=new Set(DB.favs.map(f=>f.id)), addF=(Array.isArray(d.favs)?d.favs:[]).filter(f=>f&&f.id&&!fav.has(f.id));
   if(add.length===DB.sessions.length&&Array.isArray(d.favs)){const inB=new Set(d.favs.map(f=>f&&f.id));DB.favs=DB.favs.filter(f=>inB.has(f.id)||!seedGone(f,(d.settings||{}).seeds));} /* fresh device: routines deleted before the backup stay deleted */
@@ -4170,7 +4172,8 @@ function pairTrack(){if(!PT.sIds)return false;const now=Date.now();let ch=false;
   PT.sIds.forEach(id=>{if(!sNow.has(id)){DB.delS.push(id);ch=true;}});
   sNow.forEach(id=>{if(!PT.sIds.has(id))ch=true;});
   DB.delS=DB.delS.slice(-500);PT.sIds=sNow;return ch;}
-function pairMerge(r,join){let ch=false;
+/* tie: on equal stamps the incoming value wins (Dropbox sync, so that all devices end up the same) */
+function pairMerge(r,join,tie){let ch=false;
   const del=new Set([...DB.delS,...(Array.isArray(r.delS)?r.delS:[])]), map=new Map(DB.sessions.map(s=>[s.id,s]));
   (Array.isArray(r.sessions)?r.sessions:[]).forEach(s=>{if(s&&s.id&&typeof s.at==='number'&&!map.has(s.id)){map.set(s.id,s);ch=true;}});
   const keep=[...map.values()].filter(s=>!del.has(s.id)).sort((a,b)=>a.at-b.at);
@@ -4179,7 +4182,7 @@ function pairMerge(r,join){let ch=false;
   const rs=r.settings||{}, rst=r.stamps||{};
   SYNC_KEYS.forEach(k=>{if(rs[k]===undefined)return;
     if(k==='seeds'||k==='missing'){const u=[...new Set([...(DB[k]||[]),...(rs[k]||[])])];if(u.length!==(DB[k]||[]).length){DB[k]=u;ch=true;}return;}
-    if(!(join||(rst[k]||0)>(DB.stamps[k]||0)))return;
+    if(!(join||(rst[k]||0)>(DB.stamps[k]||0)||tie&&(rst[k]||0)===(DB.stamps[k]||0)))return;
     let next=rs[k];
     if(k==='favs'&&join&&Array.isArray(rs.favs)){const ids=new Set(rs.favs.map(f=>f.id)),extra=DB.favs.filter(f=>!ids.has(f.id)&&!seedGone(f,rs.seeds));next=[...rs.favs,...extra];DB.stamps.favs=extra.length?Date.now():(rst.favs||0);}
     else DB.stamps[k]=rst[k]||0;
@@ -4282,6 +4285,7 @@ function renderPair(){pairStopCam();
   if(!PAIR&&PV.mode!=='enter'){
     body=`<p class="lede-s">Verlauf, Favoriten, Gewichte und Einstellungen bleiben auf all deinen Geräten gleich. Ohne Anmeldung und ohne Passwort, nur mit einem Code.</p>
       <div class="pair-card"><button class="btn" id="pair-new">Dieses Gerät zuerst koppeln</button><p class="note">Du bekommst einen Code, den du auf deinem anderen Gerät eingibst.</p></div>
+      ${dbxSyncOn()&&DBX.sync?'<p class="note">Dieses Gerät gleicht gerade über deine Dropbox ab. Sobald du es koppelst, läuft der Abgleich nur noch über den Code. Dropbox bleibt dann reines Backup.</p>':''}
       <div class="pair-card"><button class="btn ghost" id="pair-enter">Code eingeben</button><p class="note">Du hast auf einem anderen Gerät schon einen Code bekommen.</p></div>
       <p class="note" id="pair-msg" aria-live="polite">${esc(PV.msg)}</p>
       <p class="note">🔒 Alles wird auf dem Gerät verschlüsselt, bevor es das Gerät verlässt. Der Server sieht nur unlesbare Daten.</p>`;
@@ -4383,7 +4387,7 @@ async function dbxReturn(q){
   DX.busy=true;dbxUpdate();
   try{const d=await dbxTokenCall({grant_type:'authorization_code',code:q.get('code'),code_verifier:a.ver,redirect_uri:dbxRedirect()});
     if(!d.refresh_token)throw new Error('http');
-    DBX={rt:d.refresh_token,tok:d.access_token,exp:Date.now()+(d.expires_in||14400)*1000,due:{name:dbxName(Date.now()),at:0,done:false}};dbxStore();
+    DBX={...(DBX&&DBX.sync===false?{sync:false}:{}),rt:d.refresh_token,tok:d.access_token,exp:Date.now()+(d.expires_in||14400)*1000,due:{name:dbxName(Date.now()),at:0,done:false}};dbxStore();
     DX.msg='Verbunden. Ab jetzt sichert die App nach jedem Training von selbst.';}
   catch(e){DX.msg=e instanceof TypeError?'Keine Verbindung zu Dropbox. Bist du online?':'Das Verbinden hat nicht geklappt. Versuch es gleich nochmal.';}
   DX.busy=false;
@@ -4399,10 +4403,11 @@ async function dbxFetch(url,opt){
     if(r.status===401&&i===0)continue;
     if(r.ok)return r;
     const t=await r.text().catch(()=>'');
-    throw new Error(r.status===401?'lost':/insufficient_space/.test(t)?'full':'http');}}
+    throw new Error(r.status===401?'lost':/insufficient_space/.test(t)?'full':/not_found/.test(t)?'nofile':/conflict/.test(t)?'conflict':'http');}}
 const dbxErr=e=>e instanceof TypeError?'offline':['lost','full'].includes(e&&e.message)?e.message:'error';
+const dbxH=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))|0;return t.length+'.'+h;};
 /* content without the export time, to see whether anything changed since the last upload */
-const dbxHash=()=>{const d=JSON.parse(exportData());delete d.at;const t=JSON.stringify(d);let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))|0;return t.length+'.'+h;};
+const dbxHash=()=>{const d=JSON.parse(exportData());delete d.at;return dbxH(JSON.stringify(d));};
 function dbxMark(at){if(!DBX)return;DBX.due={name:dbxName(at),at,done:false};dbxStore();dbxSoon();}
 function dbxTouch(){if(DBX&&DBX.due&&DBX.due.at&&Date.now()-DBX.due.at<DBX_OPEN)dbxSoon();}
 function dbxSoon(){clearTimeout(DX.timer);DX.timer=setTimeout(()=>dbxRun(),4000);}
@@ -4410,7 +4415,8 @@ async function dbxRun(){
   if(!DBX||!DBX.due||DBX.lost)return;
   if(DX.busy){DX.again=true;return;}
   const me=DBX, due=me.due, h=dbxHash();
-  if(due.done&&me.hash===h)return;
+  /* a finished backup is only updated shortly after its workout, and only while that workout is still in the history */
+  if(due.done&&(me.hash===h||!due.at||Date.now()-due.at>=DBX_OPEN||!DB.sessions.some(s=>s.at===due.at)))return;
   due.done=false;dbxStore();
   DX.busy=true;DX.err='';dbxUpdate();
   try{await dbxFetch(DBX_CONTENT+'/2/files/upload',{body:new Blob([exportData()],{type:'application/octet-stream'}),
@@ -4420,7 +4426,8 @@ async function dbxRun(){
   catch(e){DX.err=dbxErr(e);if(DX.err==='lost')me.lost=true;}
   DX.busy=false;if(DBX===me)dbxStore();
   if(me.lost&&location.hash==='#dropbox'&&$('player').hidden)renderDbx();else dbxUpdate();
-  if(DX.again){DX.again=false;dbxSoon();}}
+  if(DX.again){DX.again=false;dbxSoon();}
+  if(!DX.err&&!me.sync)dbxSync();}
 async function dbxList(){
   const post=(p,b)=>dbxFetch(DBX_API+'/2/files/'+p,{headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
   let d=await post('list_folder',{path:''}), out=[...d.entries];
@@ -4430,6 +4437,7 @@ async function dbxRestore(path){
   const r=await dbxFetch(DBX_CONTENT+'/2/files/download',{headers:{'Dropbox-API-Arg':JSON.stringify({path})}});
   return importData(await r.text());}
 async function dbxLeave(){const me=DBX;clearTimeout(DX.timer);
+  if(dbxSyncOn()&&me.sync)await dbxSync({leave:true});
   if(me&&!me.lost)try{await dbxFetch(DBX_API+'/2/auth/token/revoke',{});}catch(e){}
   DBX=null;DX.files=null;DX.err='';dbxStore();}
 function dbxInit(){if(!DBX_ON)return;
@@ -4437,11 +4445,85 @@ function dbxInit(){if(!DBX_ON)return;
   if(!DBX||!DBX.rt)DBX=null;
   const q=new URLSearchParams(location.search);
   if(q.get('state')&&(q.get('code')||q.get('error'))){history.replaceState(null,'',location.pathname+'#dropbox');dbxReturn(q);}
-  else dbxRun();
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&DBX&&DBX.due&&!DBX.due.done)dbxRun();});
-  addEventListener('online',()=>dbxRun());}
+  else{dbxRun();dbxSync();}
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&DBX&&DBX.due&&!DBX.due.done)dbxRun();
+    if(document.visibilityState==='visible'&&DBX&&Date.now()-(DBX.syncT||0)>20000)dbxSync();});
+  addEventListener('online',()=>{dbxRun();dbxSync();});}
+/* ---------- Device sync through the own Dropbox ----------
+   Only on devices without a pairing code: PAIR always wins, so a device never syncs both ways.
+   One file (ready-set-sync.json) in the app folder holds the same packet and merge rules as the pairing.
+   Uploads name the revision they are based on; if another device was faster, the round starts over.
+   DBX.sync: true = on, false = switched off, unset = not decided. The first device just creates the file; a new
+   device that finds one asks first (DBX.ask), after its own dated backup is safely uploaded. */
+const DBX_SYNC='/ready-set-sync.json';
+var DS={busy:false,again:false,err:'',timer:null};
+function dbxSyncOn(){return DBX_ON&&!!DBX&&!DBX.lost&&!PAIR&&DBX.sync!==false;}
+function dbxSyncSoon(){if(!dbxSyncOn())return;clearTimeout(DS.timer);DS.timer=setTimeout(()=>dbxSync(),3000);}
+async function dbxSync(opts={}){
+  if(!dbxSyncOn())return;
+  const me=DBX, id=rsDevice(), alive=()=>DBX===me&&dbxSyncOn();
+  if(DS.busy){if(!opts.leave){DS.again=true;return;}for(let i=0;i<50&&DS.busy;i++)await new Promise(f=>setTimeout(f,200));if(DS.busy||!alive())return;}
+  if(!me.sync&&(!(me.due&&me.due.done)||me.ask&&!opts.join))return;
+  DS.busy=true;DS.err='';dbxUpdate();
+  try{
+    let ok=false;
+    for(let i=0;i<5&&!ok;i++){
+      let meta=null, devs={}, remoteHash='';
+      try{meta=await(await dbxFetch(DBX_API+'/2/files/get_metadata',{headers:{'Content-Type':'application/json'},body:JSON.stringify({path:DBX_SYNC})})).json();}
+      catch(e){if(e.message!=='nofile')throw e;}
+      if(!alive())return;
+      if(meta){
+        if(me.sync&&!opts.leave&&meta.rev===me.srev&&me.shash===dbxH(stable(pairPayload()))){ok=true;break;}
+        const d=JSON.parse(await(await dbxFetch(DBX_CONTENT+'/2/files/download',{headers:{'Dropbox-API-Arg':JSON.stringify({path:DBX_SYNC})}})).text());
+        if(!alive())return;
+        if(!d||d.v!==1||!Array.isArray(d.sessions))throw new Error('http');
+        devs=d.devices||{};delete d.devices;
+        if(!me.sync&&!opts.join&&!devs[id]){me.ask=Object.values(devs).map(x=>String(x&&x.name||'Gerät'));return;}
+        remoteHash=stable(d);
+        const both=me.sync?[]:[...DB.favs,...((d.settings||{}).favs||[])], ch=pairMerge(d,!me.sync&&!Object.keys(DB.stamps).length,true);
+        /* joining: favourites from both sides are kept */
+        const extra=both.filter(f=>f&&!DB.favs.some(x=>x.id===f.id));if(extra.length){DB.favs=[...DB.favs,...extra];DB.stamps.favs=Date.now();}
+        saveLocal();pairSnap();if(ch)pairRefresh();}
+      SYNC_KEYS.forEach(k=>{if(!DB.stamps[k])DB.stamps[k]=1;});saveLocal();
+      const body=pairPayload(), h=stable(body);
+      if(meta&&!opts.leave&&h===remoteHash&&devs[id]&&devs[id].name===pairDeviceName())me.srev=meta.rev;
+      else{
+        if(opts.leave)delete devs[id];else devs[id]={name:pairDeviceName(),t:Date.now()};
+        try{const r=await dbxFetch(DBX_CONTENT+'/2/files/upload',{body:new Blob([JSON.stringify({...body,devices:devs})],{type:'application/octet-stream'}),
+            headers:{'Content-Type':'application/octet-stream','Dropbox-API-Arg':JSON.stringify({path:DBX_SYNC,mode:meta?{'.tag':'update',update:meta.rev}:'add',strict_conflict:true,mute:true})}});
+          me.srev=(await r.json()).rev;}
+        catch(e){if(e.message==='conflict')continue;throw e;}}
+      me.shash=dbxH(h);me.devs=devs;me.sync=true;delete me.ask;ok=true;}
+    if(!ok)throw new Error('http');
+    me.syncT=Date.now();}
+  catch(e){DS.err=dbxErr(e);if(DS.err==='lost')me.lost=true;}
+  finally{DS.busy=false;if(DBX===me)dbxStore();
+    if(me.lost&&location.hash==='#dropbox'&&$('player').hidden)renderDbx();else dbxUpdate();
+    document.querySelectorAll('[data-sync]').forEach(n=>{n.textContent=syncText();});
+    if(DS.again){DS.again=false;dbxSyncSoon();}}}
+/* the "Geräte" card on the Dropbox screen */
+function dbxSyncHtml(){if(!DBX||DBX.lost)return '';
+  const h='<div class="eyebrow">Geräte abgleichen</div>';
+  if(PAIR)return `<div class="pair-card">${h}<p class="note">Dieses Gerät ist per Code gekoppelt und gleicht darüber ab. Dropbox dient hier nur als Backup.</p></div>`;
+  if(DBX.sync===false)return `<div class="pair-card">${h}<p class="note">Ausgeschaltet. Dropbox dient hier nur als Backup.</p><button class="btn ghost" data-dbxs="on">Abgleich einschalten</button></div>`;
+  if(DBX.ask&&!DBX.sync)return `<div class="pair-card">${h}<p style="margin:0">In deiner Dropbox liegt schon ein Stand${DBX.ask.length?' von: <b>'+esc(DBX.ask.join(', '))+'</b>':''}. Soll dieses Gerät damit abgeglichen werden?</p>
+      <p class="note">Trainings und Favoriten werden zusammengelegt. Einstellungen und Gewichte kommen aus der Dropbox. Der bisherige Stand dieses Geräts ist schon als Backup gesichert.</p>
+      <button class="btn" data-dbxs="join" ${DS.busy?'disabled':''}>${DS.busy?'Gleiche ab …':'Abgleichen'}</button><button class="btn ghost" data-dbxs="off" ${DS.busy?'disabled':''}>Nur Backup</button>
+      ${DS.err&&!DS.busy?'<p class="note">Das hat nicht geklappt. Versuch es gleich nochmal.</p>':''}</div>`;
+  const me=rsDevice(), devs=Object.entries(DBX.devs||{}).sort((a,b)=>a[0]===me?-1:b[0]===me?1:(b[1].t||0)-(a[1].t||0));
+  const note=DS.busy?'Gleiche ab …':DS.err==='offline'?'Gerade offline. Der Abgleich wird nachgeholt.':DS.err==='full'?'Deine Dropbox ist voll, der Abgleich pausiert.':DS.err?'Der Abgleich hat nicht geklappt. Die App versucht es beim nächsten Öffnen nochmal.':DBX.syncT?`Zuletzt abgeglichen: ${pairAgo(DBX.syncT)}`:'Startet nach dem ersten Backup.';
+  return `<div class="pair-card">${h}<p class="note">${note}</p>
+    ${devs.map(([id,d])=>`<div class="pair-dev"><b>${esc(d.name||'Gerät')}</b>${id===me?'<span>dieses Gerät</span>':''}</div>`).join('')}
+    ${devs.length<2?'<p class="note">Verbinde dein anderes Gerät dort mit derselben Dropbox, dann bleiben beide auf demselben Stand.</p>':''}
+    ${DBX.sync?`<button class="btn ghost" data-dbxs="off" ${DS.busy?'disabled':''}>Abgleich ausschalten</button>`:''}</div>`;}
+async function dbxSyncClick(a){if(!DBX||DS.busy)return;const me=DBX;
+  if(a==='join')return dbxSync({join:true});
+  if(a==='on'){delete me.sync;delete me.ask;dbxStore();return dbxSync();}
+  if(a==='off'){if(me.sync)await dbxSync({leave:true});
+    if(DBX!==me)return;me.sync=false;delete me.ask;delete me.srev;delete me.devs;DS.err='';dbxStore();dbxUpdate();}}
 /* ---------- Dropbox screen (route #dropbox, tab "Verlauf") ---------- */
-function dbxSub(){if(!DBX)return 'Automatisch nach jedem Training';if(DBX.lost)return 'Verbindung getrennt, bitte neu verbinden';
+function dbxSub(){if(!DBX)return PAIR?'Automatisch nach jedem Training':'Backup nach jedem Training und Abgleich deiner Geräte';if(DBX.lost)return 'Verbindung getrennt, bitte neu verbinden';
+  if(DBX.ask&&dbxSyncOn())return 'Mit deinen anderen Geräten abgleichen?';
   return DBX.last?`Zuletzt gesichert: ${pairAgo(DBX.last)}`:'Verbunden';}
 function dbxStateHtml(){
   if(DX.busy)return '<div class="pair-state busy"><i></i>Sichere …</div>';
@@ -4449,16 +4531,18 @@ function dbxStateHtml(){
   if(DX.err)return `<div class="pair-state bad"><i></i>${DX.err==='offline'?'Gerade offline':DX.err==='full'?'Deine Dropbox ist voll':'Backup hat nicht geklappt'}</div><p class="note">${DX.err==='offline'?'Sobald du wieder online bist, holt die App das Backup nach.':DX.err==='full'?'Schaff dort etwas Platz und tipp dann auf „Jetzt sichern“.':'Die App versucht es beim nächsten Öffnen nochmal.'}</p>`;
   return `<div class="pair-state"><i></i>Verbunden</div><p class="note">${DBX.last?`Zuletzt gesichert: ${pairAgo(DBX.last)}`:'Noch kein Backup.'}</p>`;}
 function dbxUpdate(){const a=$('dbx-state');if(a&&DBX)a.innerHTML=dbxStateHtml();const b=$('dbx-sub');if(b)b.textContent=dbxSub();
-  const n=$('dbx-now');if(n)n.disabled=DX.busy;}
+  const n=$('dbx-now');if(n)n.disabled=DX.busy;
+  const y=$('dbx-sync');if(y)y.innerHTML=dbxSyncHtml();}
 function dbxLabel(name){const m=name.match(/(\d{4})-(\d\d)-(\d\d)(?:_(\d\d)-(\d\d))?/);if(!m)return name;
   return new Intl.DateTimeFormat('de-DE',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).format(new Date(+m[1],m[2]-1,+m[3]))+(m[4]?`, ${m[4]}:${m[5]}`:'');}
 function renderDbx(){
   let body='';
-  if(!DBX)body=`<p class="lede-s">Nach jedem Training legt die App ein Backup in deine eigene Dropbox: Verlauf, Favoriten, Gewichte, Bandfarben und Einstellungen.</p>
+  if(!DBX)body=`<p class="lede-s">Nach jedem Training legt die App ein Backup in deine eigene Dropbox: Verlauf, Favoriten, Gewichte, Bandfarben und Einstellungen.${PAIR?'':' Verbindest du mehrere Geräte mit derselben Dropbox, bleiben sie außerdem auf demselben Stand.'}</p>
       <div class="pair-card"><button class="btn" id="dbx-go" ${DX.busy?'disabled':''}>${DX.busy?'Wird verbunden …':'Mit Dropbox verbinden'}</button><p class="note">Du meldest dich direkt bei Dropbox an und kommst dann hierher zurück.</p></div>
       <p class="note" id="dbx-msg" aria-live="polite">${esc(DX.msg)}</p>
       <p class="note">🔒 Die App bekommt nur ihren eigenen Ordner unter „Apps“. Den Rest deiner Dropbox sieht sie nicht.</p>`;
   else body=`<div class="pair-card" id="dbx-state">${dbxStateHtml()}</div>
+      <div id="dbx-sync">${dbxSyncHtml()}</div>
       ${DX.files&&!DBX.lost?`<div class="pair-card"><div class="eyebrow">Backup wiederherstellen</div>
         ${DX.files.length?`<p class="note">Fehlende Einheiten und Favoriten kommen dazu. Einstellungen, Gewichte und Bandfarben werden ersetzt.</p>`+DX.files.slice(0,DX.page*10).map((f,i)=>`<div class="pair-dev"><b>${esc(dbxLabel(f.name))}</b><button class="linkback" style="align-self:auto;padding:0" data-dbxf="${i}">Übernehmen</button></div>`).join(''):'<p class="note">Noch keine Backups in deiner Dropbox.</p>'}
         ${DX.files.length>DX.page*10?'<button class="btn ghost" id="dbx-more">Ältere zeigen</button>':''}</div>`:''}
@@ -4468,7 +4552,7 @@ function renderDbx(){
         <button class="btn ghost danger" id="dbx-leave">Dropbox trennen</button></div>
       <p class="note" id="dbx-msg" aria-live="polite">${esc(DX.msg)}</p>
       <p class="note">Die Dateien liegen in deiner Dropbox unter „Apps“ im Ordner der App. Alte Backups löscht die App nie.</p>`;
-  view.innerHTML=`<div class="stack pair"><button class="linkback" id="dbx-back">‹ Verlauf</button><h2 class="sec">Dropbox-Backup</h2>${body}</div>`;
+  view.innerHTML=`<div class="stack pair"><button class="linkback" id="dbx-back">‹ Verlauf</button><h2 class="sec">Dropbox</h2>${body}</div>`;
   DX.msg='';
   const on=(id,f)=>{const b=$(id);if(b)b.addEventListener('click',f);}, msg=t=>{const m=$('dbx-msg');if(m)m.textContent=t;};
   const errText=e=>({offline:'Keine Verbindung zu Dropbox. Bist du online?',lost:'Dropbox lässt die App nicht mehr zu. Verbinde sie neu.'})[dbxErr(e)]||'Das hat nicht geklappt. Versuch es gleich nochmal.';
@@ -4478,6 +4562,7 @@ function renderDbx(){
   on('dbx-now',()=>{if(DX.busy)return;DBX.due={name:dbxName(Date.now()),at:0,done:false};dbxRun();});
   on('dbx-list',async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Lade Liste …';
     try{const f=await dbxList();DX.files=f;DX.page=1;if(location.hash==='#dropbox')renderDbx();}catch(x){fail(x);}});
+  const sy=$('dbx-sync');if(sy)sy.addEventListener('click',e=>{const b=e.target.closest('[data-dbxs]');if(b)dbxSyncClick(b.dataset.dbxs);});
   on('dbx-more',()=>{DX.page++;renderDbx();});
   view.querySelectorAll('[data-dbxf]').forEach(b=>{let armed=false;b.addEventListener('click',async()=>{
     if(!armed){armed=true;b.textContent='Wirklich?';setTimeout(()=>{armed=false;if(b.isConnected&&!b.disabled)b.textContent='Übernehmen';},4000);return;}
@@ -4515,7 +4600,7 @@ function renderVerlauf(){
       :`<div class="empty"><b>Noch keine Einheit</b>Starte unter „Heute“ das Workout des Tages. Zeit und Bestzeiten landen dann hier.</div>`}
     <p class="note" data-sync="info">${syncText()}</p>
     ${PAIR_ON?`<button class="pair-entry" id="pair-open"><span class="pic">${PAIR_ICON}</span><span class="t"><b>Geräte koppeln</b><small id="pair-sub">${pairSub()}</small></span><span class="chev" aria-hidden="true">›</span></button>`:''}
-    ${DBX_ON?`<button class="pair-entry" id="dbx-open"><span class="pic">${DBX_ICON}</span><span class="t"><b>Dropbox-Backup</b><small id="dbx-sub">${dbxSub()}</small></span><span class="chev" aria-hidden="true">›</span></button>`:''}
+    ${DBX_ON?`<button class="pair-entry" id="dbx-open"><span class="pic">${DBX_ICON}</span><span class="t"><b>Dropbox</b><small id="dbx-sub">${dbxSub()}</small></span><span class="chev" aria-hidden="true">›</span></button>`:''}
     <section class="backup" aria-labelledby="bk-h">
       <h3 id="bk-h">Daten sichern &amp; übernehmen</h3>
       <p class="note">Nimm Verlauf, Favoriten, Gewichte, Bandfarben und Einstellungen mit, zum Beispiel in eine neue Kopie der App oder auf ein anderes Gerät.</p>
@@ -5219,7 +5304,7 @@ dbxInit();
 route();
 syncInit();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612301145').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=202612301215').catch(()=>{}));/* Android back gesture / browser back: closes the sheet on top instead of acting on the page below.
    Every sheet that opens adds a history entry; closing it with its own button takes that entry back off. */
 (()=>{const CLOSE={sheet:()=>closeSheet(),wsheet:()=>closeList(),bsheet:()=>closeBands(),'q-sheet':()=>quitClose(),'flow-sheet':()=>closeFlow()};
   const stack=[];let skip=0;
